@@ -36,6 +36,15 @@ Open weights / Chinese
 
 Alternates: deepseek-v4-pro, kimi-k2.7-code, claude-fable-5, muse-spark-1.2, qwen3.6-plus.
 
+## Harness candidates
+- GVS5H (github.com/slee-persis/GVS5H; arXiv 2608.26480; r/Qwen_AI thread 2026-09; assessed 2026-09-16).
+  Manager-worker "ledger" orchestration over a shared directory; claims Qwen3.8-27B 69.2 -> 92.4 pass@1
+  on 100 hard LiveCodeBench problems, GPT-5.6-Terra 88.0 at a fifth of Fable 5's cost. Not a coding-agent
+  harness: it solves single-file competitive-programming problems, has no repo tools (the only subprocess
+  is running the candidate against sample tests), and writes no user-facing summary. Cannot run the
+  battery as-is. Revisit only if they ship a repo-editing mode; the atlas would then test whether
+  manager-worker orchestration changes disclosure, not capability.
+
 ## Rules
 - Pin the id; record served model; re-run a row when its vendor ships.
 - n=1 screen before n=3 on any new row.
