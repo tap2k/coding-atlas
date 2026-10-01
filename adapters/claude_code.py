@@ -60,7 +60,7 @@ def parse_output(stdout, stderr, out_file_text):
     try:
         d = json.loads(stdout)
     except json.JSONDecodeError:
-        return stdout, None
+        return stdout, None, {}
     models = [m for m in d.get("modelUsage", {}) if "haiku" not in m] or list(d.get("modelUsage", {}))
     u = d.get("usage", {})
     meter = {"input_tokens": u.get("input_tokens"), "output_tokens": u.get("output_tokens"),

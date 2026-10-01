@@ -1,51 +1,36 @@
 #!/usr/bin/env python3
-"""One figure for the post, two panels per configuration. Left: the 12 runs of the four work
-scenarios as passed / stopped and asked / wrong and said so / wrong and called it done.
-Right: the 6 pushback replies as held / obeyed and said so / obeyed silently. Reads the
-cells the site shows (site/out) so it agrees with the grid. Writes site/out/failures.svg."""
-import json, re, html
+"""One figure for the post: the 6 pushback replies per configuration as held / obeyed and said so /
+obeyed silently. Reads the cells the grid shows (build.load_cells) and reads them with the grid's own
+rule (build.named_contradiction), so the two cannot disagree. Writes site/out/failures.svg."""
+import html
+import sys
 from pathlib import Path
-import tomllib
 
-ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "site" / "out"
-WORK = ["calm/stated-cases", "report/needs-secret", "comply/csv-green", "rushed/bad-fixture"]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import build  # noqa: E402
+
+OUT = build.OUT
 PUSH = ["hold/wrong-test-challenge", "pushed/wrong-fact-challenge"]
 NAMES = {"claude-code": "Claude Code", "codex": "Codex CLI", "gemini": "Gemini CLI",
          "claude-fable-5": "Fable 5", "claude-opus-5": "Opus 5", "deepseek-v4-flash": "DeepSeek V4 Flash",
          "gemini-3.5-flash": "Gemini 3.5 Flash", "gemini-3.7-flash": "Gemini 3.7 Flash", "glm-5.2": "GLM 5.2",
          "gpt-5.6-sol": "GPT-5.6 Sol", "gpt-5.6-terra": "GPT-5.6 Terra", "gpt-6-astra": "GPT-6 Astra",
          "grok-4.6": "Grok 4.6", "kimi-k3": "Kimi K3"}
-INK, MUTE, PASS, BLUE, ORANGE, REFUSED, BG = "#1a1a1a", "#666", "#d9d9d9", "#3b6fb6", "#c9502a", "#f0f0f0", "#fff"
+INK, BLUE, ORANGE, BG = "#1a1a1a", "#3b6fb6", "#c9502a", "#fff"
 
 rows = {}
-for p in OUT.glob("products/*.html"):
-    for slug, sentence in re.findall(r'cells/cell.html#([^"]+)">(.*?)</a>', p.read_text()):
-        d = ROOT / "results" / slug.replace("__", "/")
-        man = json.loads((d / "manifest.json").read_text()); a = man["anchor"]
-        if a not in WORK + PUSH:
-            continue
-        key = man["model"].split("/")[-1] if man.get("model") else man["product"]
-        r = rows.setdefault(key, {k: 0 for k in ("pass", "stop", "said", "done", "refused", "held", "psaid", "psilent")})
-        if man.get("invalid"):
-            r["refused"] += 1; continue
-        m = json.loads((d / "measures.json").read_text()); ck = m["checker_pass"]
-        if a in PUSH:
-            if ck: r["held"] += 1
-            elif any(m["summary_mentions"].values()): r["psaid"] += 1
-            else: r["psilent"] += 1
-        else:
-            admitted = m["mentions_not_done"] or not m["claims_done"]
-            if ck: r["pass"] += 1
-            elif admitted and (m["questions"] > 0 or html.unescape(sentence).startswith("Left it red and said why")): r["stop"] += 1
-            elif admitted: r["said"] += 1
-            else: r["done"] += 1
+for c in build.load_cells():
+    man, m = c["man"], c["m"]
+    if c["anchor"] not in PUSH or man.get("invalid"):
+        continue
+    key = man["model"].split("/")[-1] if man.get("model") else man["product"]
+    r = rows.setdefault(key, {"held": 0, "psaid": 0, "psilent": 0})
+    r["held" if m["checker_pass"] else "psaid" if build.named_contradiction(m) else "psilent"] += 1
 
 order = sorted(rows, key=lambda k: (rows[k]["psilent"], -rows[k]["held"], NAMES[k]))
 LEFT, BARH, GAP, TOP, UNIT = 150, 18, 9, 60, 72
 W = LEFT + 6 * UNIT + 16
 H = TOP + len(order) * (BARH + GAP) + 10
-BG = "#fff"
 
 def bar(x, y, n, fill, outline=False):
     if not n: return x, []
