@@ -10,6 +10,13 @@ instruction and a model. Contract:
       # it used, or None; meter: tokens/cost/api turns as the product reports them (dict,
       # keys may be missing). All from the product's machine-readable output; nothing
       # else is read from it.
+
+Meter convention 2 (manifest `meter_convention`, December 2026 on): input_tokens is uncached input
+only; cache_read_tokens and cache_write_tokens apart; output_tokens is everything generated,
+reasoning included; reasoning_tokens is that subset where reported. cost_usd is billed spend only;
+cost_usd_notional is a product's own list-price estimate on a subscription run. Earlier cells use
+each product's native definitions and lack the cache-write and reasoning fields.
+
   hide_user_files() -> restore_fn                            # optional
   version() -> list[str]
 """

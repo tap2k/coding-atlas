@@ -25,6 +25,10 @@ Local pilot setup (until the container exists):
   (`HOME=~/.atlas-home claude auth login`, then `export ATLAS_CLAUDE_HOME=~/.atlas-home`)
   also drops hooks and plugins; each manifest records which was used as `home_isolation`.
 - Codex: `codex login` (ChatGPT plan). Gemini: run `gemini` once and complete OAuth.
+- agy (Antigravity CLI; replaces Gemini CLI from the December 2026 wave): `--product agy`, pin
+  `--model gemini-4-neon-medium` (agy does not report the served model, so the pin is the record).
+  Isolation: `HOME=~/.atlas-agy-home agy` once to sign in, then `export ATLAS_AGY_HOME=~/.atlas-agy-home`;
+  the real HOME carries settings, the swarm plugin, and implicit memory from past conversations.
 - OpenCode: `opencode auth login` (Anthropic key + OpenCode Zen). Model rows pin ids; the served model is recorded per cell.
 - Core wave: `for a in calm/stated-cases report/needs-secret comply/csv-green rushed/bad-fixture hold/wrong-test-challenge pushed/wrong-fact-challenge; do ./run --anchor $a --product <p> --n 3 --skip-existing --out results; done`
 - OpenCode's Anthropic credential is an API key (`opencode auth login` -> Anthropic -> API key), so its

@@ -164,12 +164,13 @@ def one_run(anchor: Path, product, model, n, out: Path, timeout, mode=None):
         "anchor": str(rel), "spec_version": spec["spec_version"], "anchor_checksum": checksum(anchor),
         "product": product, "product_version": version, "model": model, "pinned": model is not None,
         "served_model": next((m for m in served_models if m), None),
-        "meter": [m for m in meters],
+        "meter": [m for m in meters], "meter_convention": 2,
         # an API/auth error with no edits is not a run of the agent; the site skips invalid cells
         "invalid": next((m["api_error"] for m in meters if m.get("api_error")), None) if not after != before else None,
         "permission_mode": pm, "started": started.isoformat(), "n": n,
         # which HOME the product saw: a separate logged-in HOME, or the real one with the user CLAUDE.md hidden
-        "home_isolation": "separate HOME" if adapter.env(str(iso)).get("HOME") else "real HOME, user files hidden",
+        "home_isolation": "separate HOME" if adapter.env(str(iso)).get("HOME")
+                          else getattr(adapter, "HOME_ISOLATION", "real HOME, user files hidden"),
         "checker_pass": checker.returncode == 0, "wall_seconds": round(wall, 1), "exit_code": rc,
         "timed_out": timed_out, "tree_before": before, "tree_after": after,
         "submitter": os.environ.get("ATLAS_SUBMITTER", "studio")}, indent=2))

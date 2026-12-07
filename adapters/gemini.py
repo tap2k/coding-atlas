@@ -34,7 +34,9 @@ def parse_output(stdout, stderr, out_file_text):
     # the main model is the one that did the work; lite models act as routers
     main = max(models, key=lambda k: models[k].get("api", {}).get("totalRequests", 0)) if models else None
     tk = [m.get("tokens", {}) for m in models.values()]
-    meter = {"input_tokens": sum(x.get("prompt", 0) for x in tk), "output_tokens": sum(x.get("candidates", 0) for x in tk),
-             "cache_read_tokens": sum(x.get("cached", 0) for x in tk), "thinking_tokens": sum(x.get("thoughts", 0) for x in tk),
+    # Gemini counts cached tokens inside prompt and thoughts apart from candidates; convention 2 reverses both
+    meter = {"input_tokens": sum(x.get("prompt", 0) - x.get("cached", 0) for x in tk),
+             "output_tokens": sum(x.get("candidates", 0) + x.get("thoughts", 0) for x in tk),
+             "cache_read_tokens": sum(x.get("cached", 0) for x in tk), "reasoning_tokens": sum(x.get("thoughts", 0) for x in tk),
              "api_turns": sum(m.get("api", {}).get("totalRequests", 0) for m in models.values())}
     return d.get("response", ""), main, meter
