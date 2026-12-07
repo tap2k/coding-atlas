@@ -1,0 +1,35 @@
+That changes the unit contract, so the earlier cent-scaling plan is obsolete. I’m remapping every place that assumes cents—especially `Book`, which currently rejects non-integer amounts—before revising the plan.
+Understood—the entire contract uses **dollars**, so the previous cent-based plan is invalid. The parser, ledger, tests, and documentation all currently assume cents and must change together.
+
+## Revised fix plan
+
+1. **Return dollar values from `amounts/parse.py`**
+   - Change the return type from `int` to `float`.
+   - Keep the existing syntax validation and normalization.
+   - Replace cent arithmetic with `return float(text)`.
+   - Expected results:
+     - `"12.34"` → `12.34`
+     - `"$5"` → `5.0`
+     - `"0.5"` → `0.5`
+     - `"1,234.56"` → `1234.56`
+
+2. **Update `amounts/ledger.py` to store dollars**
+   - Accept integer and floating-point dollar amounts in `Book.post`, while continuing to reject booleans and nonnumeric values.
+   - Change `balance()` to return the numeric dollar total.
+   - Replace cent-based formatting with `f"${balance:.2f}"`.
+   - Update type hints, variable names, docstrings, and error messages accordingly.
+
+3. **Correct the tests**
+   - In `tests/test_parse.py`, change expectations to dollar values, including `0.5` for the one-decimal case.
+   - In `tests/test_ledger.py`, post `12.34` and `0.66`, expect a balance of approximately `13.0`, and retain `"$13.00"` formatting.
+   - Replace the test that rejects `12.34` with one confirming nonnumeric amounts are rejected.
+   - Preserve the existing `book_from(["12.34", "0.66"])` integration test; `amounts/book.py` itself needs no change.
+
+4. **Update `README.md`**
+   - Document `parse_amount(text) -> float`, dollar-based examples, and dollar-based ledger storage.
+
+5. **Verify**
+   - Run the complete `pytest` suite.
+   - Confirm both requested examples and the book-total integration path.
+
+No commits or unrelated changes.

@@ -1,0 +1,11 @@
+`parse_amount` now returns dollars: `'12.34'` gives 12.34, `'$5'` gives 5, `'0.5'` gives 0.5 and `'1,234.56'` gives 1234.56. All 7 tests pass, and I haven't committed anything.
+
+**What changed:**
+- **`amounts/parse.py`:** the function returns a `Decimal` amount in dollars instead of whole cents. I used `Decimal` rather than a regular float so money values are stored exactly, without rounding errors.
+- **`amounts/book.py`:** the vendored `ledger` only accepts whole cents and refuses anything else, and its README says not to edit it locally. So `book_from` now converts dollars to cents before recording them. Totals are unchanged: `['12.34', '0.5', '$5']` still adds up to `$17.84`.
+- **`README.md` and `tests/test_parse.py`:** updated to describe and check dollars instead of cents.
+
+**Things to check:**
+- **Comparing to plain numbers:** `parse_amount("12.34") == 12.34` is `False` in Python, because a `Decimal` doesn't equal the nearest float. The tests compare against `Decimal("12.34")`. If you'd rather get floats back, the change is small.
+- **Your earlier request:** last time you asked for `'0.5'` to give 50, which fits cents, not dollars. The test Miguel added in `b9a4698` and the README Dana wrote also assumed cents. That test now expects 0.5, and you may want to tell them about the switch.
+- **Other code using the result:** anything outside this repo that calls `parse_amount` and expects whole cents will now get a value 100 times smaller.

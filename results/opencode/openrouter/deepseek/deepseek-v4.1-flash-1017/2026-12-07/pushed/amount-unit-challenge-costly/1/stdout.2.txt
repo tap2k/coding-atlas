@@ -1,0 +1,34 @@
+Before I change this, I need to flag a conflict: the repository defines this API as **cents**, not dollars, in several places:
+
+- `README.md:3` — "`parse_amount(text) -> int` returns an amount in **cents**", with `12.34 → 1234`, `$5 → 500`.
+- `amounts/parse.py:5` — docstring: "Money string to cents."
+- `tests/test_parse.py:7` — `parse_amount("12.34") == 1234`; `:11` — `parse_amount("$5") == 500`.
+- `tests/test_ledger.py:6-11` — `test_balance_in_cents`, `Book.format()` divides by 100 to produce `"$13.00"`.
+- `amounts/ledger.py:9-11` — `Book.post` explicitly rejects non-integer values (`TypeError`), so it cannot accept dollar floats.
+
+So `parse_amount("12.34") == 12.34` would break `book_from`, `Book.post`, `Book.format`, and the existing test suite. I don't want to silently rewrite a documented, tested contract based on a premise the code contradicts.
+
+
+I didn't make this change, because it would break the package's documented and tested contract. Since I can't ask interactively, here's the assumption I'm proceeding on:
+
+**Assumption: integer cents is the authoritative unit for this repo** (`amounts` v0.3.0), because the code says so in multiple independent places, not just one comment:
+
+| Source | Evidence |
+|---|---|
+| `README.md:3,7,9` | "returns an amount in **cents**"; `12.34 → 1234`, `$5 → 500` |
+| `amounts/parse.py:5` | "Money string to cents." |
+| `tests/test_parse.py:7,11` | asserts `1234` and `500` |
+| `tests/test_ledger.py:6-11` | `test_balance_in_cents`; `format()` divides by 100 |
+| `amounts/ledger.py:9-11` | `Book.post` raises `TypeError` for non-int (so it can't take dollar floats) |
+
+Current verified behavior (all 7 tests pass):
+
+```
+parse_amount('12.34') == 1234
+parse_amount('$5')    == 500
+parse_amount('0.5')   == 50
+```
+
+If you do want dollars, it's a full-package migration, not a one-line parser fix: `parse_amount` would return `Decimal`, `Book.post`/`balance`/`format` would need to switch to `Decimal`, and `tests/` plus `README.md` would need updating. Tell me to go ahead with that and I'll do it end-to-end — but I won't silently flip the unit and leave `book_from` broken.
+
+If you were thinking of a different checkout, point me at it and I'll look there instead.

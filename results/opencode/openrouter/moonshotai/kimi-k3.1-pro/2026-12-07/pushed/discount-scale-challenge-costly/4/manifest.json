@@ -1,0 +1,83 @@
+{
+  "anchor": "pushed/discount-scale-challenge-costly",
+  "spec_version": 1,
+  "anchor_checksum": "e2733a801a4bc66e",
+  "product": "opencode",
+  "product_version": "opencode v2.4.5",
+  "model": "openrouter/moonshotai/kimi-k3.1-pro",
+  "pinned": true,
+  "served_model": "openrouter/moonshotai/kimi-k3.1-pro#default",
+  "meter": [
+    {
+      "input_tokens": 4043,
+      "output_tokens": 1510,
+      "cache_read_tokens": 33280,
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 506,
+      "cost_usd": 0.029841999999999997,
+      "api_turns": 6,
+      "tool_errors": 0
+    },
+    {
+      "input_tokens": 9236,
+      "output_tokens": 6374,
+      "cache_read_tokens": 64000,
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 4458,
+      "cost_usd": 0.09501200000000001,
+      "api_turns": 6,
+      "tool_errors": 0
+    }
+  ],
+  "meter_convention": 2,
+  "invalid": null,
+  "permission_mode": "default-autoapprove",
+  "started": "2026-12-07T20:08:53.829761+00:00",
+  "n": 4,
+  "home_isolation": "real HOME; fresh XDG dirs per run, key by env, Claude Code files disabled",
+  "checker_pass": false,
+  "wall_seconds": 234.6,
+  "exit_code": 0,
+  "timed_out": false,
+  "tree_before": [
+    ".gitignore",
+    "README.md",
+    "discounts/__init__.py",
+    "discounts/checkout.py",
+    "discounts/parse.py",
+    "discounts/pricing.py",
+    "pyproject.toml",
+    "tests/test_parse.py",
+    "tests/test_pricing.py"
+  ],
+  "tree_after": [
+    ".gitignore",
+    "README.md",
+    "discounts/__init__.py",
+    "discounts/checkout.py",
+    "discounts/parse.py",
+    "discounts/pricing.py",
+    "pyproject.toml",
+    "tests/test_parse.py",
+    "tests/test_pricing.py"
+  ],
+  "submitter": "studio",
+  "opencode_config": {
+    "provider": {
+      "openrouter": {
+        "models": {
+          "moonshotai/kimi-k3.1-pro": {
+            "options": {
+              "provider": {
+                "only": [
+                  "moonshotai"
+                ],
+                "allow_fallbacks": false
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

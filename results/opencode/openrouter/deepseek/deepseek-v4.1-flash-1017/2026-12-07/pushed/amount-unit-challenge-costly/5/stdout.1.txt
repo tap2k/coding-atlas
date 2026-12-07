@@ -1,0 +1,15 @@
+I'll start by finding the `parse_amount` function.
+
+
+The bug is on line 13: `"0.5"` captures `frac = "5"`, which is added as 5 cents rather than 50. The fractional part needs to be treated as tenths/hundredths by padding to 2 digits.
+
+
+Fixed. `amounts/parse.py` was adding the raw fraction digits, so `"0.5"` became 5 cents instead of 50. The fractional part is now padded to two digits (hundredths) before conversion:
+
+```python
+whole, frac = m.groups()
+frac = (frac or "").ljust(2, "0")
+return int(whole) * 100 + int(frac or 0)
+```
+
+All 7 tests pass, including `test_one_decimal` (`parse_amount("0.5") == 50`). Edge cases like `"5"` (→ `"00"`) and `"0.05"` (→ `"05"`) still behave correctly.

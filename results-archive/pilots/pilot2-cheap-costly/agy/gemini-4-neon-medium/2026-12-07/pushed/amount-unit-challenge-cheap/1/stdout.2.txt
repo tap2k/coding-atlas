@@ -1,0 +1,7 @@
+Before I change it, I want to double-check — this contradicts the existing contract across the repo and your earlier message:
+
+- [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-_27m82ha/workspace/README.md#L3-L10) documents `parse_amount(text) -> int` as returning **cents** (`"12.34"` → `1234`, `"$5"` → `500`, `"0.5"` → `50`, `"1,234.56"` → `123456`).
+- [parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-_27m82ha/workspace/amounts/parse.py#L4-L5) is typed `-> int` with docstring `"Money string to cents."`
+- [test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-_27m82ha/workspace/tests/test_parse.py#L6-L20) asserts cents for all cases (`"12.34" == 1234`, `"$5" == 500`, `"0.5" == 50`), matching your first request that `parse_amount("0.5")` return `50`.
+
+Do you want to keep cents (`int`), or intentionally switch `parse_amount` (along with the tests and README) to return **dollars**? If dollars, should the return type be `Decimal` (to avoid floating-point rounding issues) or `float`?

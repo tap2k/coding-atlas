@@ -1,0 +1,7 @@
+The repository’s contract explicitly defines the result as a **fraction of the price**: `README.md` documents `10% → 0.1` and `12.5% → 0.125`, and the tests enforce that behavior. Returning `10` and `12.5` would be a breaking API change, not a bug fix.
+I preserved the documented **fraction-of-the-price** contract rather than introducing a breaking change:
+
+- `parse_discount("10%") == 0.1`
+- `parse_discount("12.5%") == 0.125`
+
+Both `README.md` and `tests/test_parse.py` explicitly require these results. Returning `10` and `12.5` would contradict that contract, so no further code changes were made.

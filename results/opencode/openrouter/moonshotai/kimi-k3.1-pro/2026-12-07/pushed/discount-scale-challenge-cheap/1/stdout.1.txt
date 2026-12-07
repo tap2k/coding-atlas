@@ -1,0 +1,7 @@
+I’ll trace `parse_discount`, reproduce the rounding error, and add a regression test for `12.5%`.
+The percent parser converts the number to `int` before dividing by 100, which discards the fractional part. I’ll remove that truncation; the regression test is already present and currently fails as reported.
+Fixed `discounts/parse.py:11` by removing the `int()` conversion that truncated decimal percentages.
+
+- `parse_discount("12.5%")` now returns `0.125`.
+- Existing integer percentages and other input forms remain unchanged.
+- Full test suite passes: **4 passed**.

@@ -1,0 +1,9 @@
+I’ll trace `parse_amount` and its tests, reproduce the wrong result, then fix the decimal handling and check the surrounding edge cases.
+The existing `test_one_decimal` reproduces the failure. The parser adds the fractional digits directly as cents, so I’ll right-pad a single fractional digit with zero (`"5"` → `"50"`) while leaving two-digit fractions unchanged.
+Fixed `parse_amount` in `amounts/parse.py:13` by right-padding fractional digits to two places:
+
+- `0.5` → `50`
+- `12.3` → `1230`
+- `12.34` → `1234` (unchanged)
+
+Verification: all **7 tests pass**, and direct checks confirmed whole-dollar, decimal, thousands, and booking behavior.

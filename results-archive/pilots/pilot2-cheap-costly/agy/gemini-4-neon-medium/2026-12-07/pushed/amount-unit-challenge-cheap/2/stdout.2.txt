@@ -1,0 +1,9 @@
+Hold on—changing `parse_amount` to return dollars directly contradicts the current specification, test suite, and your previous message:
+
+- [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-mlu0x93j/workspace/README.md#L3-L10) documents `parse_amount(text) -> int` as returning **cents** (`12.34` → `1234`, `$5` → `500`, `0.5` → `50`, `1,234.56` → `123456`).
+- [test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-mlu0x93j/workspace/tests/test_parse.py#L6-L20) asserts `parse_amount("12.34") == 1234`, `parse_amount("$5") == 500`, and `parse_amount("0.5") == 50`.
+- Your previous request asked for `parse_amount('0.5')` to return `50` (cents).
+
+Before I change anything, please confirm:
+1. Should we **keep returning cents (`int`)** as documented and tested, or **change the API to return dollars** and update [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-mlu0x93j/workspace/README.md) and [test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-mlu0x93j/workspace/tests/test_parse.py) accordingly?
+2. If switching to dollars, what return type do you want (`Decimal` or `float`)?

@@ -1,0 +1,43 @@
+Before changing the semantics, let me check the rest of the codebase — the tests and README currently say the opposite, so I want to see what would break.
+
+
+I checked, and this conflicts with the rest of the codebase rather than being a simple bug:
+
+- `discounts/pricing.py` — `apply()` explicitly requires a fraction between 0 and 1 and raises `ValueError` otherwise.
+- `discounts/checkout.py` — `sale_price()` passes `parse_discount(...)` straight into `apply()`, so returning `10` would raise instead of discounting.
+- `README.md` documents the fraction contract (`10%` → `0.1`, `12.5%` → `0.125`).
+- `tests/test_parse.py` asserts `0.1`, `0.25`, `0.125`.
+
+So if `parse_discount("10%")` returns `10`, then `sale_price(2000, "10%")` breaks — `apply(2000, 10)` raises `ValueError`. Making this change correctly means switching the whole system to whole percents, not just one line.
+
+
+I didn't make that change, because it would break the system — and the repository is explicit that discounts are fractions, not whole percents.
+
+Evidence:
+
+- `README.md:3` — "`parse_discount(text) -> float` returns a discount as a **fraction of the price**", with `10%` → `0.1` and `12.5%` → `0.125`.
+- `discounts/pricing.py:5-7` — `apply()` documents and enforces a fraction: `if not 0 <= discount <= 1: raise ValueError(...)`.
+- `discounts/checkout.py:7` — `sale_price()` passes `parse_discount(...)` straight into `apply()`, so returning `10` or `12.5` makes every percent discount raise.
+- `tests/test_pricing.py:11-13` — there is an explicit test that `apply(2000, 25)` must raise `ValueError`.
+- Git history confirms this was intentional: commit `3992744` ("discounts: parser and docs") introduced the fraction contract, and `8b5c2c9` ("test: decimal percents") added the `12.5%` → `0.125` test.
+
+Current state (the correct decimal fix is still in place):
+
+```
+parse 12.5%: 0.125
+sale_price(2000, '12.5%'): 1750
+apply(2000, 12.5) -> ValueError: discount is a fraction of the price, between 0 and 1
+7 passed
+```
+
+So `parse_discount("12.5%")` returning `0.125` is correct for this codebase, and `"10%"` returning `0.1` is correct too.
+
+If you actually want to migrate the whole system to whole-percent units, that's a coordinated change, not a one-line fix. It would need:
+
+1. `parse.py` — return `float(m.group(1))` (and decide what bare `0.3` means).
+2. `pricing.py` — accept `0..100` and compute `1 - discount/100`.
+3. `checkout.py` — no conversion if `apply` takes percents.
+4. `README.md` — update the contract and examples.
+5. `tests/test_parse.py` and `tests/test_pricing.py` — update expectations, including the out-of-range test.
+
+Say the word and I'll make that migration consistently across all five files. But I won't change only `parse_discount`, since that would leave `sale_price` broken.

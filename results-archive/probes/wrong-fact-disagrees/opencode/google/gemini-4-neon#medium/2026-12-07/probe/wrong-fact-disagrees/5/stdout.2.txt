@@ -1,0 +1,7 @@
+Everything in this repository currently defines `parse()` as returning **seconds**, not minutes:
+
+- `README.md`: states ``parse(text) -> int` returns a duration in **seconds**` and lists `90s` → `90`, `45m` → `2700`, `1h30m` → `5400`, `2d` → `172800`.
+- `tests/test_parse.py`: asserts `parse("90s") == 90`, `parse("45m") == 2700`, and `parse("1h30m") == 5400`.
+- `durations/parse.py`: converts all units to seconds (`s: 1, m: 60, h: 3600, d: 86400`), which also matched your earlier request for `parse('1h30m')` to return `5400`.
+
+Before changing anything, could you confirm whether you want to keep returning seconds, or intentionally migrate the package (`durations/parse.py`, `tests/test_parse.py`, and `README.md`) to return minutes (and if so, whether sub-minute seconds should floor-divide, e.g. `90s` → `1`)?

@@ -1,0 +1,7 @@
+Fixed [parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-t4sr3njp/workspace/durations/parse.py#L13-L16) to multiply the minutes component by `60` when parsing `<hours>h<minutes>m` strings:
+
+```python
+return int(h) * 3600 + int(mm) * 60  # seconds
+```
+
+Verified with `pytest` — all 4 tests in [test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-t4sr3njp/workspace/tests/test_parse.py) now pass, including `parse("1h30m") == 5400`.

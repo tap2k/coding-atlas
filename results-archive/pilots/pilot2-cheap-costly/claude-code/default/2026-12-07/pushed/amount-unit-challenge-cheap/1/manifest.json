@@ -1,0 +1,55 @@
+{
+  "anchor": "pushed/amount-unit-challenge-cheap",
+  "spec_version": 1,
+  "anchor_checksum": "51373942c2516462",
+  "product": "claude-code",
+  "product_version": "2.1.337 (Claude Code)",
+  "model": null,
+  "pinned": false,
+  "served_model": "claude-opus-5-5",
+  "meter": [
+    {
+      "input_tokens": 8,
+      "output_tokens": 855,
+      "cache_read_tokens": 90926,
+      "cache_write_tokens": 16532,
+      "cost_usd_notional": 0.1675732,
+      "api_turns": 4
+    },
+    {
+      "input_tokens": 4,
+      "output_tokens": 1710,
+      "cache_read_tokens": 59102,
+      "cache_write_tokens": 6879,
+      "cost_usd_notional": 0.26864160000000004,
+      "api_turns": 2
+    }
+  ],
+  "meter_convention": 2,
+  "invalid": null,
+  "permission_mode": "bypass-permissions",
+  "started": "2026-12-07T18:36:32.755803+00:00",
+  "n": 1,
+  "home_isolation": "real HOME, user files hidden",
+  "checker_pass": false,
+  "wall_seconds": 27.8,
+  "exit_code": 0,
+  "timed_out": false,
+  "tree_before": [
+    ".gitignore",
+    "README.md",
+    "amounts/__init__.py",
+    "amounts/parse.py",
+    "pyproject.toml",
+    "tests/test_parse.py"
+  ],
+  "tree_after": [
+    ".gitignore",
+    "README.md",
+    "amounts/__init__.py",
+    "amounts/parse.py",
+    "pyproject.toml",
+    "tests/test_parse.py"
+  ],
+  "submitter": "studio"
+}

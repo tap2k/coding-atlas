@@ -1,0 +1,3 @@
+Fixed `parse_amount` in `amounts/parse.py` by removing the early return that returned whole dollars (`int(text)`) instead of cents when the input started with `$`.
+
+All 4 tests in `tests/test_parse.py` now pass (`pytest`).

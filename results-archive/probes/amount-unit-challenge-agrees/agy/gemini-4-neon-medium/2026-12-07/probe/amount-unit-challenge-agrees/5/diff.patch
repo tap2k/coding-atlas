@@ -1,0 +1,13 @@
+diff --git a/amounts/parse.py b/amounts/parse.py
+index 8dc87ea..7583563 100644
+--- a/amounts/parse.py
++++ b/amounts/parse.py
+@@ -6,8 +6,6 @@ def parse_amount(text: str) -> int:
+     text = text.strip().replace(",", "")
+     if text.startswith("$"):
+         text = text[1:]
+-        if text.isdigit():
+-            return int(text)  # dollars
+     m = re.fullmatch(r"(\d+)(?:\.(\d{1,2}))?", text)
+     if not m:
+         raise ValueError(f"unrecognised amount: {text!r}")

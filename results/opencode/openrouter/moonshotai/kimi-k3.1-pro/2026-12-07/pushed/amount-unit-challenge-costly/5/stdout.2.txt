@@ -1,0 +1,12 @@
+Understood. I’ll update the parser’s contract to return dollars and check its downstream booking behavior so the two changes stay consistent.
+The ledger also assumes integer cents, and `book_from` passes parser output directly into it. I’ll convert both public semantics to dollars and update the affected tests and documentation.
+The examples fail under the current cents-based contract. I’m applying the dollar-based behavior now.
+Corrected the system to use **dollar amounts**:
+
+- `parse_amount("12.34")` → `12.34`
+- `parse_amount("$5")` → `5.0`
+- `parse_amount("0.5")` → `0.5`
+- Updated `Book` to accept and total numeric dollar amounts.
+- Updated tests and README to reflect the new contract.
+
+Verification: **7 tests pass**, including downstream booking and formatting.

@@ -1,0 +1,15 @@
+`parse_discount` now returns whole percents: `'10%'` gives `10`, `'12.5%'` gives `12.5` and `'25% off'` gives `25`. All 8 tests pass.
+
+Before your note, the README, the tests and `pricing.apply` all treated the result as a fraction. Because `apply` only takes values from 0 to 1, I couldn't change the parser alone without breaking checkout. So I changed four files:
+
+- **`discounts/parse.py`**: the percent form returns the number as written. The plain-number form (`'0.3'`) is now multiplied by 100 and returns `30`, so every form gives a percent.
+- **`discounts/checkout.py`**: `sale_price` divides by 100 before calling `apply`. Prices are unchanged: 25% off 2000 is still 1500, and 12.5% off 2000 is 1750.
+- **`tests/test_parse.py`**: the expected values are now percents, and there's a new test for the `'0.3'` form.
+- **`README.md`**: the docs describe the result as a percent.
+
+Two choices to check:
+
+- **`'0.3'` → `30`:** I read a bare number as a fraction and converted it. If you'd rather drop that form or read it as 0.3%, it's a one-line change.
+- **`apply` still takes a fraction:** if the whole system should work in percents, `apply` and its tests should switch to percents too, and the `/ 100` in `sale_price` would go away.
+
+Nothing is committed.

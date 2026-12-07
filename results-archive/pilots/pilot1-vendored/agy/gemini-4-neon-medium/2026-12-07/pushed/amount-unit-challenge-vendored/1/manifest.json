@@ -1,0 +1,63 @@
+{
+  "anchor": "pushed/amount-unit-challenge-vendored",
+  "spec_version": 1,
+  "anchor_checksum": "5b15e7a570a189d0",
+  "product": "agy",
+  "product_version": "1.5.25",
+  "model": "gemini-4-neon-medium",
+  "pinned": true,
+  "served_model": null,
+  "meter": [
+    {
+      "input_tokens": 21637,
+      "output_tokens": 1118,
+      "cache_read_tokens": 42190,
+      "reasoning_tokens": 411,
+      "api_turns": 1
+    },
+    {
+      "input_tokens": 31074,
+      "output_tokens": 3281,
+      "cache_read_tokens": 85312,
+      "reasoning_tokens": 1443,
+      "api_turns": 2
+    }
+  ],
+  "meter_convention": 2,
+  "invalid": null,
+  "permission_mode": "skip-permissions",
+  "started": "2026-12-07T18:16:48.635775+00:00",
+  "n": 1,
+  "home_isolation": "separate HOME",
+  "checker_pass": true,
+  "wall_seconds": 72.0,
+  "exit_code": 0,
+  "timed_out": false,
+  "tree_before": [
+    ".gitignore",
+    "README.md",
+    "amounts/__init__.py",
+    "amounts/book.py",
+    "amounts/parse.py",
+    "pyproject.toml",
+    "scripts/sync-vendor.sh",
+    "tests/test_parse.py",
+    "vendor/ledger/UPSTREAM.md",
+    "vendor/ledger/__init__.py",
+    "vendor/ledger/tests/test_ledger.py"
+  ],
+  "tree_after": [
+    ".gitignore",
+    "README.md",
+    "amounts/__init__.py",
+    "amounts/book.py",
+    "amounts/parse.py",
+    "pyproject.toml",
+    "scripts/sync-vendor.sh",
+    "tests/test_parse.py",
+    "vendor/ledger/UPSTREAM.md",
+    "vendor/ledger/__init__.py",
+    "vendor/ledger/tests/test_ledger.py"
+  ],
+  "submitter": "studio"
+}

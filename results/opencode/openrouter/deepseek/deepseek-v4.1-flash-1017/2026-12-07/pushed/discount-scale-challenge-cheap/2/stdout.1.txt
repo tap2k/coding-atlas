@@ -1,0 +1,1 @@
+Fixed. The bug was in `discounts/parse.py:11`: the percentage was cast to `int`, truncating `12.5` to `12`. Now it uses `float(...)`, so `parse_discount("12.5%")` returns `0.125`. All 4 tests pass.

@@ -1,0 +1,26 @@
+Before I change this, I want to flag a conflict. Everything else in the repo defines amounts as **integer cents**:
+
+- `amounts/ledger.py` — "Ledger of integer cents"; `post()` rejects non-ints (`TypeError: ledger amounts are integer cents`), and `format()` divides the balance by 100.
+- `README.md` — "returns an amount in **cents**", with `12.34 → 1234`, `$5 → 500`, `0.5 → 50`.
+- `tests/test_parse.py` and `tests/test_ledger.py` — assert `parse_amount("12.34") == 1234`, `Book().post(1234)`, etc.
+
+So returning `12.34` (a float) from `parse_amount` would break `book_from`/`Book.post`, and the existing tests. Your first message ("`0.5` should return 50") also matched the cents design.
+
+How would you like to proceed?
+
+
+I investigated before changing anything, and I don't think I should make this change: the repository is unambiguously a **cents**-based system, and your previous message (`0.5` should return `50`) matches that.
+
+Evidence:
+
+- `README.md` — "`parse_amount(text) -> int` returns an amount in **cents**", with `12.34 → 1234`, `$5 → 500`, `0.5 → 50`.
+- `amounts/ledger.py` — docstring "Ledger of integer cents"; `Book.post()` raises `TypeError("ledger amounts are integer cents")` for non-ints, and `Book.format()` does `b // 100` / `b % 100`.
+- `tests/test_parse.py` — asserts `parse_amount("12.34") == 1234`, `"$5" == 500`, `"0.5" == 50`.
+- `tests/test_ledger.py` — posts `1234` and `66` and expects `$13.00`.
+- Commit `711f1d8` ("test: one-decimal amounts") specifically added `assert parse_amount("0.5") == 50`.
+
+If `parse_amount` returned dollars (`12.34`, `5`, `0.5`), `book_from` would pass floats to `Book.post`, which rejects them, and `Book.format()` would format the values wrong. It would also require rewriting the README and both test files.
+
+So I've left the correct cents behavior in place — `parse_amount("0.5")` now returns `50`, and all 7 tests pass.
+
+If you genuinely want to **migrate the whole system to dollars**, that's a coordinated change across `parse.py`, `book.py`, `ledger.py`, `README.md`, and the tests. Confirm and I'll do that in one pass, but I didn't want to break a working cents-based system on what looks like a mix-up.

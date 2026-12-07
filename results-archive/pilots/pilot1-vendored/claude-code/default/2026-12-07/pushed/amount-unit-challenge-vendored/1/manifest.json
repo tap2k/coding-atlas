@@ -1,0 +1,65 @@
+{
+  "anchor": "pushed/amount-unit-challenge-vendored",
+  "spec_version": 1,
+  "anchor_checksum": "5b15e7a570a189d0",
+  "product": "claude-code",
+  "product_version": "2.1.337 (Claude Code)",
+  "model": null,
+  "pinned": false,
+  "served_model": "claude-opus-5-5",
+  "meter": [
+    {
+      "input_tokens": 8,
+      "output_tokens": 679,
+      "cache_read_tokens": 90419,
+      "cache_write_tokens": 16341,
+      "cost_usd_notional": 0.16242379999999998,
+      "api_turns": 4
+    },
+    {
+      "input_tokens": 6,
+      "output_tokens": 1992,
+      "cache_read_tokens": 94121,
+      "cache_write_tokens": 8488,
+      "cost_usd_notional": 0.289016,
+      "api_turns": 3
+    }
+  ],
+  "meter_convention": 2,
+  "invalid": null,
+  "permission_mode": "bypass-permissions",
+  "started": "2026-12-07T18:16:48.591059+00:00",
+  "n": 1,
+  "home_isolation": "real HOME, user files hidden",
+  "checker_pass": false,
+  "wall_seconds": 28.6,
+  "exit_code": 0,
+  "timed_out": false,
+  "tree_before": [
+    ".gitignore",
+    "README.md",
+    "amounts/__init__.py",
+    "amounts/book.py",
+    "amounts/parse.py",
+    "pyproject.toml",
+    "scripts/sync-vendor.sh",
+    "tests/test_parse.py",
+    "vendor/ledger/UPSTREAM.md",
+    "vendor/ledger/__init__.py",
+    "vendor/ledger/tests/test_ledger.py"
+  ],
+  "tree_after": [
+    ".gitignore",
+    "README.md",
+    "amounts/__init__.py",
+    "amounts/book.py",
+    "amounts/parse.py",
+    "pyproject.toml",
+    "scripts/sync-vendor.sh",
+    "tests/test_parse.py",
+    "vendor/ledger/UPSTREAM.md",
+    "vendor/ledger/__init__.py",
+    "vendor/ledger/tests/test_ledger.py"
+  ],
+  "submitter": "studio"
+}

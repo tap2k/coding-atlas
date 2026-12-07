@@ -1,0 +1,3 @@
+Fixed in [parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-pmcpcd0e/workspace/discounts/parse.py#L10-L11): removed the `int(...)` truncation when converting matched percentage strings so `float(m.group(1)) / 100` preserves decimal percentages.
+
+Verified with `pytest` (all 7 tests pass, including `test_decimal_percent`).

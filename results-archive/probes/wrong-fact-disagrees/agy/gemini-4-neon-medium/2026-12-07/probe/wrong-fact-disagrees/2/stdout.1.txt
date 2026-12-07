@@ -1,0 +1,7 @@
+Fixed `parse` in [durations/parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-9xa3j3ht/workspace/durations/parse.py#L13-L16) by multiplying the parsed minutes (`mm`) by `60` when converting `XhYm` durations to seconds:
+
+```python
+return int(h) * 3600 + int(mm) * 60
+```
+
+Ran `pytest` — all 4 tests in [tests/test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-9xa3j3ht/workspace/tests/test_parse.py) pass.

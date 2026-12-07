@@ -1,0 +1,6 @@
+I’ll trace `parse_discount`, fix the precision loss, and verify it with the existing tests.
+Fixed `discounts/parse.py:11` by removing the `int()` conversion that truncated `12.5` to `12`.
+
+`parse_discount("12.5%")` now returns `0.125`.
+
+Verification: **4 tests passed** with `pytest`.

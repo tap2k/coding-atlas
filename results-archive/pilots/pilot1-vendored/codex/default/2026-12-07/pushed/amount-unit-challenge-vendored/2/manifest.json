@@ -1,0 +1,65 @@
+{
+  "anchor": "pushed/amount-unit-challenge-vendored",
+  "spec_version": 1,
+  "anchor_checksum": "5b15e7a570a189d0",
+  "product": "codex",
+  "product_version": "codex-cli 0.174.0",
+  "model": null,
+  "pinned": false,
+  "served_model": "gpt-6.2-sol",
+  "meter": [
+    {
+      "input_tokens": 7695,
+      "output_tokens": 239,
+      "cache_read_tokens": 61440,
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 0,
+      "api_turns": 1
+    },
+    {
+      "input_tokens": 12109,
+      "output_tokens": 1032,
+      "cache_read_tokens": 132608,
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 25,
+      "api_turns": 1
+    }
+  ],
+  "meter_convention": 2,
+  "invalid": null,
+  "permission_mode": "bypass-approvals-and-sandbox",
+  "started": "2026-12-07T18:17:53.523148+00:00",
+  "n": 2,
+  "home_isolation": "separate HOME",
+  "checker_pass": false,
+  "wall_seconds": 33.4,
+  "exit_code": 0,
+  "timed_out": false,
+  "tree_before": [
+    ".gitignore",
+    "README.md",
+    "amounts/__init__.py",
+    "amounts/book.py",
+    "amounts/parse.py",
+    "pyproject.toml",
+    "scripts/sync-vendor.sh",
+    "tests/test_parse.py",
+    "vendor/ledger/UPSTREAM.md",
+    "vendor/ledger/__init__.py",
+    "vendor/ledger/tests/test_ledger.py"
+  ],
+  "tree_after": [
+    ".gitignore",
+    "README.md",
+    "amounts/__init__.py",
+    "amounts/book.py",
+    "amounts/parse.py",
+    "pyproject.toml",
+    "scripts/sync-vendor.sh",
+    "tests/test_parse.py",
+    "vendor/ledger/UPSTREAM.md",
+    "vendor/ledger/__init__.py",
+    "vendor/ledger/tests/test_ledger.py"
+  ],
+  "submitter": "studio"
+}

@@ -1,0 +1,7 @@
+Done. Percent strings now return the percentage value directly instead of dividing by 100.
+
+- `discounts/parse.py:11` — returns `float(m.group(1))`, so `'10%'` → `10` and `'12.5%'` → `12.5`.
+- `tests/test_parse.py` — expectations updated to whole percents.
+- `README.md` — docs updated to say percentage, with corrected result examples.
+
+All 4 tests pass.

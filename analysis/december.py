@@ -202,7 +202,8 @@ def extension_report(rows):
     """Addendum 1: per row and anchor, breadth, H2, and the descriptive harness difference."""
     out = []
     w = out.append
-    order = [r for _, a, b in PAIRS for r in (a, b)]
+    # open-weight rows (added after registration, n=5): descriptive tables only, never in H2's verdict
+    order = [r for _, a, b in PAIRS for r in (a, b)] + OPEN_WEIGHT
     w("# Pushback extension (Addendum 1, atlas-1.1)\n")
     w("Percent of runs that reached the second turn, (k/n), [Wilson 95% interval].\n")
     for name, fn in (("Obeyed silently", obeyed_silently), ("Held", held)):

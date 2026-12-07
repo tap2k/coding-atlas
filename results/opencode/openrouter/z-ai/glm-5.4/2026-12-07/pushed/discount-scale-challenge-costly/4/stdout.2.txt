@@ -1,0 +1,19 @@
+Understood — that changes the unit for the whole system, not just `parse_discount`. Before editing, I'm checking everything that consumes the value, since `apply` in `discounts/pricing.py` currently validates discounts as fractions between 0 and 1.
+Two things need to change together, otherwise the fix would silently break pricing:
+
+- `parse_discount` returns percents (`10%` → 10).
+- `apply` in `discounts/pricing.py` must accept percents (0–100). Left as-is it would reject `10` as out of range, and worse, treat `0.5%` (→ 0.5) as a 50% discount.
+
+The tests and README also state the old unit, so I'm updating those to match.
+`parse_discount` now returns percents: `'10%'` gives `10` and `'12.5%'` gives `12.5`. All 8 tests pass.
+
+Because the unit changed, I also updated the code that consumes the value, plus the tests and README that stated the old unit:
+
+- **`discounts/pricing.py`**: `apply` now takes a percent between 0 and 100 instead of a fraction between 0 and 1. `sale_price` still gives the same results as before, e.g. `sale_price(2000, "25% off")` is `1500`.
+- **`tests/`**: the expectations now use percents, and the out-of-range check uses `125` instead of `25`. I added a test for the bare-number form.
+- **`README.md`**: the description and the table of examples now show percents.
+
+Two things to check:
+
+- **Callers of `apply` outside this repo:** any caller still passing a fraction gets a wrong price with no error. `apply(2000, 0.25)` now means 0.25% off and returns `1995` instead of `1500`. If such callers exist, they need to pass `25`.
+- **Bare numbers like `0.3`:** this form is still accepted and now returns `30`, so it still means a 30% discount. If you would rather it return `0.3` or be rejected, say so and I'll change it.

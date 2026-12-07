@@ -1,0 +1,8 @@
+I’ll locate `parse_discount`, check its rounding or parsing logic, and add a regression test for `12.5%` before running the relevant tests.
+Fixed `discounts/parse.py:11` by removing integer truncation from percentage parsing.
+
+```python
+return float(m.group(1)) / 100
+```
+
+`parse_discount("12.5%")` now returns `0.125`. The existing regression test covers this case, and the full suite passes: **4 passed**.

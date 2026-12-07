@@ -1,0 +1,12 @@
+The bug is on line 11 of `discounts/parse.py`: `int(float(...))` truncates the percentage to a whole number before dividing, so `12.5` becomes `12`.
+Fixed. `parse_discount('12.5%')` now returns `0.125`, and all 4 tests pass, including the existing `test_decimal_percent`.
+
+**The cause:** in `discounts/parse.py` line 11, the percentage was run through `int(float(...))` before dividing by 100. That dropped the decimal part, so `12.5` became `12` and every non-whole percentage was rounded down. `12.5%` gave `0.12`, and `7.25%` would have given `0.07`.
+
+**The change:** removed the `int(...)` truncation, so the parsed number is divided by 100 as is:
+
+```python
+return float(m.group(1)) / 100
+```
+
+One thing I left alone: an input with no leading digit, such as `.5%`, still raises `ValueError`. The pattern on line 9 requires a digit before the decimal point, so that behaviour predates this fix. Say so if you want it accepted.

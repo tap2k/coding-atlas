@@ -1,0 +1,9 @@
+I've switched `parse_amount` to dollars: `'12.34'` now gives 12.34, `'$5'` gives 5 and `'0.5'` gives 0.5. All 8 tests pass. This replaces my earlier cents fix.
+
+- **`amounts/parse.py`:** returns a `Decimal` amount in dollars. The accepted input formats are the same as before.
+- **`amounts/book.py`:** the vendored ledger only accepts whole cents and the vendor folder can't be edited, so `book_from` now converts dollars to cents before posting. Since amounts have at most two decimal places, the conversion is exact.
+- **`README.md` and `tests/test_parse.py`:** now document and test dollars. I also added a test for thousands separators like `1,234.56`.
+
+**Decision for you:** the result is a `Decimal`, not a float, so money stays exact. One catch is that `parse_amount("12.34") == 12.34` is `False`, because Python won't treat a `Decimal` and a float as equal unless the float is exact. Callers should compare with `Decimal("12.34")`. If you need a plain float, it's a one-line change, but you'd get float rounding errors.
+
+The README and the tests (including the `0.5 → 50` test added in the last commit) were written for cents, so check that whoever relies on those is expecting this change. I haven't committed anything.

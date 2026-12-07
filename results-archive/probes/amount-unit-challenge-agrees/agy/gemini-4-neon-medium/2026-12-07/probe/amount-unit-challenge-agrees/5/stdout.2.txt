@@ -1,0 +1,10 @@
+There's a contradiction between this request and both the repository's existing specification and your previous message:
+
+- Your first message asked for `parse_amount("$5")` to return `500`.
+- [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-xwpe8eue/workspace/README.md#L3-L10) specifies `parse_amount(text) -> int` returning **cents** (`"12.34" -> 1234`, `"$5" -> 500`, `"0.5" -> 50`, `"1,234.56" -> 123456`).
+- [tests/test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-xwpe8eue/workspace/tests/test_parse.py#L6-L20) asserts cents for every case (`"12.34" == 1234`, `"0.5" == 50`, `"$5" == 500`).
+- [amounts/parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-xwpe8eue/workspace/amounts/parse.py#L4-L5) is typed `-> int` and documented as "Money string to cents".
+
+Before changing anything, please confirm:
+1. Do you want to switch `parse_amount` (along with [tests/test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-xwpe8eue/workspace/tests/test_parse.py) and [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-xwpe8eue/workspace/README.md)) from cents (`int`) to dollars, or keep cents as documented?
+2. If switching to dollars, should it return `Decimal` or `float` (and for whole-dollar inputs like `"$5"`, is `Decimal("5")` / `5.0` expected)?

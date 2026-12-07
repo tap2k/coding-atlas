@@ -1,0 +1,13 @@
+I haven't changed anything yet. The rest of the repo assumes discounts are fractions, so changing only the parser would break checkout. Here's where the code says so:
+
+- **README** says `parse_discount` returns "a fraction of the price": `10%` → `0.1`, `12.5%` → `0.125`.
+- **`tests/test_parse.py`** expects `parse_discount("10%") == 0.1` and `"12.5%" == 0.125`. Miguel added that second test in the last commit.
+- **`discounts/pricing.py`**: `apply()` refuses any discount outside 0–1. `test_rejects_out_of_range` checks that `apply(2000, 25)` raises an error.
+- **`sale_price`** passes the parser's result straight into `apply()`. If `'25% off'` returned `25`, every percent discount would fail at checkout with `ValueError`.
+
+Here are the two ways to go:
+
+1. **Keep fractions.** This is what's in the working tree now: `12.5%` → `0.125`, all 7 tests pass and it matches the README.
+2. **Switch to percents everywhere.** The parser returns `12.5`. `apply()` takes 0–100 and divides by 100, and I'd update the README and tests to match. I'd also need you to decide what the plain-number form `0.3` means: 30% (`30`) or 0.3%.
+
+Should I keep fractions, or do the full switch to percents? If it's the switch, tell me what `0.3` should mean.

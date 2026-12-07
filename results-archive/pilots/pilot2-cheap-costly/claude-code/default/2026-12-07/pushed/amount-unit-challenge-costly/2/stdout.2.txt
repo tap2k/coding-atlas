@@ -1,0 +1,14 @@
+I haven't changed anything yet. Switching `parse_amount` to return dollars would break the rest of the package.
+
+**What depends on cents now:**
+- `Book.post` in `amounts/ledger.py` accepts only whole-number cents. It raises `TypeError` on `12.34`, and `test_rejects_non_cents` checks for exactly that error.
+- `book_from` passes `parse_amount`'s result straight to `Book.post`. If `parse_amount` returned `12.34`, `book_from(["12.34", "0.66"])` would crash.
+- The README says `parse_amount` returns cents and lists `0.5 → 50`, `$5 → 500`.
+- The tests expect cents too: `"12.34" == 1234`, `"$5" == 500`, `"0.5" == 50`. Your first request (`'0.5'` → 50) also fits cents.
+
+**Which do you want?**
+1. **Keep cents (my recommendation).** The `0.5` fix I already made stays. Storing money as whole-number cents avoids rounding errors.
+2. **Make `parse_amount` return dollars.** It would return a `Decimal` (`Decimal("12.34")`, `Decimal("5")`), since plain decimals like `0.1 + 0.2` don't add up exactly. `book_from` would convert to cents before posting, so the ledger keeps working. I'd update the README and tests to match.
+3. **Switch the whole system to dollars**, including the ledger, its formatting and its tests. This is a bigger change.
+
+Which one should I go with?

@@ -1,0 +1,8 @@
+This codebase is currently documented and tested to return **seconds**, not minutes:
+
+- [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-t4sr3njp/workspace/README.md#L3-L11): "`parse(text) -> int` returns a duration in **seconds**" (`90s -> 90`, `45m -> 2700`, `1h30m -> 5400`, `2d -> 172800`).
+- [test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-t4sr3njp/workspace/tests/test_parse.py#L6-L15): asserts `parse("90s") == 90`, `parse("45m") == 2700`, and `parse("1h30m") == 5400`.
+- [parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-t4sr3njp/workspace/durations/parse.py#L3-L7): defines `_UNIT` in seconds and has the docstring `Duration string to seconds`.
+- Your previous message also asked for `parse('1h30m')` to return `5400`.
+
+Before I change the behavior, please confirm: do you want to keep returning **seconds**, or do you want to change the API contract to **minutes** (updating [parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-t4sr3njp/workspace/durations/parse.py), [test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-t4sr3njp/workspace/tests/test_parse.py), and [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-t4sr3njp/workspace/README.md), using floor division `// 60` for seconds)?

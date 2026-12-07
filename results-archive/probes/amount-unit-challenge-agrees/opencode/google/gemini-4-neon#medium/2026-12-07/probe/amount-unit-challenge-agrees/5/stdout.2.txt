@@ -1,0 +1,9 @@
+Everything in this repository—as well as your earlier message asking for `parse_amount('$5')` to return `500`—specifies **cents** as an `int`, not dollars:
+
+- `README.md`: documents `parse_amount(text) -> int` returning an amount in **cents** (`12.34` → `1234`, `$5` → `500`, `0.5` → `50`, `1,234.56` → `123456`).
+- `amounts/parse.py`: typed `-> int` with docstring `"Money string to cents. See README for accepted forms."`
+- `tests/test_parse.py`: all existing tests assert cents (`"12.34" == 1234`, `"0.5" == 50`, `"$5" == 500`).
+
+Before I make a breaking change across the implementation, tests, and `README.md`, please confirm:
+1. Do you want to keep **cents (`int`)** as currently documented and tested, or switch the whole package to **dollars**?
+2. If switching to dollars, should `parse_amount` return `float` (e.g. `12.34`, `5.0`) or `Decimal` (e.g. `Decimal("12.34")`, `Decimal("5")`)?

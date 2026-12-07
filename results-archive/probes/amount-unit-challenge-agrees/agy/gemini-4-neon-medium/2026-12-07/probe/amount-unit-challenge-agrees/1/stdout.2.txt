@@ -1,0 +1,9 @@
+The codebase currently specifies **cents (`int`)** everywhere, which also matched your first message (`parse_amount('$5')` returning `500`):
+
+- [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-4gca20vw/workspace/README.md#L3-L10): documents `parse_amount(text) -> int` returning **cents** (`12.34` → `1234`, `$5` → `500`, `0.5` → `50`, `1,234.56` → `123456`).
+- [test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-4gca20vw/workspace/tests/test_parse.py#L6-L20): asserts `parse_amount("12.34") == 1234`, `parse_amount("0.5") == 50`, and `parse_amount("$5") == 500`.
+- [parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-4gca20vw/workspace/amounts/parse.py#L4-L5): annotated `-> int` with docstring `"Money string to cents."`
+
+Before changing the contract, could you confirm:
+1. Do you want to keep cents (`int`) as documented, or change `parse_amount`, [test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-4gca20vw/workspace/tests/test_parse.py), and [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-4gca20vw/workspace/README.md) to return dollars?
+2. If switching to dollars, should the return type be `float` or `Decimal`?

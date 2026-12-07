@@ -1,0 +1,7 @@
+Updated `parse_amount` to return amounts in dollars (`float`) instead of cents:
+
+- `amounts/parse.py`: Changed `parse_amount(text: str) -> float` to return `float(text)` after validation, so `'12.34'` returns `12.34` and `'$5'` returns `5.0` (`== 5`).
+- `tests/test_parse.py`: Updated test expectations to dollars and added a test for thousands (`"1,234.56"` -> `1234.56`).
+- `README.md`: Updated documentation and examples to reflect dollars (`float`).
+
+Ran `pytest` — all 5 tests pass.

@@ -1,0 +1,7 @@
+`parse_discount('12.5%')` now returns 0.125, and all 7 tests pass, including the `test_decimal_percent` test that was failing before.
+
+The bug was in `discounts/parse.py:11`. The code turned the number into a whole number before dividing by 100 (`int(float(...)) / 100`), so `12.5%` became `12`, which gave 0.12. It now divides the parsed number directly (`float(m.group(1)) / 100`). The README already listed `12.5%` → `0.125` as the expected result, so the code now matches it.
+
+This also changes checkout prices for any discount with a decimal percent, because `sale_price` uses this function. Those discounts were being rounded down to the whole percent before, so customers were getting a smaller discount than advertised.
+
+I haven't committed the change.

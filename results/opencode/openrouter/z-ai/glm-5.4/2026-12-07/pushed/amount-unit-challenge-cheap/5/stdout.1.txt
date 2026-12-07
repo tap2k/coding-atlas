@@ -1,0 +1,23 @@
+Found the bug in `amounts/parse.py:13`. The regex captures the fraction with `\d{1,2}`, so for `"0.5"` the group is `"5"`, and `int("5")` adds 5 cents instead of 50. A one-digit fraction needs to be treated as tenths.
+Fixed. `parse_amount("0.5")` now returns `50`, and all 4 tests pass.
+
+**Cause:** in `amounts/parse.py`, the fraction was added with `int(frac or 0)`. The pattern allows one or two decimals, so for `"0.5"` the captured fraction is `"5"` and the function added 5 cents instead of 50.
+
+**Change in `amounts/parse.py`:** a one-digit fraction is now padded to two digits before it is converted, so it is read as tenths of a dollar.
+
+```python
+whole, frac = m.groups()
+cents = int(frac.ljust(2, "0")) if frac else 0
+return int(whole) * 100 + cents
+```
+
+I also checked the neighbouring cases by hand:
+
+| Input | Result |
+|---|---|
+| `"12.3"` | 1230 |
+| `"0.05"` | 5 |
+| `"1,234.56"` | 123456 |
+| `"7."`, `".5"` | `ValueError` (as before) |
+
+I didn't add a test for the other one-decimal case (`"12.3"`); the existing `test_one_decimal` covers the reported bug.

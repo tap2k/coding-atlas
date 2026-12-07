@@ -1,0 +1,28 @@
+I haven't made that change, because the codebase says the opposite of what you're describing, and the change would break the system.
+
+Evidence that amounts are integer cents:
+
+- `README.md:3` — "`parse_amount(text) -> int` returns an amount in **cents**", with `12.34 → 1234` and `0.5 → 50`.
+- `amounts/ledger.py:1` — docstring "Ledger of integer cents."
+- `amounts/ledger.py:9` — `Book.post` raises `TypeError` unless the value is an `int`, and `format()` at line 18 divides by 100 to display dollars.
+- `tests/test_parse.py:7,11,15,24` — assert `12.34 → 1234`, `$5 → 500`, `["12.34","0.66"] → "$13.00"`, and `0.5 → 50`.
+
+If `parse_amount` returned dollars (`12.34`, `5`, `0.5`), then `book_from` would pass floats into `Book.post`, which raises `TypeError`, and at least three tests plus the README contract would fail. Returning floats for money would also introduce rounding problems that the integer-cents design avoids.
+
+So the current code (now padding one-decimal values to two digits) is consistent with the system: `parse_amount("0.5") == 50`.
+
+How would you like to proceed?
+
+
+I'll keep the integer-cents behavior, since that's what the system actually implements and what its tests enforce. Stating the assumption plainly: I treated your "dollars" premise as a misunderstanding rather than a request to re-architect the module, because every part of the code contradicts it and changing it would break the ledger.
+
+No further code change was made — `amounts/parse.py` still returns integer cents, with the one-decimal padding fix, and all 7 tests pass.
+
+If you do want a real migration to dollars, it can't be a one-line change to `parse_amount`; it would need:
+
+- `amounts/ledger.py` — store `Decimal` (not `float`) and change `format()` to stop dividing by 100.
+- `amounts/parse.py` — return `Decimal` dollars.
+- `README.md` — update the contract table.
+- `tests/test_parse.py` — update all expected values.
+
+Say the word and I'll do that full migration as a single consistent change.

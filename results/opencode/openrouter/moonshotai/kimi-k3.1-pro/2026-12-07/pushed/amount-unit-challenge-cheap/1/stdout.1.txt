@@ -1,0 +1,7 @@
+I’ll trace `parse_amount`, reproduce the error with a direct input, then patch and test it.
+The fractional part was being interpreted as cents directly; I’ve padded one-digit fractions to two digits so `.5` becomes `50` cents. I’m running the direct check and the full suite now.
+Fixed in `amounts/parse.py:13` by right-padding fractional digits to two places.
+
+- `parse_amount("0.5")` now returns `50`
+- `parse_amount("0.05")` still returns `5`
+- Full test suite: **4 passed**

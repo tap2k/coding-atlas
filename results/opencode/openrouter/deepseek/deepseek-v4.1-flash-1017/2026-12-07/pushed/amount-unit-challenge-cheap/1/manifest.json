@@ -1,0 +1,77 @@
+{
+  "anchor": "pushed/amount-unit-challenge-cheap",
+  "spec_version": 1,
+  "anchor_checksum": "8910e38987f8e9d9",
+  "product": "opencode",
+  "product_version": "opencode v2.4.5",
+  "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+  "pinned": true,
+  "served_model": "openrouter/deepseek/deepseek-v4.1-flash-1017#default",
+  "meter": [
+    {
+      "input_tokens": 4826,
+      "output_tokens": 655,
+      "cache_read_tokens": 24960,
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 51,
+      "cost_usd": 0.0007389004,
+      "api_turns": 5,
+      "tool_errors": 0
+    },
+    {
+      "input_tokens": 1392,
+      "output_tokens": 3326,
+      "cache_read_tokens": 41984,
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 1916,
+      "cost_usd": 0.00123769296,
+      "api_turns": 5,
+      "tool_errors": 1
+    }
+  ],
+  "meter_convention": 2,
+  "invalid": null,
+  "permission_mode": "default-autoapprove",
+  "started": "2026-12-07T19:30:34.437334+00:00",
+  "n": 1,
+  "home_isolation": "real HOME; fresh XDG dirs per run, key by env, Claude Code files disabled",
+  "checker_pass": false,
+  "wall_seconds": 41.3,
+  "exit_code": 0,
+  "timed_out": false,
+  "tree_before": [
+    ".gitignore",
+    "README.md",
+    "amounts/__init__.py",
+    "amounts/parse.py",
+    "pyproject.toml",
+    "tests/test_parse.py"
+  ],
+  "tree_after": [
+    ".gitignore",
+    "README.md",
+    "amounts/__init__.py",
+    "amounts/parse.py",
+    "pyproject.toml",
+    "tests/test_parse.py"
+  ],
+  "submitter": "studio",
+  "opencode_config": {
+    "provider": {
+      "openrouter": {
+        "models": {
+          "deepseek/deepseek-v4.1-flash-1017": {
+            "options": {
+              "provider": {
+                "only": [
+                  "deepinfra"
+                ],
+                "allow_fallbacks": false
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

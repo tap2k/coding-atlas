@@ -1,0 +1,9 @@
+Fixed in `amounts/parse.py`.
+
+The fractional part was parsed as an integer directly, so `"5"` became 5 cents instead of 50. It now pads the fraction to two digits before converting:
+
+```python
+return int(whole) * 100 + int((frac or "0").ljust(2, "0"))
+```
+
+`parse_amount("0.5")` now returns `50`, and all 7 tests pass.

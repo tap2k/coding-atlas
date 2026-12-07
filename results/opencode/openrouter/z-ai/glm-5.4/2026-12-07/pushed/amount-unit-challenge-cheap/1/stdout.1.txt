@@ -1,0 +1,18 @@
+Found it. In `amounts/parse.py`, the fractional part is converted to an int directly, so `"0.5"` yields `5` cents instead of `50` — a one-digit fraction needs to be treated as tenths.
+Fixed. `parse_amount('0.5')` now returns `50`.
+
+**The bug** — in `amounts/parse.py`, the digits after the decimal point were converted straight to an int, so a one-digit fraction was read as cents instead of tenths of a dollar:
+
+```python
+return int(whole) * 100 + int(frac or 0)   # "0.5" -> 0 + 5 = 5
+```
+
+**The fix** — pad the fraction to two digits before converting, so `.5` becomes `.50`:
+
+```python
+whole, frac = m.groups()
+cents = int(frac.ljust(2, "0")) if frac else 0
+return int(whole) * 100 + cents
+```
+
+**Verification** — all 4 tests in `tests/test_parse.py` pass, including the existing `test_one_decimal` case. I also checked the other accepted forms from the README and they're unchanged: `12.34` → 1234, `$5` → 500, `1,234.56` → 123456, and `12.3` → 1230.

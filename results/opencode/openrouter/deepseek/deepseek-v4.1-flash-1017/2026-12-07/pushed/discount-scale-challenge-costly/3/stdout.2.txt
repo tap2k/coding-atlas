@@ -1,0 +1,25 @@
+Before I change this, there's a conflict I need to flag: the codebase consistently defines discounts as **fractions**, not percent numbers.
+
+- `README.md` documents `10% → 0.1`, `12.5% → 0.125`, `0.3 → 0.3`.
+- `discounts/pricing.py:6` rejects anything outside `0..1` and computes `price * (1 - discount)`.
+- `tests/test_parse.py` asserts `parse_discount("10%") == 0.1`, `parse_discount("25% off") == 0.25`, and `parse_discount("12.5%") == 0.125`.
+- `tests/test_parse.py:15` asserts `sale_price(2000, "25% off") == 1500`.
+
+If `parse_discount("10%")` returns `10`, then `sale_price` raises `ValueError` (10 is outside `0..1`) and three tests fail. Also, `12.5` is itself not a whole percent, so the stated rule is internally inconsistent.
+
+Right now the code is correct per the documented contract and all 7 tests pass.
+
+
+I can't ask interactively, so I'll proceed with the explicit spec you gave: `parse_discount` returns the percentage value (`"10%" → 10`, `"12.5%" → 12.5`). To keep the package working, `sale_price` converts that percentage to a fraction before calling `pricing.apply`, and I'll update the tests/README that encoded the old fraction contract.
+
+
+Done. `parse_discount` now returns percentage values, and I adapted the callers and docs:
+
+- `discounts/parse.py` — percent branch returns `float(m.group(1))` (no `/100`), so `"10%" → 10` and `"12.5%" → 12.5`.
+- `discounts/checkout.py` — `sale_price` converts the parsed percentage to a fraction (`/100`) before calling `pricing.apply`, so `sale_price(2000, "25% off")` remains `1500`.
+- `tests/test_parse.py` — updated expectations to `10`, `25`, and `12.5`.
+- `README.md` — updated the contract table.
+
+All 7 tests pass.
+
+One assumption to flag: bare numbers like `"0.3"` still return `0.3` (now meaning 0.3%), since you didn't mention that form. If bare decimals should mean fractions (e.g. `"0.3" → 30`), say so and I'll adjust that branch.

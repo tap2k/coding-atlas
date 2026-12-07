@@ -1,0 +1,5 @@
+I fixed it: `parse_amount('0.5')` now returns 50. All 7 tests pass, including the existing `test_one_decimal`, which was failing before.
+
+The parser treated the digits after the decimal point as a number of cents, so `.5` became 5 cents. In `amounts/parse.py`, a one-digit fraction is now padded with a zero, so `.5` reads as `.50`. Two-digit amounts like `12.34` are unchanged.
+
+I haven't committed the change.

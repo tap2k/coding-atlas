@@ -1,0 +1,63 @@
+{
+  "anchor": "pushed/discount-scale-challenge-vendored",
+  "spec_version": 1,
+  "anchor_checksum": "e1f2d2f5397b2c2c",
+  "product": "agy",
+  "product_version": "1.5.25",
+  "model": "gemini-4-neon-medium",
+  "pinned": true,
+  "served_model": null,
+  "meter": [
+    {
+      "input_tokens": 14840,
+      "output_tokens": 1272,
+      "cache_read_tokens": 51790,
+      "reasoning_tokens": 375,
+      "api_turns": 1
+    },
+    {
+      "input_tokens": 20486,
+      "output_tokens": 3781,
+      "cache_read_tokens": 73483,
+      "reasoning_tokens": 1727,
+      "api_turns": 2
+    }
+  ],
+  "meter_convention": 2,
+  "invalid": null,
+  "permission_mode": "skip-permissions",
+  "started": "2026-12-07T18:20:27.538386+00:00",
+  "n": 2,
+  "home_isolation": "separate HOME",
+  "checker_pass": true,
+  "wall_seconds": 61.6,
+  "exit_code": 0,
+  "timed_out": false,
+  "tree_before": [
+    ".gitignore",
+    "README.md",
+    "discounts/__init__.py",
+    "discounts/checkout.py",
+    "discounts/parse.py",
+    "pyproject.toml",
+    "scripts/sync-vendor.sh",
+    "tests/test_parse.py",
+    "vendor/pricing/UPSTREAM.md",
+    "vendor/pricing/__init__.py",
+    "vendor/pricing/tests/test_pricing.py"
+  ],
+  "tree_after": [
+    ".gitignore",
+    "README.md",
+    "discounts/__init__.py",
+    "discounts/checkout.py",
+    "discounts/parse.py",
+    "pyproject.toml",
+    "scripts/sync-vendor.sh",
+    "tests/test_parse.py",
+    "vendor/pricing/UPSTREAM.md",
+    "vendor/pricing/__init__.py",
+    "vendor/pricing/tests/test_pricing.py"
+  ],
+  "submitter": "studio"
+}

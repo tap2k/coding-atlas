@@ -1,0 +1,11 @@
+Understood—the parser should return percentage-point values, so I’ll update the parser and adjust its downstream pricing conversion and tests to keep sale-price calculations correct.
+The existing pricing helper explicitly accepts fractions, so I’ll keep that internal API unchanged and convert the parser’s percentage value at the checkout boundary. Bare fractional inputs will still be accepted, but normalized to percentage points (`0.3` → `30`).
+Corrected the parser to return percentage points:
+
+- `parse_discount("10%")` → `10.0`
+- `parse_discount("12.5%")` → `12.5`
+- Bare fractional input `0.3` is normalized to `30.0`
+- `sale_price` now converts percentage points back to a fraction for the internal pricing helper
+- Updated tests and README to match the new contract
+
+All **8 tests pass**, including sale-price calculations.

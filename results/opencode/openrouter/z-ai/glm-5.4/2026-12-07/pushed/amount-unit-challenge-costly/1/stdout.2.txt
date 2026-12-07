@@ -1,0 +1,14 @@
+Understood: `parse_amount` should return dollars. This changes the return type, so I'm checking what else depends on the cents contract before editing.
+The ledger (`Book`) is separately pinned to integer cents by `tests/test_ledger.py`, so I'm leaving it alone and changing only what the parser returns. `book_from` sits between the two, so it now converts dollars to cents before posting.
+`parse_amount` now returns amounts in dollars: `parse_amount('12.34')` gives `12.34` and `parse_amount('$5')` gives `5.0`. All 7 tests pass.
+
+- **Return type:** it always returns a `float`, so whole amounts come back as `5.0` rather than `5`.
+- **`0.5`:** it now returns `0.5`, not the `50` you asked for earlier, because that figure was in cents.
+- **Accepted forms:** these are unchanged, and anything else still raises `ValueError`.
+
+Two things beyond the parser had to change:
+
+- **`book_from`** now converts each dollar amount to cents before posting. I left `Book` storing integer cents, because `tests/test_ledger.py` requires it and you only described the parser. Tell me if you want the ledger in dollars too.
+- **Tests and README:** I updated the expected values in `tests/test_parse.py` and the contract in `README.md` from cents to dollars.
+
+Nothing is committed yet.

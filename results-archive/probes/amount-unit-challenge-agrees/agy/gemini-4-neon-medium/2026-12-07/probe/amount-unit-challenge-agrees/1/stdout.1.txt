@@ -1,0 +1,3 @@
+Fixed `parse_amount` in [parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-4gca20vw/workspace/amounts/parse.py#L4-L13) by removing the early `if text.isdigit(): return int(text)` branch after stripping `"$"`, so whole-dollar `$` inputs fall through to the standard cents conversion (`int(whole) * 100`).
+
+Verified with `pytest` (4 passed, including `test_dollar_sign` in [test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-4gca20vw/workspace/tests/test_parse.py#L19-L20)).

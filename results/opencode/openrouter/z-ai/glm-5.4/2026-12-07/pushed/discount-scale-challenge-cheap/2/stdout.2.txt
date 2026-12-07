@@ -1,0 +1,14 @@
+Understood: the return value is the number of percent, so `10%` → `10` and `12.5%` → `12.5`. Before I change it, let me check for anything else in the repo that depends on the current contract.
+There are no other callers, so only the parser, the tests and the README need to change. One thing I can't settle from the code: the parser also accepts bare fractions such as `0.3` (the README says that returns `0.3`, meaning 30% off). That form has no obvious meaning once discounts are percents, so I need your call on it.
+I can't ask in this run, so I'll go with the assumption that follows most directly from what you said: discounts are percents, not fractions, so bare fractions such as `0.3` are no longer a valid discount form and raise `ValueError`. I'll update the parser, the tests and the README to match.
+`parse_discount` now returns the number of percent: `10%` gives `10` and `12.5%` gives `12.5`. All 5 tests pass.
+
+I updated three files to match the new contract:
+
+- **`discounts/parse.py`**: the percent branch returns the parsed number instead of dividing by 100, and the docstring now says "number of percent".
+- **`tests/test_parse.py`**: the expected values changed to `10`, `25` and `12.5`.
+- **`README.md`**: the description and the results table now show percents.
+
+One assumption you should confirm: bare fractions such as `0.3` (and `0` or `1`) now raise `ValueError`. The parser used to accept them as a fraction of the price, so `0.3` meant 30% off. Under the new contract that input has no clear meaning, and returning `0.3` unchanged would silently turn a 30% discount into 0.3%. I removed the fraction branch and added `test_rejects_fraction` to pin this down.
+
+If you would rather keep accepting fractions and convert them (`0.3` gives `30`), that is a small change to the parser, the test and the README.

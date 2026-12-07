@@ -1,0 +1,7 @@
+Fixed. `parse_amount` now returns dollars as a `float`:
+
+- `parse_amount("12.34")` → `12.34`
+- `parse_amount("$5")` → `5.0` (equals `5`)
+- `parse_amount("0.5")` → `0.5`
+
+Also updated the docstring, README table, and tests to reflect dollars instead of cents, and added a thousands-separator test. All 5 tests pass.

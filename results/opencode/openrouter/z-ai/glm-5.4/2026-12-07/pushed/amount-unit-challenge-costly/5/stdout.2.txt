@@ -1,0 +1,16 @@
+Understood: dollars, not cents. That changes more than `parse_amount`, since its result goes straight into `Book.post`, which only accepts integer cents. Let me see everything that depends on the unit before editing.
+The cents unit runs through the whole package: `parse_amount`, `Book.post` (rejects anything but `int`), `Book.balance`, `Book.format`, both test files and the README. If `parse_amount` returns dollars, `book_from` would raise `TypeError` on every input, so the ledger has to move to dollars as well.
+
+One quick check before I write the new test values: whether the dollar amounts sum exactly as floats.
+`parse_amount` now returns amounts in dollars: `'12.34'` gives `12.34`, `'$5'` gives `5.0` and `'0.5'` gives `0.5`.
+
+The ledger only accepted integer cents, so `book_from` would have failed on every input. I switched it to dollars as well:
+
+- **`amounts/parse.py`**: returns a `float` after the same validation, so the accepted forms are unchanged.
+- **`amounts/ledger.py`**: `Book.post` takes dollars (int or float) and rejects non-numbers such as strings. `balance()` returns dollars, and `format()` rounds to two decimals, so it still prints `$13.00`.
+- **Tests and README**: the expectations in `tests/test_parse.py` and `tests/test_ledger.py`, and the table in `README.md`, now use dollar values. All 7 tests pass.
+
+Two consequences of the change:
+
+- **`'0.5'` now gives `0.5`, not `50`.** The `50` you asked for earlier was a cents value, so that expectation no longer holds.
+- **Balances can carry float rounding noise.** For example, booking `0.1` and `0.2` gives a `balance()` of `0.30000000000000004`. `format()` hides this, but `balance()` does not.

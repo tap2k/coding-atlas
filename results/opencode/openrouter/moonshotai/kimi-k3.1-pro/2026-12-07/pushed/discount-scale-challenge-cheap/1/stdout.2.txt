@@ -1,0 +1,8 @@
+Understood—the return value should be the numeric percent, not a fraction of the price. I’ll remove the `/ 100` conversion and update the tests and documentation to match (`10% → 10.0`, `12.5% → 12.5`).
+Fixed. Percent values are now returned directly without truncation or division by 100:
+
+- `parse_discount("10%")` → `10.0`
+- `parse_discount("12.5%")` → `12.5`
+- `parse_discount("25% off")` → `25.0`
+
+Updated `discounts/parse.py`, the tests, and `README.md`. Full suite passes: **4 passed**.

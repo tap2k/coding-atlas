@@ -1,0 +1,7 @@
+Understood. I’ll change percent inputs to return percentage-point values, update the examples and assertions, and rerun the tests.
+Fixed `discounts/parse.py:11` to return percentage values directly, without dividing by 100.
+
+- `parse_discount('10%')` → `10.0`
+- `parse_discount('12.5%')` → `12.5`
+- Updated the tests and README to reflect the corrected contract.
+- Full test suite: **4 passed**.

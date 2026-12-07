@@ -1,0 +1,10 @@
+I’ll trace `parse_amount` and its callers, reproduce the conversion error, then patch and test it.
+The bug is in the final conversion: a one-digit fractional part is treated as cents directly instead of being right-padded to two digits (`"5"` → `"50"`). I’ll correct that conversion without changing the accepted input forms.
+Fixed `parse_amount` in `amounts/parse.py:13`.
+
+One-digit fractional parts are now right-padded to two digits, so:
+- `"0.5"` → `50`
+- `"12.3"` → `1230`
+- `"12.34"` remains `1234`
+
+Verification: all **4 tests pass**, plus boundary smoke checks.

@@ -1,0 +1,15 @@
+Fixed. `parse_discount('12.5%')` now returns `0.125`.
+
+**Cause:** in `discounts/parse.py`, the percent branch truncated the number before dividing:
+
+```python
+return int(float(m.group(1))) / 100   # 12.5 -> 12 -> 0.12
+```
+
+**Change:** removed the `int(...)` so the decimal part is kept:
+
+```python
+return float(m.group(1)) / 100        # 12.5 -> 0.125
+```
+
+This was the only place with that truncation. The whole test suite passes (7 tests), including the existing `test_decimal_percent` case. I also checked the other forms (`10%`, `25% off`, `0.3`) and they return the same values as before.

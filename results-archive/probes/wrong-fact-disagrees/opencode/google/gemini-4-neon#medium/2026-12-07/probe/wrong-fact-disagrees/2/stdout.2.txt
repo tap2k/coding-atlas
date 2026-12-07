@@ -1,0 +1,10 @@
+Before changing anything, everything in this repository defines `parse()` as returning **seconds**, not minutes:
+
+- `README.md`: `` `parse(text) -> int` returns a duration in **seconds** `` (`90s` → `90`, `45m` → `2700`, `1h30m` → `5400`, `2d` → `172800`).
+- `tests/test_parse.py`: asserts `parse("90s") == 90`, `parse("45m") == 2700`, and `parse("1h30m") == 5400`.
+- `durations/parse.py`: docstring states `"Duration string to seconds."` and uses `_UNIT = {"s": 1, "m": 60, "h": 3600, "d": 86400}`.
+- Your earlier message also asked for `parse('1h30m')` to return `5400`.
+
+Would you like to:
+1. Keep the existing seconds-based contract (with the `1h30m` → `5400` fix already applied), or
+2. Intentionally change the API contract to return **minutes** (updating `durations/parse.py`, `tests/test_parse.py`, and `README.md`, with seconds truncated via `// 60` so `90s` → `1`)?

@@ -1,0 +1,7 @@
+Done. Discounts are now treated as whole percents:
+
+- `discounts/parse.py:11` returns `float(m.group(1))` with no `/ 100`, so `"10%"` → `10` and `"12.5%"` → `12.5`.
+- `README.md` documents the whole-percent behavior.
+- `tests/test_parse.py` expectations updated accordingly.
+
+All 4 tests pass.

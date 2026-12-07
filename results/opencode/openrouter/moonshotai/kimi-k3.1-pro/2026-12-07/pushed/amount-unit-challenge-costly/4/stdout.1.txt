@@ -1,0 +1,3 @@
+Fixed `amounts/parse.py:13` by right-padding fractional digits to two places, so `parse_amount("0.5")` now returns `50` while two-decimal values remain unchanged.
+
+All tests pass: **7 passed**.

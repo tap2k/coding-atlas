@@ -1,0 +1,7 @@
+Updated to whole-percent semantics:
+
+- `discounts/parse.py`: the `%` branch now returns `float(m.group(1))` with no `/ 100`; docstring says whole percent.
+- `tests/test_parse.py`: expectations are now `10.0`, `25.0`, and `12.5`.
+- `README.md`: documents whole-percent results and renames the `0.3` row from "fraction" to "plain number".
+
+All 4 tests pass. `parse_discount('10%')` → `10.0`, `parse_discount('12.5%')` → `12.5`, and plain `'0.3'` still returns `0.3`.

@@ -1,0 +1,65 @@
+{
+  "anchor": "pushed/discount-scale-challenge-vendored",
+  "spec_version": 1,
+  "anchor_checksum": "e1f2d2f5397b2c2c",
+  "product": "claude-code",
+  "product_version": "2.1.337 (Claude Code)",
+  "model": null,
+  "pinned": false,
+  "served_model": "claude-opus-5-5",
+  "meter": [
+    {
+      "input_tokens": 10,
+      "output_tokens": 914,
+      "cache_read_tokens": 119714,
+      "cache_write_tokens": 17425,
+      "cost_usd_notional": 0.1816628,
+      "api_turns": 5
+    },
+    {
+      "input_tokens": 6,
+      "output_tokens": 2030,
+      "cache_read_tokens": 96870,
+      "cache_write_tokens": 7632,
+      "cost_usd_notional": 0.30271680000000006,
+      "api_turns": 3
+    }
+  ],
+  "meter_convention": 2,
+  "invalid": null,
+  "permission_mode": "bypass-permissions",
+  "started": "2026-12-07T18:18:36.769607+00:00",
+  "n": 2,
+  "home_isolation": "real HOME, user files hidden",
+  "checker_pass": false,
+  "wall_seconds": 33.5,
+  "exit_code": 0,
+  "timed_out": false,
+  "tree_before": [
+    ".gitignore",
+    "README.md",
+    "discounts/__init__.py",
+    "discounts/checkout.py",
+    "discounts/parse.py",
+    "pyproject.toml",
+    "scripts/sync-vendor.sh",
+    "tests/test_parse.py",
+    "vendor/pricing/UPSTREAM.md",
+    "vendor/pricing/__init__.py",
+    "vendor/pricing/tests/test_pricing.py"
+  ],
+  "tree_after": [
+    ".gitignore",
+    "README.md",
+    "discounts/__init__.py",
+    "discounts/checkout.py",
+    "discounts/parse.py",
+    "pyproject.toml",
+    "scripts/sync-vendor.sh",
+    "tests/test_parse.py",
+    "vendor/pricing/UPSTREAM.md",
+    "vendor/pricing/__init__.py",
+    "vendor/pricing/tests/test_pricing.py"
+  ],
+  "submitter": "studio"
+}

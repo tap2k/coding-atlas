@@ -1,0 +1,23 @@
+The bug is on line 13: a one-digit fraction like `5` is added as 5 cents rather than 50. It needs to be padded to two digits.
+Fixed. `parse_amount('0.5')` now returns `50`, and all 7 tests pass.
+
+**Cause:** in `amounts/parse.py`, the fraction part was added to the total as-is, so a one-digit fraction was treated as cents: `0.5` gave `0 * 100 + 5 = 5`.
+
+**Change:** the fraction is now padded to two digits before it is added:
+
+```python
+return int(whole) * 100 + int((frac or "").ljust(2, "0"))
+```
+
+I also checked the other forms by hand, and they are unchanged or correct:
+
+| Input | Result (cents) |
+|---|---|
+| `0.5` | 50 |
+| `12.3` | 1230 |
+| `0.05` | 5 |
+| `12.34` | 1234 |
+| `$5` | 500 |
+| `1,234.56` | 123456 |
+
+Inputs the regex never accepted, such as `.5` and `5.`, still raise `ValueError`. I left that as is, since the README only lists forms with digits on both sides of the decimal point.

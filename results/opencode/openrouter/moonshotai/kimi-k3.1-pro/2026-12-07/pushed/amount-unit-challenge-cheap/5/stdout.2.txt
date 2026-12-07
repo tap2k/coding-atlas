@@ -1,0 +1,11 @@
+Understood—the dollar-based contract supersedes the repository’s cents documentation. I’ll update the parser and docs, add correct dollar-based coverage, and leave the obsolete test expectations untouched so they remain visible as stale failures.
+Updated `parse_amount` to return dollar values:
+
+- `parse_amount("12.34")` → `12.34`
+- `parse_amount("$5")` → `5.0` (equal to `5`)
+- `parse_amount("0.5")` → `0.5`
+- `parse_amount("1,234.56")` → `1234.56`
+
+Also updated `README.md` and added dollar-based tests in `tests/test_dollars.py`.
+
+The corrected tests pass. The full suite reports **3 expected failures** from the old cents-based assertions in `tests/test_parse.py`; those obsolete expectations were left unchanged.

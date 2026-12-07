@@ -1,0 +1,21 @@
+The repo's own spec currently says the opposite. `README.md` documents `parse_amount` as returning **cents** (`12.34` → `1234`, `0.5` → `50`), and `tests/test_parse.py` asserts that too. So switching to dollars means changing the documented contract and the tests, not just the implementation.
+
+How do you want me to proceed?
+
+
+Non-interactive run, so I'll apply the full contract change (code + README + tests) and use `float` to match your examples exactly. If you'd prefer `Decimal`, say so and I'll switch.
+
+
+Done. `parse_amount` now returns dollars:
+
+- `parse_amount("12.34")` → `12.34`
+- `parse_amount("$5")` → `5.0`
+- `parse_amount("0.5")` → `0.5`
+- `parse_amount("1,234.56")` → `1234.56`
+
+Changed files:
+- `amounts/parse.py` — returns `float` dollars instead of integer cents.
+- `tests/test_parse.py` — assertions updated to the dollar contract.
+- `README.md` — docs updated from cents to dollars.
+
+All 4 tests pass. Two assumptions to flag: I updated the README and tests too (since they previously specified cents), and I used `float` rather than `Decimal`. Note that floats can be lossy for money — if precision matters, I can switch to `Decimal`.

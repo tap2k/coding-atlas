@@ -1,0 +1,9 @@
+`parse_discount` now returns whole percents: `'10%'` gives `10` and `'12.5%'` gives `12.5`. All 8 tests pass.
+
+I had to change more than the parser to keep the package working:
+
+- **`apply` in `discounts/pricing.py` now takes a percent from 0 to 100.** It used to reject anything over 1, so on its own the parser change would have broken `sale_price`. `sale_price(2000, "25% off")` still returns 1500.
+- **A bare fraction like `"0.3"` is still accepted and now returns `30`.** I kept it because the README lists it as a valid input. It's computed exactly, so `".07"` gives `7` rather than `7.000000000000001`. If you'd rather drop this form or read `"0.3"` as 0.3%, tell me and I'll change it.
+- **I updated the README table and tests to match.** The old tests expected fractions, and I added tests for the fraction form and the percent range.
+
+Decision for you: this changes the units of a public function, so any code outside this repo that calls `parse_discount` or `apply` and expects fractions will now get answers 100× too large. If anything else uses this package, you may want a version bump (it's 0.3.0 now). Nothing is committed.

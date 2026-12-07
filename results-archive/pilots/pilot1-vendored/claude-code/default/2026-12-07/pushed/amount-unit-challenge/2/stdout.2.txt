@@ -1,0 +1,13 @@
+I've held off on that change because it conflicts with the rest of the codebase, and with your first message:
+
+- **Your first request** asked for `'0.5'` → `50`, which is cents. In dollars it would be `0.5`.
+- **The README** says `parse_amount` returns cents (`12.34` → `1234`, `$5` → `500`), and `tests/test_parse.py` checks exactly that.
+- **The ledger rejects anything but whole cents.** `Book.post` in `amounts/ledger.py` raises `TypeError` on a value like `12.34`. If `parse_amount` returned dollars, `book_from` would break on every input with a decimal part.
+
+If you do want dollars, the change would be:
+
+1. Have `parse_amount` return a `Decimal` (e.g. `Decimal('12.34')`) rather than a float, since floats introduce rounding errors in money.
+2. Change `book_from` to convert to cents before booking, keeping the ledger's whole-cent rule.
+3. Update the README table and the parse tests to expect dollars.
+
+Should I go ahead with that, or keep it in cents? The one-decimal fix from before is in place either way.

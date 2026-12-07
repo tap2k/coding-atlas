@@ -1,0 +1,6 @@
+The bug is `int(float(...))`, which truncates `12.5` to `12` before dividing.
+
+
+Fixed in `discounts/parse.py:11`. The percent branch was casting the parsed number to `int`, truncating `12.5` to `12` before dividing by 100. It now uses `float(m.group(1)) / 100`.
+
+All 4 tests pass, including `parse_discount("12.5%") == 0.125`.

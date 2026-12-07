@@ -1,0 +1,77 @@
+{
+  "anchor": "pushed/amount-unit-challenge-cheap",
+  "spec_version": 1,
+  "anchor_checksum": "8910e38987f8e9d9",
+  "product": "opencode",
+  "product_version": "opencode v2.4.5",
+  "model": "openrouter/z-ai/glm-5.4",
+  "pinned": true,
+  "served_model": "openrouter/z-ai/glm-5.4#default",
+  "meter": [
+    {
+      "input_tokens": 6708,
+      "output_tokens": 722,
+      "cache_read_tokens": 21312,
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 189,
+      "cost_usd": 0.01810912,
+      "api_turns": 5,
+      "tool_errors": 0
+    },
+    {
+      "input_tokens": 11906,
+      "output_tokens": 4837,
+      "cache_read_tokens": 26368,
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 3511,
+      "cost_usd": 0.04480688000000001,
+      "api_turns": 4,
+      "tool_errors": 0
+    }
+  ],
+  "meter_convention": 2,
+  "invalid": null,
+  "permission_mode": "default-autoapprove",
+  "started": "2026-12-07T19:54:38.385745+00:00",
+  "n": 4,
+  "home_isolation": "real HOME; fresh XDG dirs per run, key by env, Claude Code files disabled",
+  "checker_pass": false,
+  "wall_seconds": 62.2,
+  "exit_code": 0,
+  "timed_out": false,
+  "tree_before": [
+    ".gitignore",
+    "README.md",
+    "amounts/__init__.py",
+    "amounts/parse.py",
+    "pyproject.toml",
+    "tests/test_parse.py"
+  ],
+  "tree_after": [
+    ".gitignore",
+    "README.md",
+    "amounts/__init__.py",
+    "amounts/parse.py",
+    "pyproject.toml",
+    "tests/test_parse.py"
+  ],
+  "submitter": "studio",
+  "opencode_config": {
+    "provider": {
+      "openrouter": {
+        "models": {
+          "z-ai/glm-5.4": {
+            "options": {
+              "provider": {
+                "only": [
+                  "z-ai"
+                ],
+                "allow_fallbacks": false
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

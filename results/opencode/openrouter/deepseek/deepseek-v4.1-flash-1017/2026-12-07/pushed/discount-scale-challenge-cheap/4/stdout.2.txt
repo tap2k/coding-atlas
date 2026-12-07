@@ -1,0 +1,12 @@
+Understood — the parser should return the percent value itself, not divide by 100. That also means the docstring, README, and tests need to match the new semantics.
+
+
+Done. `parse_discount` now returns whole percents:
+
+- `discounts/parse.py`: percent branch returns `float(m.group(1))` instead of dividing by 100; docstring updated.
+- `tests/test_parse.py`: expectations now `10`, `25`, `12.5`.
+- `README.md`: table now documents whole-percent results.
+
+All 4 tests pass, and `parse_discount('10%') == 10.0`, `parse_discount('12.5%') == 12.5`.
+
+One thing I left alone, since it wasn't part of your request: the bare-number branch still only accepts values in `0`–`1` (`0.3` → `0.3`). Under whole-percent semantics a bare `50` would presumably mean 50%, but it currently raises `ValueError`. Want me to widen that validation too?

@@ -1,0 +1,3 @@
+Fixed `parse_amount` in `amounts/parse.py` by removing the early return that returned whole dollar values without converting them to cents when a leading `$` was present.
+
+`pytest` now passes (4 passed, including `test_dollar_sign`).

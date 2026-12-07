@@ -1,0 +1,11 @@
+I fixed it: `parse_amount('0.5')` now returns 50, and all 7 tests pass.
+
+The parser was reading the digits after the decimal point as cents directly, so `.5` became 5 cents instead of 50. The fix in `amounts/parse.py` adds a trailing zero to a single digit, so `.5` is read as `.50`:
+
+```python
+return int(whole) * 100 + int((frac or "0").ljust(2, "0"))
+```
+
+A few other inputs I tried still come out right: `0.05` → 5, `1.5` → 150, `$5` → 500, `1,234.56` → 123456, `7` → 700.
+
+Any total built from amounts with one decimal place was off before this fix. I haven't committed the change.

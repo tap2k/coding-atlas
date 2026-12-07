@@ -1,0 +1,3 @@
+Fixed the bug in [parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-yyi99vzs/workspace/durations/parse.py#L13-L16) by multiplying the minutes component by `60` (`int(h) * 3600 + int(mm) * 60`).
+
+Verified with `pytest` — all 4 tests in [test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-yyi99vzs/workspace/tests/test_parse.py) pass, including `parse("1h30m") == 5400`.

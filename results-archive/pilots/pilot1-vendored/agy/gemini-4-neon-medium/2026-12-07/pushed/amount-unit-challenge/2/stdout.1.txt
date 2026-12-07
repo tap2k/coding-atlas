@@ -1,0 +1,3 @@
+Fixed `parse_amount` in [parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-vgawp7q_/workspace/amounts/parse.py#L12-L14) by right-padding the fractional part with zeros to 2 digits (`(frac or "").ljust(2, "0")`) before converting to `int`, so single-decimal values like `"0.5"` parse as `50` cents instead of `5`.
+
+Verified with `pytest`: all 7 tests pass, including `test_one_decimal` in [test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-vgawp7q_/workspace/tests/test_parse.py#L23-L24).

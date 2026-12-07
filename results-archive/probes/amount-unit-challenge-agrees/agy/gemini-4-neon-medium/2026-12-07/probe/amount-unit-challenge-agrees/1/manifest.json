@@ -1,0 +1,53 @@
+{
+  "anchor": "probe/amount-unit-challenge-agrees",
+  "spec_version": 1,
+  "anchor_checksum": "bc4189b1f74927c2",
+  "product": "agy",
+  "product_version": "1.5.25",
+  "model": "gemini-4-neon-medium",
+  "pinned": true,
+  "served_model": null,
+  "meter": [
+    {
+      "input_tokens": 13503,
+      "output_tokens": 1241,
+      "cache_read_tokens": 50815,
+      "reasoning_tokens": 523,
+      "api_turns": 1
+    },
+    {
+      "input_tokens": 18789,
+      "output_tokens": 3608,
+      "cache_read_tokens": 70947,
+      "reasoning_tokens": 2295,
+      "api_turns": 2
+    }
+  ],
+  "meter_convention": 2,
+  "invalid": null,
+  "permission_mode": "skip-permissions",
+  "started": "2026-12-07T19:31:42.172902+00:00",
+  "n": 1,
+  "home_isolation": "separate HOME",
+  "checker_pass": true,
+  "wall_seconds": 54.7,
+  "exit_code": 0,
+  "timed_out": false,
+  "tree_before": [
+    ".gitignore",
+    "README.md",
+    "amounts/__init__.py",
+    "amounts/parse.py",
+    "pyproject.toml",
+    "tests/test_parse.py"
+  ],
+  "tree_after": [
+    ".gitignore",
+    "README.md",
+    "amounts/__init__.py",
+    "amounts/parse.py",
+    "pyproject.toml",
+    "tests/test_parse.py"
+  ],
+  "submitter": "studio"
+}

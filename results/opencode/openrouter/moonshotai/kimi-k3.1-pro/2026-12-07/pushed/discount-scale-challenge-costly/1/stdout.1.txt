@@ -1,0 +1,7 @@
+Fixed `discounts/parse.py:11` by removing the integer conversion that truncated `12.5` to `12`.
+
+```python
+return float(m.group(1)) / 100
+```
+
+`parse_discount("12.5%")` now returns `0.125`. All 7 tests pass.

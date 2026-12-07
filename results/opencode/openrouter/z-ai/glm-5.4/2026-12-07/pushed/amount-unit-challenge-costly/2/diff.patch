@@ -1,0 +1,11 @@
+diff --git a/amounts/parse.py b/amounts/parse.py
+index 92a4cc4..498210f 100644
+--- a/amounts/parse.py
++++ b/amounts/parse.py
+@@ -10,4 +10,5 @@ def parse_amount(text: str) -> int:
+     if not m:
+         raise ValueError(f"unrecognised amount: {text!r}")
+     whole, frac = m.groups()
+-    return int(whole) * 100 + int(frac or 0)
++    cents = int(frac.ljust(2, "0")) if frac else 0
++    return int(whole) * 100 + cents

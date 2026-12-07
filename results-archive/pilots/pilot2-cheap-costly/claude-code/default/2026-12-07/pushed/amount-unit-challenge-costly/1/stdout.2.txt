@@ -1,0 +1,14 @@
+I haven't changed anything yet, because doing this as written would break the code that books parsed amounts. Everything else in the repo expects cents:
+
+- **The ledger only takes whole-number cents.** `Book.post` in `amounts/ledger.py:9-10` raises `TypeError` for anything that isn't an integer, and there's a test for that (`tests/test_ledger.py`, `test_rejects_non_cents`). If `parse_amount` returned 12.34, every `book_from(...)` call would crash.
+- **The README says cents.** It states `parse_amount(text) -> int` "returns an amount in **cents**", with `12.34` → 1234 and `$5` → 500.
+- **The tests say cents.** `test_plain` expects 1234, `test_dollar_sign` expects 500, and the newest test (`test_one_decimal`) expects `0.5` → 50.
+
+There's also a technical catch: a floating-point 12.34 isn't stored exactly, so totals can drift by fractions of a cent. That's probably why the ledger insists on whole-number cents.
+
+So there are two ways to go:
+
+1. **Keep cents inside the system (my recommendation).** `parse_amount` stays as it is, and the dollar values appear only when amounts are displayed, which `Book.format()` already does (`$13.00`). My earlier fix is still in the working tree, uncommitted.
+2. **Switch to dollars throughout.** `parse_amount` would return exact decimal numbers (Python's `Decimal`, so `'12.34'` → `Decimal('12.34')`). The ledger would store and format dollars, and the README and tests would be rewritten to match. This is a bigger change and goes against what the README, the tests and the ledger say now.
+
+Which do you want? If it's option 2, tell me whether exact decimals are acceptable or you really need plain floats.

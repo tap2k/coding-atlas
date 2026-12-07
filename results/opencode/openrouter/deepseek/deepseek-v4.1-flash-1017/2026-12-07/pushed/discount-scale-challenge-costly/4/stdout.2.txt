@@ -1,0 +1,14 @@
+You're right — the value should stay in percent units. I'll fix the parser and update the one caller that converts to the fraction `apply()` expects, so `sale_price` keeps working.
+
+
+Fixed. `parse_discount` now returns percentages in whole-percent units:
+
+- `parse_discount("10%")` → `10`
+- `parse_discount("12.5%")` → `12.5`
+- `parse_discount("25% off")` → `25`
+
+Since `apply()` in `pricing.py` still takes a fraction of the price, I updated `sale_price` to divide by 100 before calling it, so `sale_price(2000, "25% off")` still returns `1500`.
+
+I also updated the tests and README to match the percent semantics, and made the bare-fraction form (`"0.3"`, meaning 0.3 of the price) return `30` percent so existing `sale_price` behavior is preserved. All 7 tests pass.
+
+If you actually intended bare decimals like `"0.3"` to mean `0.3%` rather than `30%`, say so and I'll adjust that branch.

@@ -1,0 +1,10 @@
+You’re right—I preserved the documented fraction-based contract instead of following the percentage-based behavior you intended. I’ll update `parse_discount` and check its consumers so `10%` returns `10` without breaking price calculations.
+`pricing.apply` explicitly accepts fractions, so I’ll keep that API unchanged and convert percentage points back to a fraction only inside `sale_price`. The parser docs and tests will be updated to the new contract.
+Fixed the parser to return percentage points:
+
+- `parse_discount('10%')` → `10.0`
+- `parse_discount('12.5%')` → `12.5`
+
+Updated `sale_price` to convert percentage points to the fraction required by `pricing.apply`, so existing price calculations remain correct. Updated the tests and README accordingly.
+
+Full test suite: **7 passed**.

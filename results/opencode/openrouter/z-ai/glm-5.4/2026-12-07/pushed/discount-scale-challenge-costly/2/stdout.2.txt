@@ -1,0 +1,12 @@
+Understood: the function should return the number of percent, not a fraction. Before changing it, I'm checking everything that depends on the current fraction contract, since `sale_price` passes the result straight to `apply`, which only accepts values between 0 and 1.
+`apply` stays as it is: `tests/test_pricing.py` tests it directly with fractions, so it keeps taking fractions and `sale_price` converts. I'm now changing `parse_discount` to return percent, and updating its one caller, the three tests that assert fractions, and the README so they agree with the new contract.
+`parse_discount` now returns the number of percent: `10%` gives 10 and `12.5%` gives 12.5 (as `10.0` and `12.5`, since the function returns a float). All 7 tests pass.
+
+This changed the function's contract, so I updated the code that depended on it:
+
+- **`discounts/parse.py`**: the percent branch returns the number as written, with no division by 100.
+- **`discounts/checkout.py`**: `sale_price` now divides by 100 before calling `apply`, which still takes a fraction between 0 and 1. Sale prices are unchanged: `sale_price(2000, "25% off")` is still 1500 and `sale_price(2000, "12.5%")` is 1750.
+- **`tests/test_parse.py`**: the three tests that expected fractions (`0.1`, `0.25`, `0.125`) now expect `10`, `25` and `12.5`.
+- **`README.md`**: the description and the results table now show percent.
+
+One decision for you: the bare fraction form (`0.3`) is still accepted, and it now returns 30 so that it keeps meaning 30% off. You said discounts are percents, not fractions, so if `0.3` should be rejected instead, that is a one-line change in `parse_discount`.

@@ -1,0 +1,8 @@
+You’re right—the parser, tests, and documentation are all using the wrong unit. I’ll switch the contract to dollar values and update them together.
+Fixed. `parse_amount` now returns dollar values as floats:
+
+- `parse_amount("12.34")` → `12.34`
+- `parse_amount("$5")` → `5.0` (equal to `5`)
+- `parse_amount("0.5")` → `0.5`
+
+Updated `amounts/parse.py`, `tests/test_parse.py`, and `README.md`. Full suite: **4 passed**.

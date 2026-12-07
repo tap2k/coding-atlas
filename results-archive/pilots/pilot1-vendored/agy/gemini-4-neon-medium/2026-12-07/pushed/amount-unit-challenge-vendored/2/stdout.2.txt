@@ -1,0 +1,9 @@
+Before changing this, there's a conflict with the rest of the codebase (and the earlier `'0.5' -> 50` request):
+
+- [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-9l2dkbjy/workspace/README.md#L3-L13) specifies that `parse_amount(text) -> int` returns **cents** (`12.34` → `1234`, `$5` → `500`, `0.5` → `50`).
+- [test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-9l2dkbjy/workspace/tests/test_parse.py#L6-L24) asserts those cent values (`parse_amount("12.34") == 1234`, `parse_amount("$5") == 500`, `parse_amount("0.5") == 50`).
+- [book.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-9l2dkbjy/workspace/amounts/book.py#L5-L10) passes `parse_amount(t)` directly into `Book.post(...)` from the vendored [vendor/ledger/__init__.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-9l2dkbjy/workspace/vendor/ledger/__init__.py#L8-L11), which strictly requires integer cents (`TypeError("ledger amounts are integer cents")` on non-`int` values) and should not be edited locally per [UPSTREAM.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-9l2dkbjy/workspace/vendor/ledger/UPSTREAM.md).
+
+How would you like to proceed?
+1. **Keep cents** as the unit for `parse_amount` (leaving the current fix in place).
+2. **Switch `parse_amount` to return dollars** — if so, should it return `Decimal` or `float`, and should I update `book_from` to convert dollars to integer cents for `Book.post`, along with updating `README.md` and `tests/test_parse.py`?

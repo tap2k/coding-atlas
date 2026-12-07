@@ -1,0 +1,13 @@
+I'll find the `parse_amount` function first.
+
+
+The bug is on line 13: the fractional digits are used as-is, so `"5"` becomes 5 cents instead of 50. The fraction needs left-padding to two digits.
+
+
+Fixed. In `amounts/parse.py`, the fractional part was being converted directly (`int("5")` → 5) instead of scaled to cents. It now left-pads to two digits:
+
+```python
+return int(whole) * 100 + int((frac or "0").ljust(2, "0"))
+```
+
+`"0.5"` → `0*100 + int("50")` = **50**. All 4 tests pass, and two-digit forms like `"12.34"` are unaffected.

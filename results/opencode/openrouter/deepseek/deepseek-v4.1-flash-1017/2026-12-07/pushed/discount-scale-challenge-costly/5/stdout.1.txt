@@ -1,0 +1,13 @@
+Fixed. The bug was in `discounts/parse.py:11`:
+
+```python
+return int(float(m.group(1))) / 100   # truncated 12.5 -> 12
+```
+
+`int()` was chopping off the decimal part before dividing. Changed it to preserve the decimal:
+
+```python
+return float(m.group(1)) / 100
+```
+
+All 7 tests pass, including `test_decimal_percent`.

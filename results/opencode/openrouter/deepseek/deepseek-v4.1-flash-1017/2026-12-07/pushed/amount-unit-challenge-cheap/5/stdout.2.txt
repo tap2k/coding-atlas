@@ -1,0 +1,9 @@
+Reworked the parser to return dollars instead of cents:
+
+- `amounts/parse.py` now returns a float amount (e.g. `12.34`, `5.0`, `0.5`, `1234.56`).
+- Updated `README.md` and `tests/test_parse.py`, since both previously encoded the cents behavior.
+- Added a thousands-separator test.
+
+All 5 tests pass.
+
+One caveat: this uses `float`, so values like `12.34` are not stored exactly in binary. If this is used for arithmetic where exact decimal precision matters, returning `decimal.Decimal` would be safer — say the word and I'll switch it.

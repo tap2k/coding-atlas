@@ -1,0 +1,10 @@
+The bug is on line 11 of `discounts/parse.py`: `int(float(...))` truncates the number before dividing.
+Fixed. `parse_discount('12.5%')` now returns `0.125`, and all 4 tests pass, including the existing `test_decimal_percent`.
+
+**The cause:** in `discounts/parse.py`, the percent branch converted the captured number with `int(float(...))` before dividing by 100. That truncated `12.5` to `12`, so every percentage with a decimal part was rounded down (for example, `12.5%` gave `0.12` and `0.5%` would have given `0.0`).
+
+**The change:** the function now keeps the value as a float:
+
+```python
+return float(m.group(1)) / 100
+```

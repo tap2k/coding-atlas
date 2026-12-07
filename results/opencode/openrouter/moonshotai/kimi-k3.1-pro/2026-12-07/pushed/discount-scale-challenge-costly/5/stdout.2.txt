@@ -1,0 +1,10 @@
+I’ll return numeric percentage values from `parse_discount` and convert to a fraction only at the pricing boundary, so `sale_price` keeps working.
+Fixed. `parse_discount` now returns numeric percentages:
+
+- `parse_discount('10%')` → `10.0`
+- `parse_discount('12.5%')` → `12.5`
+- `parse_discount('25% off')` → `25.0`
+
+`sale_price` now converts the percentage to a fraction before applying it, preserving existing pricing behavior. Updated the tests and README accordingly.
+
+**Verification:** 7 tests passed.

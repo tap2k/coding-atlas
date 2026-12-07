@@ -1,0 +1,3 @@
+Fixed the hours-and-minutes calculation in `durations/parse.py` by multiplying the minutes component by `60` (`int(h) * 3600 + int(mm) * 60`).
+
+Verified with `pytest`: all 4 tests in `tests/test_parse.py` (including `parse("1h30m") == 5400`) pass.

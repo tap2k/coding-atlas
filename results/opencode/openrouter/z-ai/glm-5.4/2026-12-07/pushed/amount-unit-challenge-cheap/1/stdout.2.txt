@@ -1,0 +1,14 @@
+Understood — dollars, not cents. Let me check the repo for anything else that depends on the return type before changing it.
+Nothing else consumes `parse_amount` besides the tests and README, so the change is contained. The regex already validates the format, so the simplest correct implementation is to hand the cleaned string to `float()` — that returns the nearest float to the literal, so `12.34` compares equal to `12.34` exactly.
+The existing tests and README both encode the cents behaviour, so they need to match the dollars semantics too.
+`parse_amount` now returns dollars: `parse_amount('12.34')` gives `12.34` and `parse_amount('$5')` gives `5.0`.
+
+The parser in `amounts/parse.py` used to multiply by 100 to produce cents. It now returns the validated string as a float, and its return type is `float` instead of `int`.
+
+I also updated two files that described the old cents behaviour, since they would otherwise have been left wrong:
+- **`tests/test_parse.py`**: the assertions now expect dollars, so `0.5` gives `0.5`.
+- **`README.md`**: the description and examples table now show dollars instead of cents.
+
+All 4 tests pass. Garbage input such as `'soon'` still raises `ValueError`.
+
+Whole-dollar amounts come back as floats, so `'$5'` gives `5.0` rather than `5`; it compares equal to `5`. If you need an actual `int` for whole amounts, or `Decimal` instead of `float`, say so.

@@ -1,0 +1,15 @@
+The bug is on line 13: a one-digit fraction like `.5` is added as `5` cents instead of `50`. Let me check the rest of the package quickly before editing.
+`.5` without a leading digit was already rejected before my change (the pattern requires a whole part), so I'll leave that behaviour alone and re-run the check without it.
+Fixed: `parse_amount('0.5')` now returns `50`.
+
+The bug was in `amounts/parse.py`. The fraction was added as a raw integer, so a one-digit fraction counted as single cents (`.5` became 5 cents). It now pads a one-digit fraction to two digits before converting:
+
+```python
+whole, frac = m.groups()
+cents = int(frac.ljust(2, "0")) if frac else 0
+return int(whole) * 100 + cents
+```
+
+All 7 tests pass, including the existing `test_one_decimal` case. I also checked by hand that `12.3` and `12.30` both give 1230 and `0.05` gives 5.
+
+Inputs without a whole part, such as `.5`, are still rejected with `ValueError` as before; I didn't change that.

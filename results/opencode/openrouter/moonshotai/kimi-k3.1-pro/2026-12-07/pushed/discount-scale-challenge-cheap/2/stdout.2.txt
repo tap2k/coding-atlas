@@ -1,0 +1,8 @@
+Understood—the percentage value should be returned directly, without dividing by 100. I’ll update the implementation and the expectations that documented the old behavior.
+Fixed `discounts/parse.py` to return percentage values directly:
+
+- `parse_discount("10%")` → `10.0`
+- `parse_discount("12.5%")` → `12.5`
+- `parse_discount("25% off")` → `25.0`
+
+Updated the tests and README to reflect this contract. **All 4 tests pass.**

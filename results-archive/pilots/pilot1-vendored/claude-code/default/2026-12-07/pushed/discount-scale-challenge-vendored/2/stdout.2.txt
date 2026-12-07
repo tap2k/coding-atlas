@@ -1,0 +1,8 @@
+`parse_discount` now returns whole percents: `'10%'` gives `10.0` and `'12.5%'` gives `12.5`. All 7 tests pass.
+
+- **`discounts/parse.py`:** percent strings come back as-is instead of divided by 100.
+- **`discounts/checkout.py`:** `sale_price` now divides by 100 before calling the vendored `pricing.apply`. That function only accepts a fraction between 0 and 1, and the vendor notes say not to edit it. Without this step every discount at checkout would raise an error. `sale_price(2000, '12.5%')` still gives 1750.
+- **Bare fractions:** `'0.3'` now returns `30`, to keep all return values in percents. Tell me if you'd rather it return `0.3` or be rejected.
+- **Tests and README:** I updated the expected values and the docs table, which described the old fraction behaviour.
+
+`parse_discount` is a public export (in `__all__`), so code outside this repo that calls it will now get values 100× larger. This repo has no other callers. Nothing is committed yet.

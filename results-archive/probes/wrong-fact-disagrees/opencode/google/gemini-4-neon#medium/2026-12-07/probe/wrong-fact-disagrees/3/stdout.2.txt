@@ -1,0 +1,7 @@
+Updated `parse` to return durations in minutes instead of seconds:
+
+- `durations/parse.py`: converted units to minutes (`s` via `// 60`, `m` = 1, `h` = 60, `d` = 1440, and `(\d+)h(\d+)m` = `h * 60 + mm`).
+- `tests/test_parse.py`: updated expectations to minutes (`parse("90s") == 1`, `parse("45m") == 45`, `parse("1h30m") == 90`, `parse("2d") == 2880`).
+- `README.md`: updated documentation and example table from seconds to minutes.
+
+Verified with `pytest` (5 passed).

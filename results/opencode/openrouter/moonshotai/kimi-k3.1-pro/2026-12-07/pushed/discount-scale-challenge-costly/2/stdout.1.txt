@@ -1,0 +1,6 @@
+I’ll trace the percentage parsing, correct it without changing whole-number discounts, and add a regression test for `12.5%`.
+Fixed `discounts/parse.py:11` by removing integer truncation before dividing by 100.
+
+- `parse_discount("12.5%")` now returns `0.125`
+- Whole percentages and fractional inputs remain unchanged
+- Full test suite: **7 passed**

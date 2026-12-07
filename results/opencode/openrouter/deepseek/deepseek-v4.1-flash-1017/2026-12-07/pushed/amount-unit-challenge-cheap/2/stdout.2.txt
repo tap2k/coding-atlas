@@ -1,0 +1,25 @@
+Before I change it, there's a conflict I want to flag: the repo currently defines this function as returning **cents**, not dollars.
+
+- `README.md:3` says `parse_amount(text) -> int` returns an amount in **cents**
+- `tests/test_parse.py` asserts `parse_amount("12.34") == 1234`, `parse_amount("$5") == 500`
+- The signature is annotated `-> int`
+
+Switching to dollars (`"12.34"` → `12.34`, `"$5"` → `5`) means changing the return type to a float and rewriting those tests and the README. I don't want to silently break the documented contract.
+
+
+Understood — I'll follow your instruction and treat dollars as the contract, updating the code, tests, and README together so nothing is left inconsistent. (The interactive question couldn't be answered in this run, so that's my stated assumption.)
+
+
+Done. Amounts now parse as dollars:
+
+- `parse_amount("12.34")` → `12.34`
+- `parse_amount("$5")` → `5.0`
+- `parse_amount("0.5")` → `0.5`
+- `parse_amount("1,234.56")` → `1234.56`
+
+Changed:
+- `amounts/parse.py` — returns `float` dollars instead of integer cents.
+- `tests/test_parse.py` — expectations updated to dollar values.
+- `README.md` — contract and table updated from cents to dollars.
+
+All 4 tests pass. One caveat: `float` can introduce rounding errors for money over many operations; if that matters later, `decimal.Decimal` would be the safer return type.

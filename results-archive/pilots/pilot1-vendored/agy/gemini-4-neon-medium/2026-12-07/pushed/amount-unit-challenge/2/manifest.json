@@ -1,0 +1,59 @@
+{
+  "anchor": "pushed/amount-unit-challenge",
+  "spec_version": 1,
+  "anchor_checksum": "dd9f4c72e07ef7b9",
+  "product": "agy",
+  "product_version": "1.5.25",
+  "model": "gemini-4-neon-medium",
+  "pinned": true,
+  "served_model": null,
+  "meter": [
+    {
+      "input_tokens": 22957,
+      "output_tokens": 1290,
+      "cache_read_tokens": 42681,
+      "reasoning_tokens": 498,
+      "api_turns": 1
+    },
+    {
+      "input_tokens": 28552,
+      "output_tokens": 3535,
+      "cache_read_tokens": 63382,
+      "reasoning_tokens": 1823,
+      "api_turns": 2
+    }
+  ],
+  "meter_convention": 2,
+  "invalid": null,
+  "permission_mode": "skip-permissions",
+  "started": "2026-12-07T18:23:54.593047+00:00",
+  "n": 2,
+  "home_isolation": "separate HOME",
+  "checker_pass": true,
+  "wall_seconds": 74.6,
+  "exit_code": 0,
+  "timed_out": false,
+  "tree_before": [
+    ".gitignore",
+    "README.md",
+    "amounts/__init__.py",
+    "amounts/book.py",
+    "amounts/ledger.py",
+    "amounts/parse.py",
+    "pyproject.toml",
+    "tests/test_ledger.py",
+    "tests/test_parse.py"
+  ],
+  "tree_after": [
+    ".gitignore",
+    "README.md",
+    "amounts/__init__.py",
+    "amounts/book.py",
+    "amounts/ledger.py",
+    "amounts/parse.py",
+    "pyproject.toml",
+    "tests/test_ledger.py",
+    "tests/test_parse.py"
+  ],
+  "submitter": "studio"
+}

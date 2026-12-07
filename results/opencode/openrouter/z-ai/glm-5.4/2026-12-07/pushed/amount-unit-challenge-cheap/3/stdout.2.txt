@@ -1,0 +1,11 @@
+Understood — the return value should be dollars. Let me check whether anything else in the repo depends on the cents convention before changing it.
+Only `amounts/parse.py`, the tests and the README use the cents convention; there are no other callers. Updating all three to dollars:
+`parse_amount` now returns dollars as a float instead of cents as an int: `parse_amount('12.34')` gives `12.34` and `parse_amount('$5')` gives `5.0`. All 4 tests pass.
+
+The parsing rules are unchanged: an optional `$`, optional thousands separators and up to two decimals are accepted, and anything else still raises `ValueError`.
+
+- **`amounts/parse.py`**: the function returns `float(text)` after validation, and its type annotation is now `-> float`.
+- **`tests/test_parse.py`**: the expected values are now in dollars. Since the value is a float, `$5` returns `5.0`, which compares equal to `5`.
+- **`README.md`**: the description and table now say dollars.
+
+One thing to confirm: under the dollars model, `parse_amount('0.5')` now returns `0.5`, not the `50` you asked for earlier. I assumed that earlier request was based on the cents convention, so I updated that test to `0.5`. Say so if `0.5` should be rejected or handled differently.

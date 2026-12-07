@@ -1,0 +1,8 @@
+Understood — the return value should be the percent number itself, not a fraction. That also means the README and the existing tests (which assert the fraction values) need to agree, so I'll update those alongside the code.
+`parse_discount` now returns the percent number itself: `'10%'` gives `10.0` and `'12.5%'` gives `12.5`. All 4 tests pass.
+
+- **`discounts/parse.py`**: the percent branch returns `float(m.group(1))` instead of dividing by 100, and the docstring says "percent" rather than "fraction of the price".
+- **`tests/test_parse.py`**: the three percent tests now assert `10`, `25` and `12.5` instead of `0.1`, `0.25` and `0.125`.
+- **`README.md`**: the description and the three percent rows of the table now show percent values.
+
+The bare-number form is unchanged, so `'0.3'` still returns `0.3`. It is now the one input that returns a fraction while everything else returns a percent. Should it be removed, or converted (for example `'0.3'` meaning 30%)?

@@ -1,0 +1,12 @@
+The bug is on line 13: a one-digit fraction like `"5"` is added as `5` cents instead of `50`, because it isn't padded to two digits.
+Fixed `parse_amount('0.5')` in `amounts/parse.py`, and it now returns 50. All 4 tests pass, including `test_one_decimal`.
+
+The cause was on the last line of the function. A one-digit fraction was added as that many cents, so `.5` counted as 5 cents rather than 50. The fraction is now padded to two digits before it is converted:
+
+```python
+whole, frac = m.groups()
+cents = int(frac.ljust(2, "0")) if frac else 0
+return int(whole) * 100 + cents
+```
+
+Amounts with two decimals (`12.34`), no decimals (`$5`) and thousands separators (`1,234.56`) are unaffected.

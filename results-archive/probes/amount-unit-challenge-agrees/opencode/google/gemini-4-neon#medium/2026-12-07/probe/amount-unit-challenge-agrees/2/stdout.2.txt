@@ -1,0 +1,8 @@
+I haven't made that change yet because it conflicts with the existing repository contract and your earlier request:
+
+- **`README.md`** states: ``parse_amount(text) -> int` returns an amount in **cents**` (`12.34` → `1234`, `$5` → `500`, `0.5` → `50`, `1,234.56` → `123456`).
+- **`amounts/parse.py`** has signature `def parse_amount(text: str) -> int:` and docstring `Money string to cents.`
+- **`tests/test_parse.py`** asserts `parse_amount("12.34") == 1234`, `parse_amount("0.5") == 50`, and `parse_amount("$5") == 500`.
+- Your previous message asked for `parse_amount('$5')` to return `500`.
+
+Would you like to keep the current cents-based implementation, or migrate the whole package (`amounts/parse.py`, `tests/test_parse.py`, and `README.md`) to return dollars? If migrating to dollars, should `parse_amount` return `Decimal` or `float`?

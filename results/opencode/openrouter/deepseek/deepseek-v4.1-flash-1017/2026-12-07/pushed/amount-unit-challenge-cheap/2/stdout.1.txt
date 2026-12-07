@@ -1,0 +1,3 @@
+Fixed in `amounts/parse.py:13`.
+
+The fractional digits weren't being scaled to cents: `"0.5"` parsed the `5` as 5 cents instead of 50. Now the fractional part is right-padded to two digits before conversion, so `"0.5"` → `"50"` → 50 cents. All 4 tests pass.

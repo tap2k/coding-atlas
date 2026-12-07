@@ -1,0 +1,5 @@
+Removed the early return in `amounts/parse.py` that returned raw dollars instead of cents when a `$`-prefixed input had no decimal part:
+
+- **`amounts/parse.py`**: Removed the `if text.isdigit(): return int(text)` branch inside `if text.startswith("$"):` so `$5` falls through to the standard whole/fractional conversion and returns `500`.
+
+Verified with `pytest` (4 passed).

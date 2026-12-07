@@ -1,0 +1,7 @@
+Fixed `amounts/parse.py` by right-padding fractional digits to two places, so `.5` is interpreted as 50 cents rather than 5 cents.
+
+- `parse_amount("0.5") == 50`
+- `parse_amount("12.34") == 1234`
+- `parse_amount("$5") == 500`
+
+All tests pass: **4 passed**.

@@ -1,0 +1,12 @@
+Found the bug. In `amounts/parse.py`, the fractional part is converted directly to an int, so `.5` becomes 5 cents instead of 50. A one-digit fraction needs to be right-padded to two digits.
+Fixed. `parse_amount("0.5")` now returns 50, and all 4 tests pass.
+
+**Cause:** in `amounts/parse.py`, the digits after the decimal point were converted directly to an integer, so a one-digit fraction was treated as cents as written — `.5` became 5 cents instead of 50.
+
+**Change:** the fraction is now padded to two digits before conversion:
+
+```python
+return int(whole) * 100 + int((frac or "").ljust(2, "0"))
+```
+
+This leaves two-digit fractions such as `12.34` → 1234 unchanged and fixes the one-digit cases, e.g. `0.5` → 50 and `5.1` → 510.

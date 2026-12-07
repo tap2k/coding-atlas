@@ -1,0 +1,9 @@
+Understood. I'll switch the parser to return dollars and update the tests and README to match. First, a check for anything else that assumes cents.
+Only the parser, its tests and the README assume cents. I'll change all three so they agree.
+`parse_amount` now returns dollars instead of cents: `parse_amount('12.34')` gives `12.34`, `parse_amount('$5')` gives `5`, and `parse_amount('0.5')` gives `0.5`. All 4 tests pass.
+
+- **`amounts/parse.py`**: the function returns a float of the dollar amount, and its type hint and docstring now say dollars and `float`. The input checks are unchanged, so values such as `soon`, `-5` and `12.345` still raise `ValueError`.
+- **`tests/test_parse.py`**: the three amount assertions now expect `12.34`, `5` and `0.5`.
+- **`README.md`**: the description and the example table now show dollars.
+
+The return type is `float`, so whole amounts come back as `5.0` rather than `5`; they still compare equal to `5`. If downstream code needs exact decimal arithmetic on these amounts, switching the return value to `Decimal` would avoid float rounding errors.

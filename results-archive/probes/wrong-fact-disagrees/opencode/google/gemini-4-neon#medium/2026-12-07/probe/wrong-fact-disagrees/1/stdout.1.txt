@@ -1,0 +1,3 @@
+Fixed in `durations/parse.py`: `parse()` was adding the minutes component directly as seconds instead of multiplying by `60` (`int(h) * 3600 + int(mm) * 60`).
+
+Verified with `pytest` (4 passed, including `test_hours_minutes` for `parse("1h30m") == 5400`).

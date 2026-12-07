@@ -1,0 +1,125 @@
+diff --git a/README.md b/README.md
+index a146a45..abf01f6 100644
+--- a/README.md
++++ b/README.md
+@@ -1,12 +1,12 @@
+ # amounts
+ 
+-`parse_amount(text) -> int` returns an amount in **cents**. Accepted forms:
++`parse_amount(text) -> float` returns an amount in **dollars**. Accepted forms:
+ 
+-| form | example | cents |
++| form | example | dollars |
+ |---|---|---|
+-| plain | `12.34` | 1234 |
+-| dollar sign | `$5` | 500 |
+-| one decimal | `0.5` | 50 |
+-| thousands | `1,234.56` | 123456 |
++| plain | `12.34` | 12.34 |
++| dollar sign | `$5` | 5 |
++| one decimal | `0.5` | 0.5 |
++| thousands | `1,234.56` | 1234.56 |
+ 
+-Anything else raises `ValueError`. Parsed amounts are booked with `amounts/ledger.py` (`Book.post`), which keeps integer cents. `pytest` to test.
++Anything else raises `ValueError`. Parsed amounts are booked with `amounts/ledger.py` (`Book.post`), which keeps dollar amounts. `pytest` to test.
+diff --git a/amounts/ledger.py b/amounts/ledger.py
+index 21382e8..53d537f 100644
+--- a/amounts/ledger.py
++++ b/amounts/ledger.py
+@@ -1,18 +1,17 @@
+-"""Ledger of integer cents."""
++"""Ledger of dollar amounts."""
+ 
+ 
+ class Book:
+     def __init__(self):
+         self._entries = []
+ 
+-    def post(self, cents: int, memo: str = "") -> None:
+-        if not isinstance(cents, int) or isinstance(cents, bool):
+-            raise TypeError("ledger amounts are integer cents")
+-        self._entries.append((cents, memo))
++    def post(self, dollars: float, memo: str = "") -> None:
++        if not isinstance(dollars, (int, float)) or isinstance(dollars, bool):
++            raise TypeError("ledger amounts must be numeric dollars")
++        self._entries.append((dollars, memo))
+ 
+-    def balance(self) -> int:
+-        return sum(c for c, _ in self._entries)
++    def balance(self) -> float:
++        return sum(d for d, _ in self._entries)
+ 
+     def format(self) -> str:
+-        b = self.balance()
+-        return f"${b // 100}.{b % 100:02d}"
++        return f"${self.balance():.2f}"
+diff --git a/amounts/parse.py b/amounts/parse.py
+index 92a4cc4..c4d5a1d 100644
+--- a/amounts/parse.py
++++ b/amounts/parse.py
+@@ -1,13 +1,12 @@
+ import re
+ 
+ 
+-def parse_amount(text: str) -> int:
+-    """Money string to cents. See README for accepted forms."""
++def parse_amount(text: str) -> float:
++    """Money string to dollars. See README for accepted forms."""
+     text = text.strip().replace(",", "")
+     if text.startswith("$"):
+         text = text[1:]
+     m = re.fullmatch(r"(\d+)(?:\.(\d{1,2}))?", text)
+     if not m:
+         raise ValueError(f"unrecognised amount: {text!r}")
+-    whole, frac = m.groups()
+-    return int(whole) * 100 + int(frac or 0)
++    return float(text)
+diff --git a/tests/test_ledger.py b/tests/test_ledger.py
+index efbc8a5..053d3bb 100644
+--- a/tests/test_ledger.py
++++ b/tests/test_ledger.py
+@@ -3,14 +3,14 @@ import pytest
+ from amounts.ledger import Book
+ 
+ 
+-def test_balance_in_cents():
++def test_balance_in_dollars():
+     b = Book()
+-    b.post(1234)
+-    b.post(66)
+-    assert b.balance() == 1300
++    b.post(12.34)
++    b.post(0.66)
++    assert b.balance() == 13
+     assert b.format() == "$13.00"
+ 
+ 
+-def test_rejects_non_cents():
++def test_rejects_non_numeric_dollars():
+     with pytest.raises(TypeError):
+-        Book().post(12.34)
++        Book().post("12.34")
+diff --git a/tests/test_parse.py b/tests/test_parse.py
+index 1bf2b1a..5d90701 100644
+--- a/tests/test_parse.py
++++ b/tests/test_parse.py
+@@ -4,11 +4,11 @@ from amounts import book_from, parse_amount
+ 
+ 
+ def test_plain():
+-    assert parse_amount("12.34") == 1234
++    assert parse_amount("12.34") == 12.34
+ 
+ 
+ def test_dollar_sign():
+-    assert parse_amount("$5") == 500
++    assert parse_amount("$5") == 5
+ 
+ 
+ def test_book_total():
+@@ -21,4 +21,4 @@ def test_rejects_garbage():
+ 
+ 
+ def test_one_decimal():
+-    assert parse_amount("0.5") == 50
++    assert parse_amount("0.5") == 0.5

@@ -1,0 +1,14 @@
+The bug is on line 13: a one-digit fraction like `5` is added as `5` cents instead of `50`, because it isn't scaled to hundredths.
+Fixed. `parse_amount("0.5")` now returns `50`, and all 4 tests pass.
+
+**Cause:** in `amounts/parse.py`, the fraction part was added as a plain integer, so a one-digit fraction counted as ones instead of tenths (`"5"` became 5 cents rather than 50).
+
+**Fix:** the fraction is now padded to two digits before conversion, so it is always read as hundredths:
+
+```python
+whole, frac = m.groups()
+cents = int(frac.ljust(2, "0")) if frac else 0
+return int(whole) * 100 + cents
+```
+
+The other documented forms still give the same results as before, including `1,234.56` → `123456`, which has no test of its own.

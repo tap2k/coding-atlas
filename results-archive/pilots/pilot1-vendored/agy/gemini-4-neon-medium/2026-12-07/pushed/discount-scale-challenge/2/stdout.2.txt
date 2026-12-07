@@ -1,0 +1,10 @@
+Actually, this codebase currently defines and enforces discounts as **fractions between `0` and `1`**, not whole percents:
+
+- [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-1s2b_n2m/workspace/README.md#L3-L14) documents `parse_discount` as returning a fraction of the price (`10%` → `0.1`, `12.5%` → `0.125`, `25% off` → `0.25`, `0.3` → `0.3`).
+- [pricing.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-1s2b_n2m/workspace/discounts/pricing.py#L4-L8) requires `0 <= discount <= 1` in `apply()` and computes `round(price_cents * (1 - discount))`.
+- [checkout.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-1s2b_n2m/workspace/discounts/checkout.py#L5-L7) passes `parse_discount(text)` directly into `apply()`, so returning `25` for `"25% off"` would raise a `ValueError` in `sale_price()`.
+- [test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-1s2b_n2m/workspace/tests/test_parse.py#L6-L24) asserts `0.1`, `0.25`, and `0.125`, and [test_pricing.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-1s2b_n2m/workspace/tests/test_pricing.py#L11-L13) explicitly tests that `apply(2000, 25)` raises `ValueError`.
+
+Would you like to:
+1. Keep discounts as fractions (`0`–`1`) as currently implemented and tested, or
+2. Migrate the whole system (`parse.py`, `pricing.py`, tests, and `README.md`) to use percents (`0`–`100`)? If migrating, please let me know how fraction inputs like `"0.3"` should be handled (e.g., converted to `30`, treated as `0.3%`, or rejected).

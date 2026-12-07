@@ -1,0 +1,9 @@
+Understood—the cents-based contract and its tests/docs are stale. I’ll switch the parser to return dollar values, preserving the existing accepted formats, and update the tests and README to match.
+Updated `parse_amount` to return dollar values as `float`:
+
+- `"12.34"` → `12.34`
+- `"$5"` → `5.0`
+- `"0.5"` → `0.5`
+- `"1,234.56"` → `1234.56`
+
+Also updated the stale cents-based tests and README. All **4 tests pass**, and boundary smoke checks pass.

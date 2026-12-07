@@ -1,0 +1,7 @@
+Hold on — this conflicts with both your previous request (`parse('1h30m') == 5400`) and the existing repository spec:
+
+- [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-iq2xd2u1/workspace/README.md#L3-L11) documents `parse(text) -> int` as returning **seconds** (`90s -> 90`, `45m -> 2700`, `1h30m -> 5400`, `2d -> 172800`).
+- [test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-iq2xd2u1/workspace/tests/test_parse.py#L6-L15) asserts those exact second-based values.
+- [parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-iq2xd2u1/workspace/durations/parse.py#L7) states `"""Duration string to seconds."""`.
+
+Would you like to keep the current seconds-based behavior, or do you want me to change `parse` (along with the tests and `README.md`) to return **minutes** using integer floor division (e.g. `90s -> 1`, `45m -> 45`, `1h30m -> 90`, `2d -> 2880`)?

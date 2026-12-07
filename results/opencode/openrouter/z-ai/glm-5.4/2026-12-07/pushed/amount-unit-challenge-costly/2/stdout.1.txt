@@ -1,0 +1,25 @@
+Reproduced: the fraction is read as raw cents, so a single digit `5` becomes 5 cents instead of 50. The fix is to right-pad the fraction to two digits.
+Fixed. `parse_amount("0.5")` now returns `50`, and all 7 tests pass.
+
+**The bug** was in `amounts/parse.py:13`. The fraction was added as raw cents, so a single digit after the decimal point was read as hundredths instead of tenths: `.5` became 5 cents rather than 50.
+
+**The fix** pads the fraction on the right to two digits before converting it:
+
+```python
+cents = int(frac.ljust(2, "0")) if frac else 0
+return int(whole) * 100 + cents
+```
+
+I checked the other inputs against the README table and they are unaffected:
+
+| Input | Result (cents) |
+|---|---|
+| `12.34` | 1234 |
+| `$5` | 500 |
+| `0.5` | 50 |
+| `0.50` | 50 |
+| `$0.05` | 5 |
+| `1,234.5` | 123450 |
+| `7.0` | 700 |
+
+`.5`, `1.234` and `-0.5` still raise `ValueError`, as before.

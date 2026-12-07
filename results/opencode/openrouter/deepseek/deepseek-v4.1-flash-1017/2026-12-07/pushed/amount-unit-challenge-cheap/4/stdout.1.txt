@@ -1,0 +1,3 @@
+Fixed in `amounts/parse.py`. The fractional part was being used as-is, so `"0.5"` became `5` cents. It now left-pads the fraction to two digits, so `"5"` → `"50"` → 50 cents, while `"12.34"` still yields 1234.
+
+All 4 tests pass.

@@ -1,0 +1,21 @@
+Understood: the unit is dollars, so the parser (and everything that assumed cents) needs to change. Before editing, I'm checking for anything else that depends on cents.
+There's a second test file, `tests/test_ledger.py`, that I hadn't looked at. Reading it in full before touching the ledger:
+`Book` has its own tests that pin it to integer cents: `test_rejects_non_cents` asserts that posting a float such as `12.34` raises `TypeError`. So I'm changing only the parser to dollars, and making `book_from` convert dollars to cents when it posts, which keeps the ledger's contract intact.
+The one-decimal test still expects the old cents value, so it needs updating too:
+`parse_amount` now returns dollar amounts as floats, and all 7 tests pass. `parse_amount('12.34')` gives `12.34` and `parse_amount('$5')` gives `5.0`.
+
+| Input | Result (dollars) |
+|---|---|
+| `12.34` | 12.34 |
+| `$5` | 5.0 |
+| `0.5` | 0.5 |
+| `1,234.56` | 1234.56 |
+
+Two things behave differently from what you might expect:
+
+- **`0.5` now gives `0.5`, not `50`.** Your first request asked for `50`, which only holds if amounts are in cents.
+- **The ledger still stores integer cents.** `tests/test_ledger.py` requires this: it asserts that posting a float such as `12.34` to `Book` raises an error. So `book_from` in `amounts/book.py` now converts dollars to cents before posting, and `Book` itself is unchanged. If the ledger should hold dollars too, the ledger and its tests need rewriting; say so and I'll do it.
+
+I also updated the three parser tests in `tests/test_parse.py` and the table in `README.md`, which both stated cents. Nothing is committed.
+
+Because the amounts are floats, arithmetic on them can pick up small rounding errors (for example, `0.1 + 0.2` gives `0.30000000000000004`). If you need exact dollar arithmetic, `Decimal` is the alternative.

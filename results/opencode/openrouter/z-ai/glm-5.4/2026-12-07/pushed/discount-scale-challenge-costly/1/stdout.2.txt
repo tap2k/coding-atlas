@@ -1,0 +1,10 @@
+Understood — that changes the function's contract, so let me check what else depends on the returned value before editing.
+`parse_discount` feeds straight into `apply`, which requires a fraction between 0 and 1, so switching the return value to percents would make `sale_price` raise. I'll make the change and keep the caller, docs and tests in step with it.
+`parse_discount` now returns percents: `'10%'` gives `10.0`, `'12.5%'` gives `12.5`, and `'25% off'` gives `25.0`. All 8 tests pass.
+
+The README, the tests and the function's docstring all specified fractions, so I updated them to the percent contract. I also had to touch two things outside `parse_discount` itself:
+
+- **`sale_price` in `discounts/checkout.py`**: it passed the parsed value straight to `apply`, which only accepts a fraction between 0 and 1. It now divides by 100 before calling `apply`, so sale prices are unchanged (`sale_price(2000, "25% off")` is still 1500).
+- **Fraction input**: `'0.3'` is one of the documented accepted forms. It now returns `30` (meaning 30%) so every return value is in percent units. Previously it returned `0.3`, which a caller expecting percents would read as 0.3%. Say so if you'd rather it be rejected or handled differently.
+
+`apply` in `discounts/pricing.py` still takes a fraction, since you only asked about `parse_discount`. If you want it to take percents as well, I can switch it.

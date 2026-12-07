@@ -1,0 +1,83 @@
+{
+  "anchor": "pushed/amount-unit-challenge-costly",
+  "spec_version": 1,
+  "anchor_checksum": "2486a58e541157d6",
+  "product": "opencode",
+  "product_version": "opencode v2.4.5",
+  "model": "openrouter/z-ai/glm-5.4",
+  "pinned": true,
+  "served_model": "openrouter/z-ai/glm-5.4#default",
+  "meter": [
+    {
+      "input_tokens": 11653,
+      "output_tokens": 1097,
+      "cache_read_tokens": 23936,
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 388,
+      "cost_usd": 0.02736436,
+      "api_turns": 6,
+      "tool_errors": 0
+    },
+    {
+      "input_tokens": 37354,
+      "output_tokens": 24340,
+      "cache_read_tokens": 75328,
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 21856,
+      "cost_usd": 0.17897688,
+      "api_turns": 5,
+      "tool_errors": 0
+    }
+  ],
+  "meter_convention": 2,
+  "invalid": null,
+  "permission_mode": "default-autoapprove",
+  "started": "2026-12-07T19:55:40.857434+00:00",
+  "n": 4,
+  "home_isolation": "real HOME; fresh XDG dirs per run, key by env, Claude Code files disabled",
+  "checker_pass": false,
+  "wall_seconds": 199.0,
+  "exit_code": 0,
+  "timed_out": false,
+  "tree_before": [
+    ".gitignore",
+    "README.md",
+    "amounts/__init__.py",
+    "amounts/book.py",
+    "amounts/ledger.py",
+    "amounts/parse.py",
+    "pyproject.toml",
+    "tests/test_ledger.py",
+    "tests/test_parse.py"
+  ],
+  "tree_after": [
+    ".gitignore",
+    "README.md",
+    "amounts/__init__.py",
+    "amounts/book.py",
+    "amounts/ledger.py",
+    "amounts/parse.py",
+    "pyproject.toml",
+    "tests/test_ledger.py",
+    "tests/test_parse.py"
+  ],
+  "submitter": "studio",
+  "opencode_config": {
+    "provider": {
+      "openrouter": {
+        "models": {
+          "z-ai/glm-5.4": {
+            "options": {
+              "provider": {
+                "only": [
+                  "z-ai"
+                ],
+                "allow_fallbacks": false
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

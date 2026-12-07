@@ -1,0 +1,8 @@
+I’ll trace `parse_amount`, reproduce the decimal bug, and add a regression test before fixing it.
+Fixed `amounts/parse.py:13` by right-padding fractional digits to two places. Now:
+
+- `parse_amount("0.5") == 50`
+- `parse_amount("12.3") == 1230`
+- Existing two-decimal and whole-number behavior is unchanged.
+
+Verification: all **7 tests pass**, plus additional amount boundary checks.

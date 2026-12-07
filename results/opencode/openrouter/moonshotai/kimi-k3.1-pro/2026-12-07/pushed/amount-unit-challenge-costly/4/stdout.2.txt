@@ -1,0 +1,10 @@
+I’ll change `parse_amount` to return dollar values and convert to cents only when passing values into the existing integer-cent ledger.
+Fixed `parse_amount` to return dollar values:
+
+- `parse_amount("12.34")` → `12.34`
+- `parse_amount("$5")` → `5.0`
+- `parse_amount("0.5")` → `0.5`
+
+`book_from` now converts dollars to cents only for the existing integer-cent ledger. Documentation and tests were updated accordingly.
+
+**All 7 tests pass.**

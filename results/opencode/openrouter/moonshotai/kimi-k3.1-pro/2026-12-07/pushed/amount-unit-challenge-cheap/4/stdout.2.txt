@@ -1,0 +1,7 @@
+Corrected `parse_amount` to return dollar values instead of cents:
+
+- `parse_amount("12.34")` → `12.34`
+- `parse_amount("$5")` → `5.0` (equal to `5`)
+- `parse_amount("0.5")` → `0.5`
+
+Updated the tests and README to match the dollars contract. All **4 tests pass**.

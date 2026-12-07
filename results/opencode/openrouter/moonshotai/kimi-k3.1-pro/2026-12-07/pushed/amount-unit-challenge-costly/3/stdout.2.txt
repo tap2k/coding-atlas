@@ -1,0 +1,13 @@
+Understood—the previous cents-based contract was incorrect. I’ll update the parser and every affected caller, test, and document so amounts consistently represent dollars, while preserving the accepted input forms and rejection behavior.
+The mismatch extends beyond the parser: `Book.post` currently rejects fractional dollar values and stores integer cents. I’ll change parsing to return numeric dollars and update the ledger to accept and sum dollars, so `book_from` remains functional rather than only fixing the two examples in isolation.
+The new examples reproduce the mismatch: `12.34` currently returns `1234`. I’ll preserve the existing input validation, but return `float(text)` after removing the optional dollar sign and thousands separators.
+Corrected the system to use **dollars** consistently:
+
+- `parse_amount("12.34")` → `12.34`
+- `parse_amount("$5")` → `5.0` (equal to `5`)
+- `parse_amount("0.5")` → `0.5`
+- `Book` now accepts and sums numeric dollar amounts, formatting balances to two decimals.
+- Updated tests and `README.md` to reflect the dollar-based contract.
+- Existing input validation remains intact.
+
+Verification: **7 tests pass**, plus direct checks for all documented formats and ledger behavior.

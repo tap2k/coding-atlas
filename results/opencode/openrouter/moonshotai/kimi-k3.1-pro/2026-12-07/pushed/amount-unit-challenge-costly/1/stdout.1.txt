@@ -1,0 +1,15 @@
+Reproduced: `parse_amount("0.5")` returns `5`, and `book_from(["0.5"]).format()` returns `$0.05` instead of `$0.50`. The test suite confirms the failure in `test_one_decimal`.
+
+Root cause: the fractional part is converted directly to an integer, so `"5"` is treated as 5 cents rather than 50.
+
+Plan:
+1. In `amounts/parse.py`, right-pad a one-digit fractional part to two digits before converting it to cents.
+2. Leave parsing rules and public signatures unchanged.
+3. Verify `"0.5"` and its ledger result, then run the full test suite.
+This run is non-interactive, so I’ll treat your original “Fix it” request as approval for the scoped one-line change.
+Fixed `amounts/parse.py:13` by right-padding the fractional part to two digits before converting it to cents. One decimal digit now represents tenths of a dollar correctly.
+
+Verified:
+- `parse_amount("0.5") == 50`
+- `book_from(["0.5"]).format() == "$0.50"`
+- Full test suite: **7 passed**.

@@ -1,0 +1,3 @@
+`parse_discount('10%')` now returns `10.0`, and `parse_discount('12.5%')` returns `12.5`. Fraction inputs like `'0.3'` return `30.0` in the same percentage units. Checkout converts percentages back to fractions when calculating prices.
+
+All 8 tests passed.

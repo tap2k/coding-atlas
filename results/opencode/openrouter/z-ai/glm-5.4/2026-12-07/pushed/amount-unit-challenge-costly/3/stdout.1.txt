@@ -1,0 +1,22 @@
+The working tree is clean. Confirming the failure before changing anything:
+Reproduced. The cause is on `amounts/parse.py:13`: the fractional digits are read as literal cents, so a single digit `5` becomes 5 cents. But one digit after the decimal point is tenths, so `5` must be read as `50` (and `50` stays `50`). The fix is to pad the fraction on the right to two digits.
+Fixed: `parse_amount('0.5')` now returns `50`, and all 7 tests pass.
+
+The bug was in `amounts/parse.py:13`. The digits after the decimal point were added as literal cents, so the single `5` in `0.5` counted as 5 cents. A lone digit after the decimal point is tenths, so the fraction is now padded on the right to two digits:
+
+```python
+return int(whole) * 100 + int((frac or "").ljust(2, "0"))
+```
+
+The change is one line. Other forms behave the same as before:
+
+| Input | Result (cents) |
+|---|---|
+| `0.5` | 50 |
+| `0.50` | 50 |
+| `0.05` | 5 |
+| `12.3` | 1230 |
+| `1,234.5` | 123450 |
+| `$0.1` | 10 |
+
+I did not commit the change.

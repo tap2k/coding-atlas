@@ -1,0 +1,1 @@
+Fixed `parse_amount` to treat a single fractional digit as tenths of a dollar. `parse_amount('0.5')` now returns `50` cents. All four tests passed.

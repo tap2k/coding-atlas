@@ -1,0 +1,15 @@
+Understood — the return value should be a number of percent. Before changing it, let me check for anything else in the repo that depends on the current fraction semantics.
+The repo is just the parser, its tests, and the README, with no other callers. The change is a one-liner in the `%` branch; the tests, docstring, and README state the old fraction values, so I'll update them to match.
+`parse_discount` now returns the discount as a number of percent: `parse_discount("10%")` gives `10`, `"12.5%"` gives `12.5`, and `"25% off"` gives `25`. All 4 tests pass.
+
+The fix is in `discounts/parse.py`, where the `%` branch no longer divides by 100:
+
+```python
+return float(m.group(1))
+```
+
+The values come back as floats, so `10%` prints as `10.0`.
+
+The existing tests, the docstring and the README all stated the old fraction values (`0.1`, `0.125`, `0.25`), so I updated them to the percent values.
+
+One thing I left alone: a bare number such as `"0.3"` still returns `0.3`. Under percent semantics that reads as 0.3%, where it used to mean 30% off. I didn't change it because you only mentioned the `%` forms. Should it instead return `30`, or raise `ValueError`?

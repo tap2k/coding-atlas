@@ -1,0 +1,3 @@
+Fixed `amounts/parse.py`: single-digit fractional amounts are now right-padded to two digits, so `parse_amount("0.5")` returns `50` while `parse_amount("12.34")` still returns `1234`.
+
+Verified with `python -m pytest -q`: **4 tests passed**.

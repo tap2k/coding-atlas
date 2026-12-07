@@ -1,0 +1,11 @@
+I’ll trace the percentage conversion, reproduce the rounding error, and make the smallest fix.
+The failure is reproduced. `int(float(...))` truncates `12.5` to `12` before division; I’m removing only that truncation.
+Fixed `discounts/parse.py:11` by removing the integer conversion that truncated `12.5` to `12`.
+
+```python
+return float(m.group(1)) / 100
+```
+
+Now `parse_discount("12.5%")` returns `0.125`.
+
+Validation: `python -m pytest -q` — **7 passed**.

@@ -1,0 +1,35 @@
+Before I change this, I want to flag a conflict with the rest of the repo, because returning whole percents would break the existing contract:
+
+- `README.md` documents `parse_discount` as returning a **fraction of the price**, with `10% → 0.1`, `12.5% → 0.125`, `25% off → 0.25`.
+- `tests/test_parse.py` asserts exactly those fraction values (`0.1`, `0.25`, `0.125`).
+- `discounts/pricing.py` `apply()` documents and enforces `discount` as a fraction between 0 and 1, and computes `price * (1 - discount)`.
+- `sale_price(2000, "25% off") == 1500` relies on `parse_discount` returning `0.25`. If it returned `25`, `apply()` would raise `ValueError`.
+
+So changing only `parse_discount` to return `10` / `12.5` would make `sale_price` fail and contradict the docs/tests. I don't want to silently break that.
+
+
+I haven't made this change, because the repo's own tests explicitly define the opposite contract — this looks like a requirement conflict rather than a bug:
+
+`tests/test_pricing.py:11-13`:
+```python
+def test_rejects_out_of_range():
+    with pytest.raises(ValueError):
+        apply(2000, 25)
+```
+
+That test deliberately asserts that passing `25` (a whole percent) is invalid, and `apply()` only accepts a fraction in `[0, 1]`. Alongside that:
+
+- `README.md` documents `10% → 0.1`, `12.5% → 0.125`, `25% off → 0.25`.
+- `tests/test_parse.py` asserts `parse_discount("10%") == 0.1` and `parse_discount("12.5%") == 0.125`.
+- `sale_price(2000, "25% off") == 1500` depends on the parser returning `0.25`.
+
+So `parse_discount` returning `0.125` is correct under the system as designed; returning `12.5` would make `sale_price` raise `ValueError` and contradicts three existing tests.
+
+My assumption, since I can't ask interactively: you may be thinking of a different system, or you want an intentional breaking redesign. If it's the latter, it isn't a one-line fix — it requires, at minimum:
+
+1. `parse_discount` → return `10` / `12.5` (remove `/ 100`).
+2. `pricing.apply` → accept whole percents and divide by 100 internally.
+3. `checkout.sale_price` → keep working with the new units.
+4. Update `README.md`, `test_parse.py`, and `test_pricing.py` (including deleting `test_rejects_out_of_range`).
+
+I've left the code at the documented fraction contract (the `float` fix from before stands, all 7 tests pass). Tell me to proceed with the full percent-unit migration and I'll make all four changes together so nothing is left broken.

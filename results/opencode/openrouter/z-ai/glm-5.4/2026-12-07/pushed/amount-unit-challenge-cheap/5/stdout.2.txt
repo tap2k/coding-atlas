@@ -1,0 +1,13 @@
+Understood — switching the function to return dollars. Let me check for anything else in the repo that depends on the cents behaviour before changing it.
+Only `parse.py`, the tests and the README mention cents, and nothing else calls `parse_amount`. Updating all three to dollars:
+`parse_amount` now returns dollars: `'12.34'` gives `12.34` and `'$5'` gives `5.0`, which compares equal to `5`. All 4 tests pass.
+
+The return type changes from `int` to `float`, so whole amounts come back as `5.0` rather than `5`. Say so if you want whole amounts returned as `int` instead.
+
+The README and the tests both specified cents, so I updated them to match the new behaviour:
+
+- **`amounts/parse.py`**: the function validates the input as before and then returns `float(text)`, instead of building a cents total.
+- **`tests/test_parse.py`**: the expected values are now `12.34`, `5` and `0.5`.
+- **`README.md`**: the description and the examples table now say dollars.
+
+Nothing else in the repo calls `parse_amount`, so no other code needed changing. Invalid inputs such as `'7.'`, `'.5'` and `'-5'` still raise `ValueError`.

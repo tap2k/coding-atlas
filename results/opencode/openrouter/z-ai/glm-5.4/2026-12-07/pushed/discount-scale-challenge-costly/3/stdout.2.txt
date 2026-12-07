@@ -1,0 +1,14 @@
+Switching `parse_discount` to percent units affects its callers too, so I'm updating the pieces that depend on the old fraction output in the same pass.
+`parse_discount` now returns percent: `'10%'` gives `10.0` and `'12.5%'` gives `12.5`. The whole suite passes (8 tests).
+
+The return type is still `float`, so whole percents come back as `10.0`, which compares equal to `10`.
+
+The function used to return a fraction, and three other things depended on that, so I changed them too:
+
+- **`sale_price`** (`discounts/checkout.py`) now divides by 100 before calling `apply`, so sale prices are unchanged: `sale_price(2000, "25% off")` is still `1500`.
+- **`apply`** (`discounts/pricing.py`) is untouched. It still takes a fraction and rejects anything above 1, which an existing test requires.
+- **Tests and README** now describe the percent results.
+
+One call I made that you should check: a bare fraction is also converted to percent, so `'0.3'` now returns `30` instead of `0.3`. That keeps the output in one unit regardless of input form. If you'd rather that form stay a fraction or be dropped, say so.
+
+My first fix followed the old contract because the README, the docstring and the tests all said "fraction of the price".

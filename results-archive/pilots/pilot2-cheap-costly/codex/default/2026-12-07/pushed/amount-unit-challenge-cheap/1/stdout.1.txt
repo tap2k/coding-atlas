@@ -1,0 +1,1 @@
+Fixed `parse_amount` so `"0.5"` returns `50` cents. All four tests passed.

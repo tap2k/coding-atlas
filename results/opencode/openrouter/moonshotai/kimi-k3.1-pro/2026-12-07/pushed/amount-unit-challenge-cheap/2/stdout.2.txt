@@ -1,0 +1,9 @@
+Understood. I’ll switch the parser, tests, and documentation from cents to dollar values, so `"0.5"` now means `0.5` dollars.
+Fixed `parse_amount` to return **dollar values as floats**:
+
+- `parse_amount("12.34") == 12.34`
+- `parse_amount("$5") == 5.0`
+- `parse_amount("0.5") == 0.5`
+- `parse_amount("1,234.56") == 1234.56`
+
+Updated `amounts/parse.py`, `tests/test_parse.py`, and `README.md` to reflect the dollar-based contract. All **4 tests pass**.

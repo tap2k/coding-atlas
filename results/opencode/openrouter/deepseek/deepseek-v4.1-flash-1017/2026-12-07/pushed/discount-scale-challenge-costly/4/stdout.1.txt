@@ -1,0 +1,13 @@
+Fixed. In `discounts/parse.py`, the percent branch was truncating the parsed number to an integer before dividing:
+
+```python
+return int(float(m.group(1))) / 100   # 12.5 -> 12 -> 0.12
+```
+
+Now it keeps the decimal:
+
+```python
+return float(m.group(1)) / 100        # 12.5 -> 0.125
+```
+
+All 7 tests pass, including `test_decimal_percent`.

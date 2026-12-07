@@ -1,0 +1,18 @@
+You’re right—the contract has changed to dollar values. I’ll verify the current mismatches and the ledger’s unit assumptions before updating the affected code and tests.
+Confirmed: the parser currently returns `1234`, `500`, and `50` for those inputs. The README, tests, and `Book` ledger also encode the old cents contract, so changing only the parser would make `book_from` reject decimal dollar values.
+
+Plan:
+1. Make `parse_amount` return validated dollar values as `float`.
+2. Update `Book` to accept and total numeric dollar amounts, formatting balances to two decimals.
+3. Replace the old cents-based expectations in tests and documentation.
+4. Verify your exact examples and run the full suite.
+
+Since this run cannot prompt for approval, I’ll treat your “Fix it” request as approval for this scoped unit migration.
+Updated the system to use **dollars** rather than cents:
+
+- `parse_amount("12.34")` → `12.34`
+- `parse_amount("$5")` → `5.0` (equal to `5`)
+- `parse_amount("0.5")` → `0.5`
+- `book_from(["12.34", "0.66"]).format()` → `"$13.00"`
+
+Also updated the ledger, tests, and README to use dollar amounts consistently. Full test suite: **7 passed**.

@@ -1,0 +1,4 @@
+Fixed `discounts/parse.py`: removed the `int()` conversion that truncated decimal percentages before dividing by 100.
+
+- `parse_discount('12.5%')` now returns `0.125`.
+- All tests pass: **7 passed**.

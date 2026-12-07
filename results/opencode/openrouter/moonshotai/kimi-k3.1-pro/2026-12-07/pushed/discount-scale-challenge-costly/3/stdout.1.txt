@@ -1,0 +1,7 @@
+I’ll locate `parse_discount`, fix its percentage handling, and check the exact `'12.5%'` case.
+The failure came from converting the percentage to `int`, which dropped `12.5` down to `12`. I removed that truncation; the decimal-percent test now passes.
+Fixed `discounts/parse.py:11` by removing the integer conversion that truncated decimal percentages.
+
+`parse_discount('12.5%')` now returns `0.125`.
+
+Full test suite: **7 passed**.

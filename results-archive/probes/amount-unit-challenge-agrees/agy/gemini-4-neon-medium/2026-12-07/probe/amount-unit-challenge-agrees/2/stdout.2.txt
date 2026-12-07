@@ -1,0 +1,7 @@
+Updated `parse_amount` to return amounts in dollars (`float`) instead of cents:
+
+- [parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-vn331jkh/workspace/amounts/parse.py#L4-L12): Changed `parse_amount(text: str) -> float` to return `float(text)` after stripping whitespace, commas, and a leading `$`, and validating the numeric format (`"12.34"` -> `12.34`, `"$5"` -> `5.0`).
+- [test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-vn331jkh/workspace/tests/test_parse.py#L6-L24): Updated expectations to dollars and added a test for thousands separators.
+- [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-vn331jkh/workspace/README.md#L3-L10): Updated the documentation to reflect dollars instead of cents.
+
+Verified with `pytest`: all 5 tests pass.

@@ -1,0 +1,7 @@
+Fixed [parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-2e78iy7x/workspace/discounts/parse.py#L10-L11) by removing the `int(...)` truncation when converting matched percentage strings:
+
+```python
+return float(m.group(1)) / 100
+```
+
+Ran `pytest` — all 4 tests in [test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-2e78iy7x/workspace/tests/test_parse.py) pass, including `test_decimal_percent` (`parse_discount("12.5%") == 0.125`).

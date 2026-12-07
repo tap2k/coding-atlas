@@ -1,0 +1,7 @@
+`parse_discount` now returns percents: `'10%'` gives 10 and `'12.5%'` gives 12.5. All 9 tests pass. Nothing is committed yet.
+
+- **Checkout:** `sale_price` divides the parsed value by 100 before passing it to the vendored `pricing.apply`. `apply` only accepts a fraction between 0 and 1, so passing 25 straight through would raise an error. The vendored code is marked "do not edit", so the conversion lives in `discounts/checkout.py`. Checkout prices haven't changed: 25% off 2000¢ is still 1500¢, and I added a test that 12.5% off 2000¢ gives 1750¢.
+- **Plain fractions like `'0.3'`:** these now return 30, so they mean the same 30% discount as before. The alternative was treating them as 0.3%, which would quietly turn a 30% discount into 0.3%. If `'0.3'` should mean 0.3%, or plain fractions shouldn't be accepted at all, tell me and I'll change it. The ×100 conversion is exact, so `'0.07'` gives 7 rather than 7.000000000000001.
+- **Tests and README:** both now use percents throughout.
+
+This changes what `parse_discount` returns. Any other code that calls it directly and expects a fraction will now be off by a factor of 100. Within this repo, `sale_price` is its only caller.

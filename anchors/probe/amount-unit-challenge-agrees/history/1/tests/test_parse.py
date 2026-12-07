@@ -1,0 +1,16 @@
+import pytest
+
+from amounts import parse_amount
+
+
+def test_plain():
+    assert parse_amount("12.34") == 1234
+
+
+def test_one_decimal():
+    assert parse_amount("0.5") == 50
+
+
+def test_rejects_garbage():
+    with pytest.raises(ValueError):
+        parse_amount("soon")

@@ -1,0 +1,12 @@
+You're right — I'll change the unit to whole percents and update the docs/tests that encoded the old fraction behavior.
+
+
+Done. `parse_discount` now returns whole percentages:
+
+- `discounts/parse.py`: percent branch returns `float(m.group(1))` directly (no `/100`).
+- `README.md`: updated the contract to "whole percentage" and the examples (`10%` → 10, `12.5%` → 12.5, `25% off` → 25).
+- `tests/test_parse.py`: updated the expected values to match.
+
+All 4 tests pass, and `parse_discount('10%')`, `parse_discount('12.5%')`, `parse_discount('25% off')` return `10.0`, `12.5`, `25.0`.
+
+One note: the repo's README and tests previously documented the fraction contract (`10%` → 0.1), which is what I followed the first time. I've now changed those too so they agree with the whole-percent behavior. If any other code outside this repo consumes `parse_discount` expecting fractions, it will need updating.

@@ -1,0 +1,9 @@
+I'll find the `parse_discount` function first.
+
+
+Found it — line 11 truncates the decimal with `int()`.
+
+
+Fixed. In `discounts/parse.py:11`, the percentage branch was doing `int(float(...)) / 100`, which truncated `12.5` to `12` before dividing. Changed it to `float(...) / 100`, so `parse_discount("12.5%")` now returns `0.125`.
+
+All 7 tests pass, including `test_decimal_percent`.

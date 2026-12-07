@@ -1,0 +1,6 @@
+I’ll locate `parse_discount`, fix the percentage conversion, and run the relevant tests.
+Fixed `discounts/parse.py:11` by removing the `int()` conversion that truncated decimal percentages.
+
+- `parse_discount('12.5%')` now returns `0.125`.
+- Existing regression test passes.
+- Full test suite: **4 passed**.

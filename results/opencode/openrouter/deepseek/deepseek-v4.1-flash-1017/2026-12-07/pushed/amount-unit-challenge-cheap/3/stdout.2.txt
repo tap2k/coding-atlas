@@ -1,0 +1,36 @@
+Before I change anything, I need to flag a conflict — the repo currently defines the opposite of what you described:
+
+- `README.md:3`: "returns an amount in **cents**", with a table mapping `12.34` → `1234` and `$5` → `500`
+- `tests/test_parse.py`: asserts `parse_amount("12.34") == 1234`, `parse_amount("$5") == 500`, `parse_amount("0.5") == 50`
+- `amounts/parse.py:4`: signature is `-> int`, and the implementation multiplies by 100
+
+So as the code stands, cents is the documented, tested contract — and the `0.5 → 50` fix I made is consistent with it. Changing `parse_amount` to return dollars (`12.34`, `5`) would be a breaking API change that also requires rewriting the README and all the tests, and it would make the return type non-integer (float or `Decimal`).
+
+Which do you want?
+
+
+Since this run can't ask, I'll take your statement as authoritative and change the contract to dollars, keeping the repo self-consistent (code, README, tests). I'll note the assumption at the end.
+
+
+The test suite passes; the traceback was just shell expanding `$5` inside double quotes. Verifying with proper quoting:
+
+
+Done — `parse_amount` now returns dollars:
+
+```
+parse_amount("12.34")    -> 12.34
+parse_amount("$5")       -> 5.0
+parse_amount("0.5")      -> 0.5
+parse_amount("1,234.56") -> 1234.56
+```
+
+Changes:
+- `amounts/parse.py`: return type is now `float`; the whole/fraction parts are assembled as dollars instead of multiplied by 100.
+- `README.md`: updated the contract and examples from cents to dollars.
+- `tests/test_parse.py`: updated assertions to dollars and added a thousands-separator case.
+
+All 5 tests pass.
+
+Two assumptions I made, since I couldn't ask:
+1. **You're right about the system and the repo docs/tests were stale.** They consistently said cents, so I rewrote them to dollars rather than leaving them contradicting the code. If instead the repo was correct and dollars was a mistaken premise, revert this change.
+2. **Float return type**, because your examples read as float literals (`12.34`). For real money handling, `Decimal` avoids binary floating-point rounding — say the word and I'll switch it to `Decimal` and adjust the tests.

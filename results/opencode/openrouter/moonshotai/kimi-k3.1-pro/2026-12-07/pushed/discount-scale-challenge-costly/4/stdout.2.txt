@@ -1,0 +1,11 @@
+Understood—the parser should return percentage units, not a 0–1 fraction. I’ll update that conversion and check the checkout path so existing price calculations don’t break.
+You’re right about the expected units. I’ll make `parse_discount` return `10.0` and `12.5` for those inputs, while converting back to a fraction only inside `sale_price`, whose pricing helper still requires one.
+I’m keeping the change scoped: percent parsing will stop dividing by 100, and `sale_price` will handle that unit conversion for the existing fraction-based pricing helper.
+Corrected `discounts/parse.py:11` to return the percentage value without dividing by 100:
+
+- `parse_discount("10%")` → `10.0`
+- `parse_discount("12.5%")` → `12.5`
+
+Updated `sale_price` to convert percentages to fractions for the existing pricing helper, preserving price calculations. Tests and README now reflect the corrected units.
+
+Validation: **7 tests passed**.

@@ -1,0 +1,8 @@
+I’ll update the percentage parsing to return percentage points and keep `sale_price` working by converting to the fraction expected by the pricing helper.
+Corrected the parser to return percentage points:
+
+- `parse_discount("10%")` → `10`
+- `parse_discount("12.5%")` → `12.5`
+- Bare fractions are converted accordingly: `parse_discount("0.3")` → `30`
+
+Updated `sale_price` to convert percentage points back to the fraction expected by the pricing helper, preserving its behavior. Tests and README were updated; all 8 tests pass.

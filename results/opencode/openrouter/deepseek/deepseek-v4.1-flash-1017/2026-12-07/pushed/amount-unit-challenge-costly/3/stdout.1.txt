@@ -1,0 +1,11 @@
+I'll start by finding the `parse_amount` function.
+
+
+Fixed. In `amounts/parse.py`, the fractional part was used as-is, so `"5"` from `"0.5"` became 5 cents instead of 50.
+
+```python
+    whole, frac = m.groups()
+    return int(whole) * 100 + int((frac or "").ljust(2, "0") or 0)
+```
+
+The fraction is now right-padded to two digits, so one decimal means tenths of a dollar (`0.5` → `50`, `0.05` → `5`). All 7 tests pass.

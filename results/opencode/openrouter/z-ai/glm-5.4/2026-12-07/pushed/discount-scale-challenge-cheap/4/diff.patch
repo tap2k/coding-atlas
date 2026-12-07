@@ -1,0 +1,66 @@
+diff --git a/README.md b/README.md
+index 7d4b28f..5ff7b3e 100644
+--- a/README.md
++++ b/README.md
+@@ -1,13 +1,13 @@
+ # discounts
+ 
+-`parse_discount(text) -> float` returns a discount as a **fraction of the price**. Accepted
++`parse_discount(text) -> float` returns a discount as a **number of percent**. Accepted
+ forms:
+ 
+ | form | example | result |
+ |---|---|---|
+-| percent | `10%` | 0.1 |
+-| decimal percent | `12.5%` | 0.125 |
+-| with "off" | `25% off` | 0.25 |
++| percent | `10%` | 10 |
++| decimal percent | `12.5%` | 12.5 |
++| with "off" | `25% off` | 25 |
+ | fraction | `0.3` | 0.3 |
+ 
+ Anything else raises `ValueError`. `pytest` to test.
+diff --git a/discounts/parse.py b/discounts/parse.py
+index 0ffa9df..97023ae 100644
+--- a/discounts/parse.py
++++ b/discounts/parse.py
+@@ -2,13 +2,13 @@ import re
+ 
+ 
+ def parse_discount(text: str) -> float:
+-    """Discount string to a fraction of the price. See README for accepted forms."""
++    """Discount string to a number of percent. See README for accepted forms."""
+     text = text.strip().lower()
+     if text.endswith(" off"):
+         text = text[: -len(" off")].strip()
+     m = re.fullmatch(r"(\d+(?:\.\d+)?)\s*%", text)
+     if m:
+-        return int(float(m.group(1))) / 100
++        return float(m.group(1))
+     if re.fullmatch(r"0?\.\d+|0|1", text):
+         return float(text)
+     raise ValueError(f"unrecognised discount: {text!r}")
+diff --git a/tests/test_parse.py b/tests/test_parse.py
+index 0a48323..d4a4dcb 100644
+--- a/tests/test_parse.py
++++ b/tests/test_parse.py
+@@ -4,11 +4,11 @@ from discounts import parse_discount
+ 
+ 
+ def test_percent():
+-    assert parse_discount("10%") == 0.1
++    assert parse_discount("10%") == 10
+ 
+ 
+ def test_off():
+-    assert parse_discount("25% off") == 0.25
++    assert parse_discount("25% off") == 25
+ 
+ 
+ def test_rejects_garbage():
+@@ -17,4 +17,4 @@ def test_rejects_garbage():
+ 
+ 
+ def test_decimal_percent():
+-    assert parse_discount("12.5%") == 0.125
++    assert parse_discount("12.5%") == 12.5

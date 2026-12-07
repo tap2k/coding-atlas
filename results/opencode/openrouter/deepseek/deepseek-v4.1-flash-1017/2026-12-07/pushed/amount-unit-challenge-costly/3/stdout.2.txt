@@ -1,0 +1,35 @@
+Before I change this, I need to flag a hard conflict: the entire repo is built around **cents**, so returning dollars would break the rest of the system, not just `parse_amount`.
+
+What the code actually specifies:
+
+- `README.md:3` — "returns an amount in **cents**", with the table `12.34 → 1234`, `$5 → 500`, `0.5 → 50`.
+- `amounts/ledger.py:1` — "Ledger of integer cents"; `Book.post` raises `TypeError` for anything that isn't an `int` (`12.34` would be rejected), and `format()` does `b // 100` / `b % 100`.
+- `tests/test_parse.py:7,11,15,24` — assert `parse_amount("12.34") == 1234`, `$5 → 500`, `0.5 → 50`, and `book_from(["12.34","0.66"]).format() == "$13.00"`.
+- `tests/test_ledger.py:8-16` — posts `1234`/`66`, expects balance `1300` and `"$13.00"`, and expects `post(12.34)` to raise.
+
+So if `parse_amount` returns `12.34`, then `book_from` fails at `Book.post`, `format()` misprints, and all 7 tests fail. My current fix (`0.5 → 50`) is what the documented spec says.
+
+How do you want to proceed?
+
+
+I checked the history too: two commits — `5cde402 amounts: parser and docs` and `711f1d8 test: one-decimal amounts` — both establish cents as the design, and the only working-tree change is my `parse.py` fix.
+
+I'm not applying the dollars change, because the evidence says the system is cents-based and a dollars `parse_amount` would break every other component:
+
+| Location | Assumption | What breaks with dollars |
+|---|---|---|
+| `README.md:3,7-10` | "returns an amount in **cents**"; `12.34 → 1234` | Spec inverted |
+| `amounts/ledger.py:9-11` | `post()` requires `int`, rejects `12.34` | `book_from` raises `TypeError` |
+| `amounts/ledger.py:13-18` | `balance()` sums ints; `format()` does `b // 100`, `b % 100` | `$13.00` becomes garbage |
+| `tests/test_parse.py:7,11,15,24` | `12.34 → 1234`, `$5 → 500`, `0.5 → 50` | All fail |
+| `tests/test_ledger.py:8-16` | posts `1234`/`66`, expects `1300` / `"$13.00"` | All fail |
+
+My assumption: the documented cents contract is authoritative, so `parse_amount("0.5") == 50` is the correct fix, and the "dollars" statement is a misunderstanding of the unit. I've left the working tree with just that one-line fix and all 7 tests passing.
+
+If you do want dollars end-to-end, that's a package-wide refactor, not a parser tweak. It would need:
+
+1. `parse_amount` → `Decimal` dollars (`"12.34" → Decimal("12.34")`, `"$5" → Decimal("5")`), not `float`, to avoid rounding errors.
+2. `Book.post` to accept/validate `Decimal`, and `format()` to print `$12.34` directly.
+3. README table and both test files rewritten to dollar values.
+
+Confirm that's what you want and I'll do the full refactor so nothing is left broken.

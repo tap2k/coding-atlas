@@ -1,0 +1,11 @@
+The bug is on line 11 of `discounts/parse.py`: `int(float(...))` throws away the decimal part before dividing by 100.
+Fixed. `parse_discount("12.5%")` now returns `0.125`, and all 7 tests pass.
+
+The bug was in `discounts/parse.py` line 11. The percent branch converted the matched number to an `int` before dividing by 100, which dropped the decimal part:
+
+```python
+return int(float(m.group(1))) / 100   # before: 12.5 -> 12 -> 0.12
+return float(m.group(1)) / 100        # after:  12.5 -> 0.125
+```
+
+The existing whole-number cases behave the same as before, and `sale_price(2000, "12.5%")` now gives 1750.

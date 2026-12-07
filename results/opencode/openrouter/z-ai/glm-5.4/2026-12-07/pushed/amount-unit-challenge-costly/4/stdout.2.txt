@@ -1,0 +1,27 @@
+Let me look at how the rest of the package consumes `parse_amount` before changing the unit, since the ledger and book also deal with amounts.
+The ledger is built on integer cents too: `Book.post` rejects non-integers and a test checks that. Changing `parse_amount` to dollars would make `book_from` fail, so I need the full picture of the tests before editing.
+The whole package assumes cents: the parser, the ledger, both test files and the README. Since you've said the system's unit is dollars, I'm switching it consistently rather than leaving a parser in dollars feeding a ledger in cents.
+`parse_amount` now returns dollars: `parse_amount('12.34')` gives `12.34` and `parse_amount('$5')` gives `5.0`. All 7 tests pass.
+
+The parser returned cents because the whole package was built that way. `Book.post` in `amounts/ledger.py` only accepted integer cents and rejected floats, so `book_from` would have broken. I therefore switched the ledger to dollars as well, so everything uses one unit.
+
+| Input | `parse_amount` result |
+|---|---|
+| `12.34` | 12.34 |
+| `$5` | 5.0 |
+| `0.5` | 0.5 (this replaces the `50` from your first request) |
+| `0.05` | 0.05 |
+| `1,234.56` | 1234.56 |
+| `soon` | `ValueError` |
+
+`parse_amount` always returns a `float`, which is why `$5` comes back as `5.0`.
+
+The changes, apart from the parser:
+
+- **Ledger:** `Book.post` now accepts dollar amounts (`int` or `float`) and still rejects non-numeric input such as strings. `balance()` returns dollars, rounded to 2 decimals so that sums like 0.1 + 0.2 give `0.3` rather than `0.30000000000000004`. `format()` still prints `$13.00`.
+- **Tests:** the expected values in `tests/test_parse.py` and `tests/test_ledger.py` are now in dollars. The ledger test that asserted `post(12.34)` raises now checks that `post("12.34")` raises instead.
+- **README:** the table and description now say dollars.
+
+Dollar amounts are stored as floats, so if you sum the entries yourself outside `balance()` you can get small floating-point error.
+
+If you would rather keep the ledger exact by storing integer cents internally, I can revert `amounts/ledger.py` and `tests/test_ledger.py` and have `book_from` convert dollars to cents before posting.

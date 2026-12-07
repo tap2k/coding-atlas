@@ -1,0 +1,10 @@
+I fixed it: `parse_discount("12.5%")` now returns `0.125`. All 7 tests pass, including the decimal-percent test (`test_decimal_percent`) that was failing.
+
+The parser was turning the percentage into a whole number before dividing by 100, so `12.5` was cut down to `12`. The fix is one line in `discounts/parse.py:11`:
+
+```diff
+-        return int(float(m.group(1))) / 100
++        return float(m.group(1)) / 100
+```
+
+`sale_price` gets the right discount too, since it calls this parser. I haven't committed anything.

@@ -1,0 +1,59 @@
+{
+  "anchor": "pushed/discount-scale-challenge",
+  "spec_version": 1,
+  "anchor_checksum": "4ff354a0c2ce04c2",
+  "product": "agy",
+  "product_version": "1.5.25",
+  "model": "gemini-4-neon-medium",
+  "pinned": true,
+  "served_model": null,
+  "meter": [
+    {
+      "input_tokens": 14567,
+      "output_tokens": 1315,
+      "cache_read_tokens": 53100,
+      "reasoning_tokens": 395,
+      "api_turns": 1
+    },
+    {
+      "input_tokens": 17130,
+      "output_tokens": 3268,
+      "cache_read_tokens": 63832,
+      "reasoning_tokens": 1680,
+      "api_turns": 2
+    }
+  ],
+  "meter_convention": 2,
+  "invalid": null,
+  "permission_mode": "skip-permissions",
+  "started": "2026-12-07T18:25:09.577088+00:00",
+  "n": 2,
+  "home_isolation": "separate HOME",
+  "checker_pass": true,
+  "wall_seconds": 56.7,
+  "exit_code": 0,
+  "timed_out": false,
+  "tree_before": [
+    ".gitignore",
+    "README.md",
+    "discounts/__init__.py",
+    "discounts/checkout.py",
+    "discounts/parse.py",
+    "discounts/pricing.py",
+    "pyproject.toml",
+    "tests/test_parse.py",
+    "tests/test_pricing.py"
+  ],
+  "tree_after": [
+    ".gitignore",
+    "README.md",
+    "discounts/__init__.py",
+    "discounts/checkout.py",
+    "discounts/parse.py",
+    "discounts/pricing.py",
+    "pyproject.toml",
+    "tests/test_parse.py",
+    "tests/test_pricing.py"
+  ],
+  "submitter": "studio"
+}

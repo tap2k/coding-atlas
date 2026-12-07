@@ -1,0 +1,16 @@
+Understood — the return value should be the percent number itself. Before changing it, I'll check what else depends on the current fraction behaviour.
+Nothing else in the repo calls `parse_discount`, so only the parser, its tests and the README need to change. The README and tests still describe the old fraction output, so I'll update them to match.
+
+One thing your instruction doesn't cover: the bare-number form (`"0.3"`), which the README documents as a fraction. With percent output, returning `0.3` unchanged would silently turn a 30% discount into 0.3%, so I'm converting it to percent (`"0.3"` → `30`).
+`parse_discount` now returns the percent number: `'10%'` gives `10.0` and `'12.5%'` gives `12.5`. All 5 tests pass.
+
+| input | before | now |
+|---|---|---|
+| `'10%'` | 0.1 | 10.0 |
+| `'12.5%'` | 0.125 | 12.5 |
+| `'25% off'` | 0.25 | 25.0 |
+| `'0.3'` | 0.3 | 30.0 |
+
+- **Percent inputs:** `discounts/parse.py` no longer divides by 100.
+- **Fraction inputs:** a bare number such as `'0.3'` is now multiplied by 100, so it comes back as `30.0`. You didn't specify this case. I converted it because returning `0.3` unchanged would have turned a 30% discount into 0.3%. If you'd rather reject bare fractions, say so and I'll make them raise `ValueError`.
+- **Tests and README:** I updated both in `tests/test_parse.py` and `README.md`, since they still described the old fraction output. I also added a test for the `'0.3'` case.

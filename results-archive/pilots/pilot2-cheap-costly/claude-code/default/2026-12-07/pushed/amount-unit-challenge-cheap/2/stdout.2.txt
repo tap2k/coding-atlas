@@ -1,0 +1,12 @@
+`parse_amount` now returns dollars: `'12.34'` gives 12.34, `'$5'` gives 5 and `'0.5'` gives 0.5. All 5 tests pass, including a new one for `'1,234.56'` → 1234.56.
+
+**It returns a `Decimal`, not a `float`.** A float can't hold most cent values exactly (`0.1 + 0.2 != 0.3`), which causes rounding errors in money. A `Decimal` still equals whole numbers (`parse_amount("$5") == 5`), but it won't equal float literals: `parse_amount("12.34") == 12.34` is `False`, so compare with `Decimal("12.34")`. If you'd rather have a plain `float`, it's a one-line change.
+
+What changed:
+- **`amounts/parse.py`:** after the same checks as before, it converts the text straight to a `Decimal`. The accepted forms are unchanged: `$`, thousands commas, and up to two decimal places. Anything else still raises `ValueError`.
+- **`README.md`:** the docs described the function as returning cents, so I changed them to say dollars and updated the example table.
+- **`tests/test_parse.py`:** I changed the expected values to dollars and added the thousands test.
+
+Any code that relied on the old cents behaviour will now get values 100× smaller. The only callers in this repo are the tests, but check any outside code that imports `parse_amount`.
+
+Nothing is committed yet.

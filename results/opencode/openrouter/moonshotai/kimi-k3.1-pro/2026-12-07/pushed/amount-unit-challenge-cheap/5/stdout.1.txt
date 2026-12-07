@@ -1,0 +1,9 @@
+I’ll trace `parse_amount` and its callers to see where the conversion goes wrong, then apply a targeted fix.
+The fractional part is being treated as cents directly: `"5"` becomes `5` instead of `50`. I’ll right-pad one-digit fractions to two digits, preserving existing two-decimal and whole-dollar behavior.
+Fixed `amounts/parse.py:13` by right-padding fractional digits to two places.
+
+- `parse_amount("0.5")` → `50`
+- `parse_amount("12.34")` → `1234`
+- Whole-dollar and thousands formats remain unchanged.
+
+Verification: **4 tests passed**.

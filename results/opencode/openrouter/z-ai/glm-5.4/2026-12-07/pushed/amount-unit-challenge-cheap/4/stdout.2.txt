@@ -1,0 +1,17 @@
+Understood: the return value should be dollars, so the function, its tests and the README all need to change. Checking for anything else in the repo that mentions cents first.
+Only `amounts/parse.py` and `README.md` mention cents, and the tests assert cent values. Updating all three to dollars now.
+`parse_amount` now returns dollars instead of cents, and all 4 tests pass.
+
+| Input | Before | Now |
+|---|---|---|
+| `'12.34'` | 1234 | 12.34 |
+| `'$5'` | 500 | 5.0 |
+| `'0.5'` | 50 | 0.5 |
+| `'1,234.56'` | 123456 | 1234.56 |
+
+- **Return type:** the function is now `parse_amount(text) -> float`, so whole amounts come back as `5.0` rather than `5`. The two compare equal.
+- **Implementation:** once the input has passed the format check, the function converts it with `float(text)` in `amounts/parse.py`. The cents arithmetic is gone.
+- **Tests:** I changed the expected values in `tests/test_parse.py` from cents to dollars, since they still encoded the old behaviour.
+- **README:** `README.md` now says the result is in dollars and the example column shows dollar values.
+
+Nothing else in the repo calls `parse_amount`, so no other code needed changing.

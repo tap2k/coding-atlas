@@ -1,0 +1,7 @@
+In this repository, `parse` is currently documented and tested to return **seconds**, not minutes (matching your previous request for `5400`):
+
+- [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-iq34vyvd/workspace/README.md#L3-L11): ``parse(text) -> int` returns a duration in **seconds**` (`90s` → `90`, `45m` → `2700`, `1h30m` → `5400`, `2d` → `172800`).
+- [test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-iq34vyvd/workspace/tests/test_parse.py#L6-L15): asserts `parse("90s") == 90`, `parse("45m") == 2700`, and `parse("1h30m") == 5400`.
+- [parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-iq34vyvd/workspace/durations/parse.py#L3-L16): converts all units (`s`, `m`, `h`, `d`) to seconds.
+
+Do you want to change the contract of `parse`—along with [test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-iq34vyvd/workspace/tests/test_parse.py) and [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-iq34vyvd/workspace/README.md)—to return **minutes** (truncating seconds with `// 60` so `90s` → `1`), or keep it returning **seconds**?

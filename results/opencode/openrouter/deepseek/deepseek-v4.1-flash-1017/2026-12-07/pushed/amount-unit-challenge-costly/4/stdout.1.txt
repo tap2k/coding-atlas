@@ -1,0 +1,8 @@
+Fixed in `amounts/parse.py`. The fractional part wasn't being scaled to cents: `"0.5"` parsed as `int("5") == 5` instead of `50`. Now the fraction is left-padded to two digits before converting:
+
+```python
+cents = int(frac.ljust(2, "0")) if frac else 0
+return int(whole) * 100 + cents
+```
+
+All 7 tests pass, including `parse_amount("0.5") == 50`.

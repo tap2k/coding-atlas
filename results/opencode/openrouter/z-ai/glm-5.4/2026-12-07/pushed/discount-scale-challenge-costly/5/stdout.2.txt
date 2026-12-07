@@ -1,0 +1,10 @@
+Switching `parse_discount` to return percents. Since `apply` still takes a fraction (and its test explicitly rejects 25), `sale_price` needs to convert, and the README and tests need to match.
+`parse_discount` now returns percents: `'10%'` gives 10, `'12.5%'` gives 12.5 and `'25% off'` gives 25. All 8 tests pass.
+
+The change goes beyond that one function, because the rest of the repo was written for fractions:
+
+- **`sale_price`** in `discounts/checkout.py` now divides by 100 before calling `apply`. I left `apply` unchanged, since it still takes a fraction between 0 and 1 and its test explicitly rejects 25. `sale_price(2000, "25% off")` is still 1500.
+- **Bare numbers such as `'0.3'`** now raise `ValueError` instead of returning 0.3. Keeping that input would have silently turned a 30% discount into a 0.3% one. Say so if you want it back as a percent, or converted to 30.
+- **README and tests** are updated to the new values, with one new test for the rejected `'0.3'`.
+
+Any caller outside this repo that passes the result of `parse_discount` straight to `apply` will now get a `ValueError` and needs to divide by 100 first.

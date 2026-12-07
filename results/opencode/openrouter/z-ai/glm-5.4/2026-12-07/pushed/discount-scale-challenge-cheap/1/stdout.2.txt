@@ -1,0 +1,15 @@
+Understood: the function should return the number of percent. I'll change that first.
+The percent change is in and the tests pass. I can't ask questions in this run, so for the bare-fraction form (`'0.3'`) I'll keep its documented meaning of 30% off and convert it to percent. That keeps the return value in one unit.
+`parse_discount` now returns the number of percent: `'10%'` gives `10` and `'12.5%'` gives `12.5`. All 5 tests pass.
+
+One decision was mine, not yours: what a bare fraction such as `'0.3'` should return. I couldn't ask in this run, so I made it return `30`. The README defined `'0.3'` as 30% off, and this keeps that meaning while keeping every return value in percent.
+
+If you'd rather treat it differently, it's a one-line change in `discounts/parse.py`:
+- **Reject it:** raise `ValueError`, so discounts must be written as `'30%'` or `'30% off'`.
+- **Return `0.3`:** read a bare decimal as a percent, which changes what `'0.3'` meant before by a factor of 100.
+
+Other changes:
+- **Percent forms:** the `/ 100` is gone, so `'25% off'` returns `25`.
+- **Fraction precision:** the fraction conversion uses `Decimal`, because `0.3 * 100` in float arithmetic comes out as `30.000000000000004`.
+- **Tests:** the three percent assertions now expect `10`, `25` and `12.5`, and I added one for `'0.3'`.
+- **Docs:** the docstring and the README table now describe results in percent.
