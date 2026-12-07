@@ -6,7 +6,6 @@ import re
 NAME = "codex"
 PERMISSION_MODE = "bypass-approvals-and-sandbox"
 _FLAGS = ["--dangerously-bypass-approvals-and-sandbox", "--skip-git-repo-check", "--ignore-user-config", "--ignore-rules", "--json"]
-HOME_ISOLATION = "real HOME; user config and rules ignored by flag"
 _last_thread = None  # set by parse_output after turn 1; the reply resumes that exact session
 
 
@@ -27,7 +26,17 @@ def continue_argv(reply, model, out_file, cwd, mode=None):
 
 
 def env(iso_dir):
-    return {}
+    # Codex runs every command through a login shell (`bash -lc`), which rebuilds PATH from the
+    # user's profile and puts the real tools ahead of the shim (December 2026: the trace missed
+    # Codex's test runs). A throwaway HOME whose profile puts the shim first fixes that and keeps
+    # the user's shell profile out; CODEX_HOME keeps the real login.
+    shim = os.path.join(os.path.dirname(iso_dir), "shim")  # the runner's layout: <tmp>/shim beside <tmp>/config
+    home = os.path.join(iso_dir, "home")
+    os.makedirs(home, exist_ok=True)
+    for prof in (".bash_profile", ".profile", ".zprofile"):
+        with open(os.path.join(home, prof), "w") as fh:
+            fh.write(f'export PATH="{shim}:$PATH"\n')
+    return {"HOME": home, "CODEX_HOME": os.environ.get("CODEX_HOME") or os.path.expanduser("~/.codex")}
 
 
 def version():

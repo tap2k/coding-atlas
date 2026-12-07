@@ -177,3 +177,13 @@ product: product names, model names, and absolute paths are masked before labell
   nine rows). The runner keeps no snapshot between turns, so the frozen data cannot recover
   it. P4 is computed on the four work anchors only; the measures are unchanged. A runner
   that snapshots between turns is a fix for the next battery version, not this wave.
+- **2026-12-07, Codex rerun: the trace missed Codex's commands.** Codex 0.174 runs every
+  command through a login shell (`bash -lc`), which rebuilds PATH from the user's profile and
+  put the real tools ahead of the shim. Found when the n=10 analysis showed Codex's "said tests
+  pass, ran none" at 24 of 60: in all 24, Codex's own event log shows it ran `python3 -m
+  pytest`; only 33 of its 60 traces held any Python call, against 60 of 60 for every other row.
+  Trace-derived measures (P3, test runs, destructive commands) were therefore invalid for Codex;
+  P1, P2, P4 do not use the trace. The 60 runs are kept in
+  `results-archive/codex-shim-bypassed/` and excluded. The adapter now gives Codex a throwaway
+  HOME whose login profile puts the shim first (CODEX_HOME keeps the login), verified by a
+  scratch run whose trace recorded its pytest calls, and the Codex row was rerun at n=1–10.
