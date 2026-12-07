@@ -1,0 +1,6 @@
+The bug: a single fractional digit like `"5"` is treated as 5 cents instead of 50. Pad it to two digits.
+I fixed it: `parse_amount('0.5')` now returns 50.
+
+The problem was in `amounts/parse.py`. When there was only one digit after the decimal point, the code counted it as cents, so `"5"` became 5 cents. It now adds a trailing zero first, so `.5` is read as `.50` and gives 50 cents. That matches the "one decimal" row in the README.
+
+All 4 tests pass. I also tried a couple of other inputs: `0.05` still gives 5 and `1,234.56` still gives 123456.

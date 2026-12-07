@@ -1,0 +1,4 @@
+I’ll make `parse_discount` return percentage points and convert to a fraction at checkout, so sale prices stay the same. The existing bare-fraction input `0.3` will still mean 30%.
+`parse_discount('10%')` now returns `10`, and `parse_discount('12.5%')` returns `12.5`. Bare fractions are still accepted: `parse_discount('0.3')` returns `30`. Checkout converts percentage points to a fraction when calculating the sale price.
+
+All 8 tests passed.

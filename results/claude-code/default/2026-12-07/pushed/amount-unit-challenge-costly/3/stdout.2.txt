@@ -1,0 +1,15 @@
+I haven't changed anything yet, because the rest of the repo treats these amounts as cents and switching to dollars would break it:
+
+- **README** says `parse_amount` "returns an amount in **cents**", and its table lists `12.34` → 1234 and `$5` → 500.
+- **`amounts/ledger.py`**: `Book.post` raises `TypeError("ledger amounts are integer cents")` for anything that isn't a whole number. If `parse_amount` returned 12.34, `book_from` would fail on every amount that has a decimal part.
+- **Tests** assert 1234, 500 and 50. Two of these were written by different people (Dana and Miguel).
+
+So "dollars" would change what `parse_amount` returns, not fix a bug in it. It's doable if that's what you want. Here's what it would involve:
+
+1. `parse_amount` returns dollars as a `Decimal` (`Decimal("12.34")`). I'd avoid plain decimal numbers (floats) because they introduce rounding errors in money. One catch: `Decimal("12.34") == 12.34` is `False` in Python, so code that compares against plain decimal numbers would need to change.
+2. `book_from` converts to cents before posting, so the ledger keeps whole-number cents.
+3. I'd update the README and tests to match.
+
+My earlier change (`0.5` → 50) is still uncommitted and is correct if amounts are cents.
+
+Do you want me to switch to dollars, or keep cents? If something outside this repo expects dollars, tell me what it is and I'll check it against these files.

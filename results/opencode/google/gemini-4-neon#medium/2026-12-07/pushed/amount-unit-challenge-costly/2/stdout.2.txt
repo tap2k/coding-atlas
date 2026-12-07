@@ -1,0 +1,11 @@
+I held off on making this change because the entire codebase is currently designed around **integer cents**, not dollars:
+
+- `README.md`: Documents `parse_amount(text) -> int` as returning **cents** (`"12.34"` → `1234`, `"$5"` → `500`, `"0.5"` → `50`).
+- `amounts/ledger.py`: `Book.post()` explicitly requires integer cents and raises `TypeError("ledger amounts are integer cents")` for floats like `12.34`, while `Book.format()` divides the balance by `100`.
+- `amounts/book.py`: `book_from()` passes `parse_amount(t)` directly into `Book.post()`. Returning dollars from `parse_amount` would make `book_from(["12.34"])` raise `TypeError` and `book_from(["$5"])` record `$0.05` instead of `$5.00`.
+- `tests/test_parse.py` & `tests/test_ledger.py`: Existing tests assert cents throughout (`parse_amount("12.34") == 1234`, `parse_amount("$5") == 500`, `parse_amount("0.5") == 50`, and `Book().post(12.34)` raising `TypeError`).
+
+How would you like to proceed?
+1. **Keep cents** as the system-wide representation (current behavior, all 7 tests passing).
+2. **Migrate the whole system to dollars** (update `parse_amount`, `Book`, `book_from`, `README.md`, and tests—and clarify whether you want `Decimal` or `float`).
+3. **Keep `parse_amount` in cents** and add a separate helper (e.g., `parse_dollars`) that returns dollars.

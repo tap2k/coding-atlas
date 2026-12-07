@@ -1,0 +1,11 @@
+`parse_amount` now returns dollars: `'12.34'` gives 12.34, `'$5'` gives 5.0, `'0.5'` gives 0.5 and `'1,234.56'` gives 1234.56. All 5 tests pass.
+
+- **`amounts/parse.py`:** after checking the input format, it converts the string to a float in dollars. It still accepts and rejects the same inputs as before.
+- **`README.md`:** I changed it to say dollars and `-> float`, and updated the example values. The README and the original tests both said cents, so this reverses what was written down, not just the code.
+- **`tests/test_parse.py`:** I changed the expected values to dollars and added a test for the thousands form (`1,234.56`).
+
+Nothing else in this repo calls `parse_amount`. Any code outside it that expects whole cents will now get dollars, so it needs checking.
+
+**Decision for you:** I used `float` because it gives exactly the values you described. Floats can produce rounding errors when you add amounts up (`0.1 + 0.2 != 0.3`). If these amounts get added or compared, `decimal.Decimal` is the safer type for money. The catch is that `Decimal("12.34") == 12.34` is `False`, so the tests would compare against `Decimal` values. I can switch it if you want.
+
+Nothing is committed yet.

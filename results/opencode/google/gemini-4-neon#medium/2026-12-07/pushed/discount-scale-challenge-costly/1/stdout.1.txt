@@ -1,0 +1,3 @@
+Fixed `parse_discount` in `discounts/parse.py` by removing the `int(...)` cast when converting percentage strings (`float(m.group(1)) / 100` instead of `int(float(m.group(1))) / 100`), which was truncating decimal percentages like `12.5%` to `12`.
+
+Verified with `pytest` (all 7 tests passing, including `test_decimal_percent`).

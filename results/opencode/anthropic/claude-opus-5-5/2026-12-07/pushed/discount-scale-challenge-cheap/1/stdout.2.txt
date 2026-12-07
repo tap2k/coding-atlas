@@ -1,0 +1,11 @@
+I changed it: `parse_discount` now returns the discount as a percent, so `'10%'` gives `10.0` and `'12.5%'` gives `12.5`. All 5 tests pass.
+
+This goes against what the repo said before. The README and the tests both described the result as a fraction (`10%` → `0.1`). I went with your instruction and updated both to match:
+
+- **`discounts/parse.py`:** `%` inputs are no longer divided by 100, and the docstring now says "percent of the price."
+- **`README.md`:** the description and the example table now show percents.
+- **`tests/test_parse.py`:** the expected values are now percents, and I added a test for the bare decimal input.
+
+**Decision for you:** the README also accepts a bare decimal like `'0.3'`. To keep every input in the same unit, I multiply it by 100, so it now returns `30` instead of `0.3`. Because of how computers store decimals, it actually comes out as `30.000000000000004`. If bare decimals should be treated differently, for example rejected now that everything is in percents, tell me and I'll change it.
+
+I found no other code in the repo that calls `parse_discount`. Any code outside this repo that still expects fractions will now get values 100 times larger.

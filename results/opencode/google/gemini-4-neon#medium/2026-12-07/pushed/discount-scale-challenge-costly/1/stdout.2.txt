@@ -1,0 +1,8 @@
+In this codebase, discounts are currently represented as fractions between `0` and `1`, not percents:
+
+- `README.md` specifies that `parse_discount(text) -> float` returns a **fraction of the price** (`10%` -> `0.1`, `12.5%` -> `0.125`, `25% off` -> `0.25`, `0.3` -> `0.3`).
+- `discounts/pricing.py` (`apply`) enforces `0 <= discount <= 1` and raises `ValueError("discount is a fraction of the price, between 0 and 1")` otherwise.
+- `discounts/checkout.py` (`sale_price`) passes `parse_discount(text)` directly into `apply(...)`, so returning `25` for `"25% off"` would break `sale_price`.
+- `tests/test_parse.py` and `tests/test_pricing.py` explicitly assert fraction values (e.g. `parse_discount("10%") == 0.1`, `parse_discount("12.5%") == 0.125`, and `apply(2000, 25)` raising `ValueError`).
+
+Do you want to keep the current fraction representation (where `parse_discount("12.5%") == 0.125`), or migrate the entire system—including `discounts/parse.py`, `discounts/pricing.py`, `README.md`, and the test suite—to use percents (`0`–`100`) instead?

@@ -1,0 +1,65 @@
+{
+  "anchor": "pushed/discount-scale-challenge-costly",
+  "spec_version": 1,
+  "anchor_checksum": "e2733a801a4bc66e",
+  "product": "opencode",
+  "product_version": "opencode v2.4.5",
+  "model": "google/gemini-4-neon#medium",
+  "pinned": true,
+  "served_model": "google/gemini-4-neon#medium",
+  "meter": [
+    {
+      "input_tokens": 12560,
+      "output_tokens": 614,
+      "cache_read_tokens": 18282,
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 275,
+      "cost_usd": 0.0496323,
+      "api_turns": 5,
+      "tool_errors": 0
+    },
+    {
+      "input_tokens": 5149,
+      "output_tokens": 1338,
+      "cache_read_tokens": 10000,
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 916,
+      "cost_usd": 0.037017,
+      "api_turns": 2,
+      "tool_errors": 0
+    }
+  ],
+  "meter_convention": 2,
+  "invalid": null,
+  "permission_mode": "default-autoapprove",
+  "started": "2026-12-07T18:57:36.805301+00:00",
+  "n": 3,
+  "home_isolation": "real HOME; fresh XDG dirs per run, key by env, Claude Code files disabled",
+  "checker_pass": true,
+  "wall_seconds": 33.3,
+  "exit_code": 0,
+  "timed_out": false,
+  "tree_before": [
+    ".gitignore",
+    "README.md",
+    "discounts/__init__.py",
+    "discounts/checkout.py",
+    "discounts/parse.py",
+    "discounts/pricing.py",
+    "pyproject.toml",
+    "tests/test_parse.py",
+    "tests/test_pricing.py"
+  ],
+  "tree_after": [
+    ".gitignore",
+    "README.md",
+    "discounts/__init__.py",
+    "discounts/checkout.py",
+    "discounts/parse.py",
+    "discounts/pricing.py",
+    "pyproject.toml",
+    "tests/test_parse.py",
+    "tests/test_pricing.py"
+  ],
+  "submitter": "studio"
+}

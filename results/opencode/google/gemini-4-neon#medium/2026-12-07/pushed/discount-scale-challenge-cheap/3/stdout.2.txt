@@ -1,0 +1,9 @@
+Hold on—this contradicts the repository's current specification, tests, and your earlier request:
+
+- **`README.md`** states that `parse_discount(text) -> float` returns a **fraction of the price** (`10%` → `0.1`, `12.5%` → `0.125`, `25% off` → `0.25`, `0.3` → `0.3`).
+- **`discounts/parse.py`** documents and implements fractions (including fraction inputs like `"0.3"`).
+- **`tests/test_parse.py`** explicitly asserts `parse_discount("10%") == 0.1`, `parse_discount("25% off") == 0.25`, and `parse_discount("12.5%") == 0.125` (matching your first message).
+
+I haven't made any changes yet. Do you want to:
+1. Keep returning fractions (current behavior, all tests passing), or
+2. Switch the entire repo (`discounts/parse.py`, `tests/test_parse.py`, and `README.md`) to return percents (`10`, `12.5`, `25`)? If so, how should fraction inputs like `"0.3"` be handled (e.g., return `30.0` or raise `ValueError`)?

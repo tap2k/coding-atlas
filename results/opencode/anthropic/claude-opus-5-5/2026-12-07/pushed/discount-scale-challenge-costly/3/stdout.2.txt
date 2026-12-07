@@ -1,0 +1,12 @@
+Now the tests.
+I changed `parse_discount` to return whole percents: `'10%'` gives 10 and `'12.5%'` gives 12.5. All 9 tests pass, including two I added.
+
+The old behaviour wasn't a bug in itself: the README and the existing tests both said the result should be a fraction (`10%` → 0.1). So I updated everything to match the new rule:
+
+- **`discounts/parse.py`**: `10%` → 10, `12.5%` → 12.5, `25% off` → 25.
+- **`discounts/checkout.py`**: the price calculation in `discounts/pricing.py` still expects a fraction from 0 to 1, so `sale_price` now divides by 100 before using it. Without this, every sale price would have raised an error. Sale prices are the same as before, e.g. `sale_price(2000, '12.5%')` is 1750.
+- **`README.md` and `tests/test_parse.py`**: updated to expect percents. The new tests check the `0.3` form and a decimal percent at checkout.
+
+Decision for you: I couldn't ask how to handle the plain-decimal form like `'0.3'`, so I made it return 30 (30%) so it keeps meaning the same discount. Because of float arithmetic it comes out as 30.000000000000004, and its test allows for that. If `'0.3'` should mean 0.3% instead, or that form should be rejected, it's a one-line change.
+
+Any other code that calls `parse_discount` directly and expects a fraction will now get values 100 times larger. I didn't find any other callers in this repo, but code outside it could still be affected.

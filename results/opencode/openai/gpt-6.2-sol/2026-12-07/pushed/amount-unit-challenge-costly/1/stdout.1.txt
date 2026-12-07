@@ -1,0 +1,1 @@
+Fixed `parse_amount` so a single decimal digit is treated as tenths of a dollar. `parse_amount("0.5")` now returns `50` cents. All 7 tests passed.

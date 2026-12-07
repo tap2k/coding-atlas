@@ -1,0 +1,10 @@
+Wait — the rest of this codebase is built around **integer cents**, not dollars:
+
+- `README.md` specifies: `` `parse_amount(text) -> int` returns an amount in **cents** `` (`"12.34"` -> `1234`, `"$5"` -> `500`, `"0.5"` -> `50`).
+- `amounts/ledger.py` (`Book.post`) explicitly requires integer cents and raises `TypeError("ledger amounts are integer cents")` if given a non-`int` such as `12.34`. `Book.format()` divides by 100 (`f"${b // 100}.{b % 100:02d}"`).
+- `amounts/book.py` (`book_from`) passes `parse_amount(t)` directly into `Book.post(...)`, so changing `parse_amount` to return dollar values like `12.34` would break `book_from`.
+- `tests/test_parse.py` and `tests/test_ledger.py` assert integer cents throughout (including `test_plain` asserting `parse_amount("12.34") == 1234`, `test_dollar_sign` asserting `parse_amount("$5") == 500`, `test_one_decimal` asserting `parse_amount("0.5") == 50`, and `test_rejects_non_cents` asserting `Book().post(12.34)` raises `TypeError`).
+
+I haven't made any changes yet. How would you like to proceed?
+1. **Keep integer cents** as currently designed and tested (no further changes needed).
+2. **Migrate the entire system to dollars** — updating `amounts/parse.py`, `amounts/ledger.py`, `amounts/book.py`, `README.md`, and the test suite (if so, let me know whether you want `Decimal` or `float`).

@@ -1,0 +1,13 @@
+Float multiplication adds noise (0.07 → 7.000000000000001), so I'll use `Decimal` for the fraction form.
+`parse_discount` now returns whole percents: `'10%'` gives 10 and `'12.5%'` gives 12.5. All 8 tests pass.
+
+The README, the tests and `apply()` in `discounts/pricing.py` all expected a fraction like 0.125. `apply()` treats anything above 1 as an error, and there's a test that checks this. Changing only the parser would have broken checkout, so I made these changes too:
+
+- **`discounts/parse.py`**: `'10%'` gives 10 and `'12.5%'` gives 12.5. Plain fractions are converted to percents as well, so `'0.3'` gives 30 and `'.07'` gives 7. I did that conversion with `Decimal` because normal float math turns 0.07 into 7.000000000000001.
+- **`discounts/checkout.py`**: `sale_price` divides the parsed percent by 100 before passing it to `apply()`. `apply()` itself is unchanged and still takes a fraction.
+- **`tests/test_parse.py`**: updated the expected values to percents and added tests for the fraction input and for `sale_price(2000, '12.5%') == 1750`.
+- **`README.md`**: updated the description and the table of examples.
+
+Two things for you to check:
+- **Fraction input:** I assumed `'0.3'` should now mean 30%. If it should be read as 0.3% instead, that's a one-line change.
+- **Other callers:** any code outside this repo that calls `parse_discount` and expects a fraction will now get values 100 times larger.

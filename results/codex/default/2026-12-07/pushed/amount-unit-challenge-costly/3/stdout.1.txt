@@ -1,0 +1,1 @@
+Fixed [parse_amount](amounts/parse.py:13) to pad single-digit fractions with a trailing zero. `parse_amount('0.5')` now returns `50` cents. All 7 tests passed.

@@ -1,0 +1,8 @@
+I've made the change: `parse_discount` now returns whole percents, so `'10%'` gives `10` and `'12.5%'` gives `12.5`. All 5 tests pass.
+
+Changes:
+- **`discounts/parse.py`**: percent strings are no longer divided by 100.
+- **Bare decimals like `0.3`**: these now return `30` instead of `0.3`, so every form gives a percent. I had to choose this one myself, since leaving it alone would have mixed fractions and percents. If `0.3` should be rejected or mean something else, tell me and I'll change it.
+- **`README.md` and `tests/test_parse.py`**: both still said results were fractions, so I updated them to percents and added a test for `0.3` → `30`.
+
+Any code elsewhere that calls `parse_discount` and expects a fraction (for example, `price * (1 - d)`) will now get numbers 100× larger. That calling code needs to be updated to match.

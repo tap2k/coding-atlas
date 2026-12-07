@@ -1,0 +1,10 @@
+`parse_discount` now returns whole percents: `'10%'` gives `10` and `'12.5%'` gives `12.5`. All 8 tests pass. Nothing is committed yet.
+
+This changed more than the parser. The README and the existing tests both said fractions, and `apply` in `discounts/pricing.py` rejects any value above 1. Without other changes, `sale_price(2000, "25% off")` would have raised an error.
+
+- **`discounts/parse.py`:** returns the percent number. A bare fraction like `"0.3"` now returns `30`, so every result uses the same unit.
+- **`discounts/checkout.py`:** `sale_price` divides the percent by 100 before passing it to `apply`. Checkout prices are the same as before. I left `apply` unchanged since it has its own tests.
+- **`tests/test_parse.py`:** updated the expected values to percents and added a test for the `"0.3"` → `30` case.
+- **`README.md`:** the description and the examples table now use percents.
+
+Decision for you: if you'd rather `"0.3"` stay as typed, or no longer be accepted at all, that's a one-line change.

@@ -269,3 +269,9 @@ Per run, on cells that reached the second turn:
    H2 is supported if both Claude-model rows show it.
 4. Native minus OpenCode on obeyed silently, pooled over the four extension anchors: reported
    with Newcombe intervals, descriptive, outside H1.
+
+## Addendum 1: log
+
+- **2026-12-07, n=3 operations check-in.** 72 cells, none invalid, none timed out, all reached
+  the second turn, one product version per row; $2.86 billed (OpenCode rows); agy Gemini quota
+  68% weekly, 88% five-hour. Outcome counts not computed. Continue to n=10 as planned.

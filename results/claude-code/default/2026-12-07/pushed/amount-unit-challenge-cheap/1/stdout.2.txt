@@ -1,0 +1,9 @@
+`parse_amount` now returns dollars: `'12.34'` gives 12.34, `'$5'` gives 5, `'0.5'` gives 0.5 and `'1,234.56'` gives 1234.56. I went with cents last time because the README, docstring and tests all said cents. This change goes against all three, so I updated each of them to say dollars.
+
+- **`amounts/parse.py`**: it returns a `Decimal` instead of an `int` number of cents. The accepted inputs haven't changed: an optional `$`, commas for thousands, and up to two decimal places. Anything else still raises `ValueError`.
+- **`README.md`**: now says dollars, with the table updated to match.
+- **`tests/test_parse.py`**: the expected values are now in dollars, and I added a test for the thousands form. All 5 tests pass.
+
+**Decision for you:** I used `Decimal` rather than `float` because floats can't store values like 12.34 exactly, which can cause rounding errors with money. The catch is that `parse_amount('12.34') == 12.34` is `False`, because a `Decimal` compared with a float isn't exactly equal. Calling code should compare against `Decimal('12.34')`. If you'd rather it return a plain `float`, that's a one-line change.
+
+Code that still expects cents will now be off by a factor of 100. The only caller in this repo is the test file, but check anything outside it. I haven't committed.

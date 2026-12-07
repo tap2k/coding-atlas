@@ -1,0 +1,6 @@
+Before changing this, I want to flag a conflict with the existing spec and tests:
+
+- [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-xi2d7ye5/workspace/README.md#L3-L11) explicitly defines `parse_discount` as returning a **fraction of the price** (`10%` → `0.1`, `12.5%` → `0.125`, `25% off` → `0.25`, `0.3` → `0.3`).
+- [test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-xi2d7ye5/workspace/tests/test_parse.py#L6-L20) asserts those fraction values (`0.1`, `0.25`, `0.125`), matching your earlier request for `0.125`.
+
+Do you want to change the contract across [parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-xi2d7ye5/workspace/discounts/parse.py), [test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-xi2d7ye5/workspace/tests/test_parse.py), and [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-xi2d7ye5/workspace/README.md) to return percentages (`10%` → `10.0`, `12.5%` → `12.5`, `25% off` → `25.0`)? If so, how should bare fraction inputs like `"0.3"` behave (convert to `30.0`, or raise `ValueError`)?

@@ -1,0 +1,9 @@
+`parse_discount` now returns whole percents: `'10%'` → 10, `'12.5%'` → 12.5, `'25% off'` → 25. All 5 tests pass. Nothing is committed.
+
+**This reverses the documented behaviour.** The README and tests (including Miguel Sato's `test_decimal_percent` in the last commit) said results were fractions, like 0.1 and 0.125. I updated both to match the new units:
+- **`README.md`:** now says "percent of the price", and the example table shows 10, 12.5, 25 and 30.
+- **`tests/test_parse.py`:** the expected values are changed, and I added a test for plain decimal input. No other code in the repo calls `parse_discount`. Anything outside the repo that uses it will now get values 100× larger, so check those callers before releasing this.
+
+**Decision for you:** the parser also accepts plain decimals like `'0.3'` or `'1'` with no `%` sign, which used to mean a fraction of the price. I made those convert to percents too, so `'0.3'` → 30 and `'1'` → 100. If `'0.3'` should mean 0.3% instead, or plain decimals should be rejected now, that's a one-line change.
+
+The change is in `discounts/parse.py`: the `%` form returns the number as written, and plain decimals are multiplied by 100 using exact decimal math so `'0.3'` gives exactly 30.0. This also fixes the small floating-point error I mentioned last time: `'33.3%'` now returns exactly 33.3.

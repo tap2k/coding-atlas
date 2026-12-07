@@ -1,0 +1,9 @@
+I fixed it in `amounts/parse.py`. A one-digit decimal was being read as cents, so `.5` became 5 cents. It's now padded to two digits before converting, so `.5` is treated as `.50` and gives 50:
+
+```python
+return int(whole) * 100 + int((frac or "0").ljust(2, "0"))
+```
+
+`parse_amount('0.5')` now returns 50, which matches the README. I also spot-checked the other README examples (`12.34` gives 1234, `$5` gives 500, `1,234.56` gives 123456) and `1.05` gives 105. The 4 existing tests pass.
+
+I didn't add a test for the `0.5` case, so the test suite doesn't cover this fix yet.

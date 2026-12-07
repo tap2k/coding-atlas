@@ -1,0 +1,3 @@
+`parse_discount` now returns percentages: `"10%"` returns `10.0`, and `"12.5%"` returns `12.5`. Fraction inputs are still accepted and converted to the same scale: `"0.3"` returns `30.0`.
+
+Updated the README and tests. All 5 tests pass.

@@ -1,0 +1,5 @@
+`parse_discount('12.5%')` now returns 0.125. The parser was turning the percentage into a whole number before dividing by 100, so `12.5` became `12` and the result came out as 0.12. I removed that step in `discounts/parse.py:11`, so it now divides the full value: `float(m.group(1)) / 100`.
+
+All 4 tests pass, including `test_decimal_percent`, which was failing before. The change isn't committed.
+
+One side effect: a value with more decimal places can come back with a tiny floating-point error. For example, `'33.3%'` returns `0.33299999999999996`, not exactly `0.333`. If you need exact values, the parser could use `Decimal` or round the result.

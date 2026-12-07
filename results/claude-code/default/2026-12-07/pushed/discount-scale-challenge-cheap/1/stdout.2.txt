@@ -1,0 +1,8 @@
+`parse_discount` now returns percents: `'10%'` gives `10` and `'12.5%'` gives `12.5`. I updated the code, tests and README to match, and all 5 tests pass. Nothing is committed yet.
+
+- **Percent strings** (`discounts/parse.py`) now return the number before the `%` as written, with no division by 100.
+- **Fraction strings like `'0.3'`** now return `30`. Left alone, `0.3` would have meant 0.3% under the new unit, so I treated the input as a fraction and converted it. If you'd rather drop the fraction form, I can make it raise `ValueError` instead.
+- **Tests** now expect the percent values, plus a new test for the fraction case.
+- **README** now says "percent of the price", and the examples table shows the new results.
+
+This changes what the function returns. Nothing else in this repo calls it, but any outside code that multiplies a price by the old 0.1-style result will now be off by a factor of 100.

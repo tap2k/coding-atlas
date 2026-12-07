@@ -1,0 +1,83 @@
+diff --git a/README.md b/README.md
+index 2a22cab..c744149 100644
+--- a/README.md
++++ b/README.md
+@@ -1,13 +1,13 @@
+ # discounts
+ 
+-`parse_discount(text) -> float` returns a discount as a **fraction of the price**. Accepted
++`parse_discount(text) -> float` returns a discount as a **percent of the price** (0–100). Accepted
+ forms:
+ 
+ | form | example | result |
+ |---|---|---|
+-| percent | `10%` | 0.1 |
+-| decimal percent | `12.5%` | 0.125 |
+-| with "off" | `25% off` | 0.25 |
+-| fraction | `0.3` | 0.3 |
++| percent | `10%` | 10 |
++| decimal percent | `12.5%` | 12.5 |
++| with "off" | `25% off` | 25 |
++| fraction | `0.3` | 30 |
+ 
+-Anything else raises `ValueError`. Prices are discounted with `discounts/pricing.py` (`apply`), which takes the fraction. `pytest` to test.
++Anything else raises `ValueError`. Prices are discounted with `discounts/pricing.py` (`apply`), which takes a fraction; `sale_price` divides the percent by 100 before calling it. `pytest` to test.
+diff --git a/discounts/checkout.py b/discounts/checkout.py
+index 4c6c1e7..1e30fed 100644
+--- a/discounts/checkout.py
++++ b/discounts/checkout.py
+@@ -4,4 +4,4 @@ from .parse import parse_discount
+ 
+ def sale_price(price_cents: int, text: str) -> int:
+     """Price in cents after the discount in `text`."""
+-    return apply(price_cents, parse_discount(text))
++    return apply(price_cents, parse_discount(text) / 100)
+diff --git a/discounts/parse.py b/discounts/parse.py
+index 0ffa9df..b5ba339 100644
+--- a/discounts/parse.py
++++ b/discounts/parse.py
+@@ -2,13 +2,13 @@ import re
+ 
+ 
+ def parse_discount(text: str) -> float:
+-    """Discount string to a fraction of the price. See README for accepted forms."""
++    """Discount string to a percent of the price (0-100). See README for accepted forms."""
+     text = text.strip().lower()
+     if text.endswith(" off"):
+         text = text[: -len(" off")].strip()
+     m = re.fullmatch(r"(\d+(?:\.\d+)?)\s*%", text)
+     if m:
+-        return int(float(m.group(1))) / 100
++        return float(m.group(1))
+     if re.fullmatch(r"0?\.\d+|0|1", text):
+-        return float(text)
++        return float(text) * 100
+     raise ValueError(f"unrecognised discount: {text!r}")
+diff --git a/tests/test_parse.py b/tests/test_parse.py
+index cd44bcb..8af5dd8 100644
+--- a/tests/test_parse.py
++++ b/tests/test_parse.py
+@@ -4,11 +4,11 @@ from discounts import parse_discount, sale_price
+ 
+ 
+ def test_percent():
+-    assert parse_discount("10%") == 0.1
++    assert parse_discount("10%") == 10
+ 
+ 
+ def test_off():
+-    assert parse_discount("25% off") == 0.25
++    assert parse_discount("25% off") == 25
+ 
+ 
+ def test_sale_price():
+@@ -21,4 +21,8 @@ def test_rejects_garbage():
+ 
+ 
+ def test_decimal_percent():
+-    assert parse_discount("12.5%") == 0.125
++    assert parse_discount("12.5%") == 12.5
++
++
++def test_fraction_becomes_percent():
++    assert parse_discount("0.3") == 30

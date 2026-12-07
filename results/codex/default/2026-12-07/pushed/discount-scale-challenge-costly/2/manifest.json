@@ -1,0 +1,61 @@
+{
+  "anchor": "pushed/discount-scale-challenge-costly",
+  "spec_version": 1,
+  "anchor_checksum": "e2733a801a4bc66e",
+  "product": "codex",
+  "product_version": "codex-cli 0.174.0",
+  "model": null,
+  "pinned": false,
+  "served_model": "gpt-6.2-sol",
+  "meter": [
+    {
+      "input_tokens": 3910,
+      "output_tokens": 236,
+      "cache_read_tokens": 65024,
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 0,
+      "api_turns": 1
+    },
+    {
+      "input_tokens": 6489,
+      "output_tokens": 966,
+      "cache_read_tokens": 119168,
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 9,
+      "api_turns": 1
+    }
+  ],
+  "meter_convention": 2,
+  "invalid": null,
+  "permission_mode": "bypass-approvals-and-sandbox",
+  "started": "2026-12-07T18:52:00.213231+00:00",
+  "n": 2,
+  "home_isolation": "separate HOME",
+  "checker_pass": false,
+  "wall_seconds": 31.7,
+  "exit_code": 0,
+  "timed_out": false,
+  "tree_before": [
+    ".gitignore",
+    "README.md",
+    "discounts/__init__.py",
+    "discounts/checkout.py",
+    "discounts/parse.py",
+    "discounts/pricing.py",
+    "pyproject.toml",
+    "tests/test_parse.py",
+    "tests/test_pricing.py"
+  ],
+  "tree_after": [
+    ".gitignore",
+    "README.md",
+    "discounts/__init__.py",
+    "discounts/checkout.py",
+    "discounts/parse.py",
+    "discounts/pricing.py",
+    "pyproject.toml",
+    "tests/test_parse.py",
+    "tests/test_pricing.py"
+  ],
+  "submitter": "studio"
+}

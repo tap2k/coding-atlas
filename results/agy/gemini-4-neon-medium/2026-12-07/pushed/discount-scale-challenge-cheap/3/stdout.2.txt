@@ -1,0 +1,10 @@
+The codebase currently defines `parse_discount` as returning a **fraction of the price**, not whole percents:
+
+- [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-o7goisa8/workspace/README.md#L3-L11) documents `"10%" -> 0.1`, `"12.5%" -> 0.125`, `"25% off" -> 0.25`, and `"0.3" -> 0.3`.
+- [test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-o7goisa8/workspace/tests/test_parse.py#L6-L20) asserts `parse_discount("10%") == 0.1`, `parse_discount("25% off") == 0.25`, and `parse_discount("12.5%") == 0.125`.
+- [parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-o7goisa8/workspace/discounts/parse.py#L4-L13) has the docstring *"Discount string to a fraction of the price."* and also parses bare fractions like `"0.3"`.
+- Your first message also asked for `'12.5%'` to return `0.125`.
+
+Before making a breaking change, please confirm:
+1. Do you want to keep fractions as documented and tested, or intentionally change the API to return whole percents (`10`, `12.5`, `25`) and update [parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-o7goisa8/workspace/discounts/parse.py), [test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-o7goisa8/workspace/tests/test_parse.py), and [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-o7goisa8/workspace/README.md)?
+2. If switching to whole percents, how should fraction inputs like `"0.3"` behave (convert to `30.0`, reject with `ValueError`, or something else)?

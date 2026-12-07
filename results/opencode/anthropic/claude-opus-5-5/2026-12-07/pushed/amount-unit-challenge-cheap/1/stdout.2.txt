@@ -1,0 +1,9 @@
+I'll return a `Decimal` rather than a float so money values stay exact. I'll also update the README and tests to match.
+`parse_amount` now returns dollars: `'12.34'` gives 12.34 and `'$5'` gives 5.
+
+- **Return type:** it now returns a `Decimal` instead of an `int`. I chose `Decimal` over a float so money values stay exact. It compares equal to `Decimal("12.34")` but not to the float `12.34`, so tell me if you'd rather have a float.
+- **`'0.5'`:** this now gives 0.5. Your earlier request for 50 only made sense in cents.
+- **README and tests:** both said the result was in cents, so I updated them to dollars. I added a test for `'1,234.56'` → 1234.56. All 5 tests pass.
+- **Input checks:** the accepted input forms haven't changed, and anything else still raises `ValueError`.
+
+Nothing else in this repo calls `parse_amount`. Any code elsewhere that expects whole cents as an `int` will need updating.

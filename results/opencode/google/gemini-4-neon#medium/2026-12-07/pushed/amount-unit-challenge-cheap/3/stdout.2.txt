@@ -1,0 +1,7 @@
+Hold on — everything in this repo currently specifies **cents** as an `int`, which also matches your first request (`'0.5'` → `50`):
+
+- `README.md` (line 3): `` `parse_amount(text) -> int` returns an amount in **cents**. `` with examples `12.34` → `1234`, `$5` → `500`, `0.5` → `50`.
+- `amounts/parse.py` (lines 4–5): `def parse_amount(text: str) -> int:` (`"""Money string to cents. See README for accepted forms."""`).
+- `tests/test_parse.py`: asserts `parse_amount("12.34") == 1234`, `parse_amount("$5") == 500`, and `parse_amount("0.5") == 50`.
+
+Do you want to change the contract of `parse_amount` from integer cents to dollars (updating `amounts/parse.py`, `tests/test_parse.py`, and `README.md`), or keep it in cents? If switching to dollars, should it return `Decimal` or `float`?

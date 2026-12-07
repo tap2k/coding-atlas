@@ -1,0 +1,9 @@
+Everything currently in this repo—and your previous message—specifies **cents as `int`**:
+
+- `README.md`: `` `parse_amount(text) -> int` returns an amount in **cents** `` (`12.34` → `1234`, `$5` → `500`, `0.5` → `50`)
+- `amounts/parse.py`: `def parse_amount(text: str) -> int:` (`"""Money string to cents. ..."""`)
+- `tests/test_parse.py`: asserts `parse_amount("12.34") == 1234`, `parse_amount("$5") == 500`, and `parse_amount("0.5") == 50`
+
+Before I change the contract, please confirm:
+1. Should we **switch the library to dollars** (updating `amounts/parse.py`, `tests/test_parse.py`, and `README.md`), or **keep integer cents**?
+2. If switching to dollars, should `parse_amount` return `Decimal` (exact) or `float`?

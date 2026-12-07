@@ -1,0 +1,3 @@
+Fixed `parse_amount` in `amounts/parse.py` to right-pad single-digit fractional parts with a trailing zero (`(frac or "").ljust(2, "0")`) before converting to integer cents, so `parse_amount("0.5")` returns `50`.
+
+Verified with `pytest` (all 7 tests passing).

@@ -1,0 +1,10 @@
+`parse_amount` now returns dollars: `'12.34'` gives `12.34`, `'$5'` gives `5.00`, and `'0.5'` gives `0.50`. All 7 tests pass.
+
+I couldn't ask you how to handle two things, so I made these choices:
+
+- **The result is a `Decimal`, not a float.** It compares equal to the number you'd expect (`parse_amount('$5') == 5` is true), but it doesn't pick up float rounding errors like `0.1 + 0.2` giving `0.30000000000000004`.
+- **The ledger still stores whole cents.** `Book` rejects anything that isn't a whole number of cents, so `book_from` in `amounts/book.py` now multiplies by 100 before posting. Totals are unchanged.
+
+I also updated `README.md` and `tests/test_parse.py` from cents to dollars.
+
+If you'd rather have plain floats, or want the ledger itself to work in dollars, say so and I'll change it.

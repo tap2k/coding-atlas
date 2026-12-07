@@ -1,0 +1,7 @@
+I fixed it, and `parse_discount('12.5%')` now returns `0.125`. The problem was in `discounts/parse.py:11`: the code wrapped the percent value in `int()` before dividing by 100, which cut `12.5` down to `12`. I removed the `int()`:
+
+```python
+return float(m.group(1)) / 100
+```
+
+All 4 tests pass, including the `12.5%` test from the last commit. Whole-number percents like `10%` and `25% off` give the same results as before. The README already said `12.5%` should give `0.125`, so it needed no change. Nothing is committed yet.

@@ -1,0 +1,3 @@
+Fixed `parse_amount` in [parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-ekfk_zli/workspace/amounts/parse.py#L12-L13) to right-pad single-digit fractional parts with `"0"` (e.g., `"5"` -> `"50"`) before converting to `int`, so `parse_amount("0.5")` returns `50`.
+
+Ran `pytest` — all 7 tests pass.

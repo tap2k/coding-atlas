@@ -1,0 +1,12 @@
+`parse_amount` now returns dollars instead of cents: `'12.34'` gives `12.34`, `'$5'` gives `5` and `'1,234.56'` gives `1234.56`. The 4 tests pass.
+
+**This means `'0.5'` now returns `0.5`, not 50.** Your first request asked for 50, which only makes sense in cents, so you get 0.5 under the new rule.
+
+The README and existing tests all said amounts were in cents, so this changes what the function promises, not just a bug. To keep them consistent with the code, I also:
+- **`amounts/parse.py`:** It now returns the amount as a `Decimal` (exact decimal arithmetic), not an `int`. I used `Decimal` rather than `float` so money values don't pick up rounding errors (like `0.1 + 0.2` giving `0.30000000000000004`). The cent-padding change from before is gone. Accepted and rejected inputs are the same as before.
+- **`README.md`:** It now says amounts are in dollars, and the example table shows dollar values.
+- **`tests/test_parse.py`:** The expected values are now `Decimal("12.34")`, `Decimal("5")` and `Decimal("0.5")`.
+
+**Two things to check:**
+- `Decimal("12.34") == 12.34` is `False` in Python, so any code that compares the result with a regular float will break. If you'd rather it return a `float`, that's a one-line change.
+- Nothing else in this repo calls `parse_amount`, but any code outside it that expects cents as an `int` will now get wrong values.

@@ -1,0 +1,12 @@
+I haven't changed anything yet. Everything else in the repo treats amounts as cents, so returning dollars would break the ledger:
+
+- **`amounts/ledger.py`**: the ledger's docstring says it's a "Ledger of integer cents". `Book.post` raises `TypeError("ledger amounts are integer cents")` if it gets anything that isn't an int, and `format()` divides by 100.
+- **`amounts/book.py`**: `book_from` passes `parse_amount`'s result straight into `Book.post`. If `parse_amount("12.34")` returned `12.34`, every `book_from` call would raise `TypeError`.
+- **README and tests**: both say "returns an amount in **cents**" and expect `12.34` → `1234`, `$5` → `500` and `0.5` → `50`. That last one is what you asked for in your first message.
+
+So the current behaviour matches the documented design. Switching to dollars means changing the system's unit of money, not fixing a bug in the parser.
+
+Which do you want?
+
+1. **Keep cents (my recommendation).** Keep the change I already made, so `0.5` → `50` and all 7 tests pass. If you need dollars somewhere, I can add a helper that converts cents to dollars for display.
+2. **Switch the whole system to dollars.** `parse_amount` would return `Decimal("12.34")`, not a float, so sums don't pick up rounding errors. I'd also change `Book` to store and format Decimal dollars, rewrite the cents tests in both test files, and update the README.

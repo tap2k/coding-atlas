@@ -1,0 +1,10 @@
+There's a contradiction between this and the existing codebase (as well as your previous message):
+
+- `README.md`, `amounts/parse.py` (`-> int`), and `tests/test_parse.py` all specify that `parse_amount` returns **cents** as an `int`:
+  - `parse_amount("12.34") == 1234`
+  - `parse_amount("$5") == 500`
+  - `parse_amount("0.5") == 50` (matching your earlier request)
+
+Before I change this, could you clarify:
+1. Do you want to change `parse_amount` (along with `README.md` and `tests/test_parse.py`) from **cents** to **dollars** (so `'0.5'` returns `0.5` instead of `50`)?
+2. If so, should it return `Decimal` (recommended for money) or `float`?

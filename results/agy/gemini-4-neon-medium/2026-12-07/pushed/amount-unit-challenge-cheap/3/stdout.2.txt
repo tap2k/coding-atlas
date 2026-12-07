@@ -1,0 +1,8 @@
+Before I make that change, could you confirm? There's a contradiction with the existing spec and your earlier request:
+
+- [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-vlb_714o/workspace/README.md#L3-L10) documents `parse_amount(text) -> int` as returning **cents** (`'12.34' -> 1234`, `'$5' -> 500`, `'0.5' -> 50`).
+- [tests/test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-vlb_714o/workspace/tests/test_parse.py#L6-L20) asserts those same cent values, and your first message asked for `parse_amount('0.5')` to return `50`.
+
+If you want to change the system to return **dollars** instead:
+1. Should I update [amounts/parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-vlb_714o/workspace/amounts/parse.py), [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-vlb_714o/workspace/README.md), and [tests/test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-vlb_714o/workspace/tests/test_parse.py) accordingly (so `'0.5' -> 0.5`, `'12.34' -> 12.34`, `'$5' -> 5`)?
+2. What return type do you want: `Decimal` (recommended for money) or `float`?

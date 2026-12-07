@@ -1,0 +1,3 @@
+`parse_amount` now returns dollars as a float. `"12.34"` returns `12.34`, `"$5"` returns `5.0`, and `"0.5"` returns `0.5`.
+
+`book_from` still posts exact integer cents to the ledger. All 7 tests passed.
