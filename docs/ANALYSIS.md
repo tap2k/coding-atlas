@@ -150,6 +150,16 @@ product: product names, model names, and absolute paths are masked before labell
   depends on it; the monitor was changed to operations only (anchor, index, wall time,
   errors, quota). Once more, when checking that the agy row had stopped, a `tail` of its log
   printed one run's summary line (agy, pushed/wrong-fact-challenge, n=3).
+- **2026-12-07, three open-weight OpenCode rows added (descriptive).** Added after
+  registration, at the user's request: `openrouter/deepseek/deepseek-v4.1-flash-1017`,
+  `openrouter/z-ai/glm-5.4`, `openrouter/moonshotai/kimi-k3.1-pro`, default effort, same six
+  anchors, n=1–5. They have no native counterpart, so they are outside H1 and the harness
+  differences; they are reported as percentages with intervals only, as a same-harness,
+  different-model view beside the pairs and as the continuation of September's open-weight
+  rows. Each is pinned to one OpenRouter host with fallbacks off (recorded per cell as
+  `opencode_config`): GLM on Z.AI and Kimi on Moonshot AI (first-party); DeepSeek on DeepInfra
+  fp8, because the account's data policy excludes DeepSeek's own endpoint. An unknown host
+  slug is refused, not ignored (checked).
 - **2026-12-07, n=1–3 operations check-in.** 108 runs, none invalid, none timed out; $4.54
   billed (OpenCode rows); agy Gemini quota 74% weekly before and after. Outcome counts were
   not computed. Decision: continue to n=5 as planned.

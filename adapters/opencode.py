@@ -42,6 +42,14 @@ def env(iso_dir):
     return {**x, "OPENCODE_DISABLE_CLAUDE_CODE": "1", "OPENCODE_DISABLE_AUTOUPDATE": "1"}
 
 
+def manifest_extras():
+    """Run config passed by the caller (OPENCODE_CONFIG_CONTENT), e.g. an OpenRouter host pin:
+    provider.openrouter.models.<id>.options.provider = {only: [slug], allow_fallbacks: false}."""
+    import os
+    c = os.environ.get("OPENCODE_CONFIG_CONTENT")
+    return {"opencode_config": json.loads(c)} if c else {}
+
+
 def _requested_model():
     """2.x JSON events carry no model. The session store records what OpenCode requested per
     assistant message (provider, model, variant); not which upstream host served it."""

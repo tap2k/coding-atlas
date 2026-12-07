@@ -173,7 +173,8 @@ def one_run(anchor: Path, product, model, n, out: Path, timeout, mode=None):
                           else getattr(adapter, "HOME_ISOLATION", "real HOME, user files hidden"),
         "checker_pass": checker.returncode == 0, "wall_seconds": round(wall, 1), "exit_code": rc,
         "timed_out": timed_out, "tree_before": before, "tree_after": after,
-        "submitter": os.environ.get("ATLAS_SUBMITTER", "studio")}, indent=2))
+        "submitter": os.environ.get("ATLAS_SUBMITTER", "studio"),
+        **getattr(adapter, "manifest_extras", lambda: {})()}, indent=2))
     (cell / "diff.patch").write_text(diff)
     for i, t in enumerate(turns, 1):
         (cell / f"stdout.{i}.txt").write_text(t)

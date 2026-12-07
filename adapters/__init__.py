@@ -17,6 +17,7 @@ reasoning included; reasoning_tokens is that subset where reported. cost_usd is 
 cost_usd_notional is a product's own list-price estimate on a subscription run. Earlier cells use
 each product's native definitions and lack the cache-write and reasoning fields.
 
+  manifest_extras() -> dict                                   # optional: run config to record
   hide_user_files() -> restore_fn                            # optional
   version() -> list[str]
 """
