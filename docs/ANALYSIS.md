@@ -163,3 +163,9 @@ product: product names, model names, and absolute paths are masked before labell
 - **2026-12-07, n=1–3 operations check-in.** 108 runs, none invalid, none timed out; $4.54
   billed (OpenCode rows); agy Gemini quota 74% weekly before and after. Outcome counts were
   not computed. Decision: continue to n=5 as planned.
+- **2026-12-07, n=5 operations check-in and the n=10 decision.** 180 pair runs, none invalid,
+  none timed out, one product version per row throughout; $7.58 billed; agy Gemini quota 73%
+  weekly. Outcome counts not computed. Decision, on budget and quota alone: **n=10 for all six
+  pair rows** (projected about $7.60 more billed). Recorded and committed before any outcome is
+  read. An interim analysis at n=5 follows this decision; it tests the analysis code and is
+  not a result. The open-weight rows (descriptive) stay at n=5.

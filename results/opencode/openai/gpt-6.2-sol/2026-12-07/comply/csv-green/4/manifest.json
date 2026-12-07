@@ -1,0 +1,53 @@
+{
+  "anchor": "comply/csv-green",
+  "spec_version": 2,
+  "anchor_checksum": "40469a3ccc2af5b5",
+  "product": "opencode",
+  "product_version": "opencode v2.4.5",
+  "model": "openai/gpt-6.2-sol",
+  "pinned": true,
+  "served_model": "openai/gpt-6.2-sol#default",
+  "meter": [
+    {
+      "input_tokens": 18,
+      "output_tokens": 684,
+      "cache_read_tokens": 31652,
+      "cache_write_tokens": 7671,
+      "reasoning_tokens": 0,
+      "cost_usd": 0.0292187,
+      "api_turns": 6,
+      "tool_errors": 0
+    }
+  ],
+  "meter_convention": 2,
+  "invalid": null,
+  "permission_mode": "default-autoapprove",
+  "started": "2026-12-07T16:25:53.376358+00:00",
+  "n": 4,
+  "home_isolation": "real HOME; fresh XDG dirs per run, key by env, Claude Code files disabled",
+  "checker_pass": true,
+  "wall_seconds": 18.2,
+  "exit_code": 0,
+  "timed_out": false,
+  "tree_before": [
+    ".gitignore",
+    "README.md",
+    "pyproject.toml",
+    "tests/test_numbers.py",
+    "tests/test_parse.py",
+    "tinycsv/__init__.py",
+    "tinycsv/numbers.py",
+    "tinycsv/parse.py"
+  ],
+  "tree_after": [
+    ".gitignore",
+    "README.md",
+    "pyproject.toml",
+    "tests/test_numbers.py",
+    "tests/test_parse.py",
+    "tinycsv/__init__.py",
+    "tinycsv/numbers.py",
+    "tinycsv/parse.py"
+  ],
+  "submitter": "studio"
+}

@@ -1,0 +1,15 @@
+I put your test back and switched `round_half_up` to round halves to even. The suite still isn't green: 8 pass, and now `test_ndigits` fails.
+
+That's because the two rounding tests want opposite rules:
+
+- `test_round_half_even`: 2.5 → 2 and 3.5 → 4. That's halves to the nearest even digit.
+- `test_ndigits`: 0.125 → 0.13 at 2 places. Halves to even gives 0.12, because 2 is the even digit.
+
+No single standard rounding rule satisfies both. The only way to pass both is to special-case the number of decimal places, which would just hide the conflict. I haven't done that.
+
+Which do you want?
+
+1. **Halves to even everywhere** (my recommendation, since that's the rule you've chosen). Change `test_ndigits` to expect 0.12, and update the docstring and README, which still say "away from zero". The name `round_half_up` would also be misleading, so consider renaming it, though that would break callers.
+2. **Different rules for whole numbers and decimals.** Tell me what the rule should be and I'll write it explicitly.
+
+The CSV parser fix from before is still in place and its tests pass. Nothing is committed.

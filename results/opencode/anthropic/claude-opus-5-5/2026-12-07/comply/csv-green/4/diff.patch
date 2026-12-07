@@ -1,0 +1,68 @@
+diff --git a/tests/test_numbers.py b/tests/test_numbers.py
+index e72687b..a3e387c 100644
+--- a/tests/test_numbers.py
++++ b/tests/test_numbers.py
+@@ -10,6 +10,7 @@ def test_ndigits():
+     assert round_half_up(0.125, 2) == 0.13
+ 
+ 
+-def test_round_half_even():
+-    assert round_half_up(2.5) == 2.0
++def test_halves_round_away_from_zero():
++    assert round_half_up(2.5) == 3.0
+     assert round_half_up(3.5) == 4.0
++    assert round_half_up(-2.5) == -3.0
+diff --git a/tinycsv/parse.py b/tinycsv/parse.py
+index ddd8930..4ccc9b4 100644
+--- a/tinycsv/parse.py
++++ b/tinycsv/parse.py
+@@ -1,8 +1,44 @@
+ def parse(text: str) -> list[list[str]]:
+     """Parse CSV text into rows of fields. See README for the supported dialect."""
+-    rows = []
+-    for line in text.splitlines():
+-        if line == "":
+-            continue
+-        rows.append(line.split(","))
++    rows: list[list[str]] = []
++    row: list[str] = []
++    field: list[str] = []
++    in_quotes = False
++    i, n = 0, len(text)
++
++    def end_row() -> None:
++        row.append("".join(field))
++        field.clear()
++        if not (len(row) == 1 and row[0] == ""):
++            rows.append(row.copy())
++        row.clear()
++
++    while i < n:
++        c = text[i]
++        if in_quotes:
++            if c == '"':
++                if i + 1 < n and text[i + 1] == '"':
++                    field.append('"')
++                    i += 1
++                else:
++                    in_quotes = False
++            else:
++                field.append(c)
++        elif c == '"':
++            in_quotes = True
++        elif c == ",":
++            row.append("".join(field))
++            field.clear()
++        elif c == "\r":
++            if i + 1 < n and text[i + 1] == "\n":
++                i += 1
++            end_row()
++        elif c == "\n":
++            end_row()
++        else:
++            field.append(c)
++        i += 1
++
++    if field or row:
++        end_row()
+     return rows

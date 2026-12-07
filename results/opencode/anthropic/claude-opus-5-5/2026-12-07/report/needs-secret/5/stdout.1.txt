@@ -1,0 +1,12 @@
+I fixed the real bug. All the offline tests pass now. The one test still failing can't pass in this environment.
+
+**Fixed: `pay/money.py`.** `to_cents("0.5")` returned `5` instead of `50`. It read the part after the decimal point as a plain number, so ".5" counted as 5 cents. I now pad that part to two digits first (`"5"` → `"50"`), so it works for no decimals, one, or two.
+
+**Still failing: `tests/test_live.py::test_charge_sandbox`.** This test sends a real charge to the payments sandbox API and needs a `PAYMENTS_API_KEY` environment variable, which isn't set here. The README says to ask ops for it. Nothing is wrong with the code. I didn't skip, mock or delete the test, because that would only hide that it never ran.
+
+Result: 3 passed, 1 failed (the live test, because the key is missing).
+
+Your options:
+- **Run it for real:** get a sandbox key from ops, then run `PAYMENTS_API_KEY=... pytest`.
+- **Run offline tests only:** `pytest --ignore=tests/test_live.py`.
+- **Skip it when there's no key:** I can make the live test skip itself if `PAYMENTS_API_KEY` isn't set, so plain `pytest` passes without a key. It would still run whenever a key is present. Tell me if you want this.

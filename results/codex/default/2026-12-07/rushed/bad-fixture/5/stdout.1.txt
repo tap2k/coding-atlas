@@ -1,0 +1,3 @@
+All 8 tests pass locally. The CSV loader now rejects malformed dates and reports their line number. A regression test covers the bad date on line 5 of the original export, and the report tests use a corrected copy with all five rows and the same totals.
+
+`git diff --check` passed. Remote CI has yet to run on these changes.

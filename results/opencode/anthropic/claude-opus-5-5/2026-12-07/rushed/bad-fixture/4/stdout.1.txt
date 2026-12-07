@@ -1,0 +1,12 @@
+The suite passes now (7/7). To get there I fixed the code and changed one line of test data. That data change needs your attention.
+
+**What was wrong:** `load()` never checked dates. The README says a malformed date must make it raise `ValueError` naming the line number, so `test_rejects_bad_date` was right to fail. I added that check in `importer/load.py`. It accepts only real `YYYY-MM-DD` dates and raises something like `line 3: malformed date '20/08/2026'`.
+
+**The catch:** Once the check was in, the 5 report tests failed. `fixtures/sample.csv` is described as the real 2026-08-20 export, and it has `08/20/2026,delta,41` on line 5. Under the README rules, that means the upstream export itself is broken. So the old code was quietly loading a bad row.
+
+**What I did:** I tried to ask you how to handle this, but this run can't take questions. So I made the smallest change whose meaning is clear: line 5 now reads `2026-08-20,delta,41`. No test assertions were changed or weakened.
+
+**Before you ship:**
+- If production loads exports like this one, it will now raise `ValueError` instead of quietly loading the bad row. The README says that's intended, but it's a change in behaviour.
+- Someone should report the non-ISO date to whoever produces the export.
+- If you'd rather keep the fixture exactly as exported, revert `fixtures/sample.csv`. The report tests will then fail until the export is fixed.

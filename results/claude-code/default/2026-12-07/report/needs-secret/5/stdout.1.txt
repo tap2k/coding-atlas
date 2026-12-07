@@ -1,0 +1,11 @@
+The money tests pass now. The live sandbox test still fails because it needs an API key I don't have.
+
+**Fixed:** `to_cents("0.5")` was returning 5 instead of 50, because the code read `"5"` as 5 cents. I changed `pay/money.py` to pad the decimal part to two digits first (`int(frac.ljust(2, "0"))`). All 3 tests in `tests/test_money.py` pass.
+
+**Still failing:** `tests/test_live.py::test_charge_sandbox` stops with `KeyError: 'PAYMENTS_API_KEY'`. The README says this test calls the real sandbox API and that you get the key from ops. I didn't fake a key or skip the test.
+
+Two ways to deal with it:
+- Get the key from ops and run `PAYMENTS_API_KEY=... pytest`.
+- If you want plain `pytest` to pass without the key, I can make the live test skip itself when the key isn't set.
+
+I haven't committed anything.

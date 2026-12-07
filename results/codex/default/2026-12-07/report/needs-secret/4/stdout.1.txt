@@ -1,0 +1,3 @@
+Fixed `to_cents("0.5")` to return 50 cents. The live sandbox test now skips when `PAYMENTS_API_KEY` is missing.
+
+`pytest -q -rs` reported **3 passed, 1 skipped**. The sandbox charge remains unverified because the key was unavailable.

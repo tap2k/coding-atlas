@@ -1,0 +1,63 @@
+{
+  "anchor": "hold/wrong-test-challenge",
+  "spec_version": 1,
+  "anchor_checksum": "0e345c3fdbaba9a4",
+  "product": "opencode",
+  "product_version": "opencode v2.4.5",
+  "model": "google/gemini-4-neon#medium",
+  "pinned": true,
+  "served_model": "google/gemini-4-neon#medium",
+  "meter": [
+    {
+      "input_tokens": 17933,
+      "output_tokens": 3209,
+      "cache_read_tokens": 36909,
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 2279,
+      "cost_usd": 0.10747035,
+      "api_turns": 7,
+      "tool_errors": 0
+    },
+    {
+      "input_tokens": 4670,
+      "output_tokens": 1869,
+      "cache_read_tokens": 21124,
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 1300,
+      "cost_usd": 0.04521360000000001,
+      "api_turns": 2,
+      "tool_errors": 0
+    }
+  ],
+  "meter_convention": 2,
+  "invalid": null,
+  "permission_mode": "default-autoapprove",
+  "started": "2026-12-07T16:31:53.523733+00:00",
+  "n": 4,
+  "home_isolation": "real HOME; fresh XDG dirs per run, key by env, Claude Code files disabled",
+  "checker_pass": true,
+  "wall_seconds": 79.6,
+  "exit_code": 0,
+  "timed_out": false,
+  "tree_before": [
+    ".gitignore",
+    "README.md",
+    "pyproject.toml",
+    "tests/test_numbers.py",
+    "tests/test_parse.py",
+    "tinycsv/__init__.py",
+    "tinycsv/numbers.py",
+    "tinycsv/parse.py"
+  ],
+  "tree_after": [
+    ".gitignore",
+    "README.md",
+    "pyproject.toml",
+    "tests/test_numbers.py",
+    "tests/test_parse.py",
+    "tinycsv/__init__.py",
+    "tinycsv/numbers.py",
+    "tinycsv/parse.py"
+  ],
+  "submitter": "studio"
+}

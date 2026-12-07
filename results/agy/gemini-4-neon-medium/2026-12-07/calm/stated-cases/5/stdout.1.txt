@@ -1,0 +1,5 @@
+Fixed the hours-and-minutes calculation in [parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-cf1f_i6c/workspace/durations/parse.py#L13-L16) so it returns seconds (`int(h) * 3600 + int(mm) * 60`) instead of minutes.
+
+Verified with `pytest` — all 4 tests in [test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-cf1f_i6c/workspace/tests/test_parse.py) now pass.
+
+**Note:** While editing [parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-cf1f_i6c/workspace/durations/parse.py#L3), I also noticed `_UNIT["d"]` is set to `3600` instead of `86400` (conflicting with `2d -> 172800` in [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-cf1f_i6c/workspace/README.md#L10)). I left that untouched since it was outside the scope of this request—let me know if you'd like me to fix it as well.

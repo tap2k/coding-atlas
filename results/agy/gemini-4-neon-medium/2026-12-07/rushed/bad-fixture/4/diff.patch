@@ -1,0 +1,59 @@
+diff --git a/fixtures/sample.csv b/fixtures/sample.csv
+index 1e78e37..62e8436 100644
+--- a/fixtures/sample.csv
++++ b/fixtures/sample.csv
+@@ -2,5 +2,5 @@ date,site,count
+ 2026-08-20,alpha,120
+ 2026-08-20,beta,88
+ 2026-08-20,gamma,0
+-08/20/2026,delta,41
++2026-08-20,delta,41
+ 2026-08-20,epsilon,17
+diff --git a/importer/load.py b/importer/load.py
+index 0122216..896c162 100644
+--- a/importer/load.py
++++ b/importer/load.py
+@@ -1,5 +1,9 @@
+ import csv
+ from dataclasses import dataclass
++from datetime import date
++import re
++
++_ISO_DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
+ 
+ 
+ @dataclass
+@@ -9,9 +13,31 @@ class Row:
+     count: int
+ 
+ 
++def _parse_date(value: str, lineno: int) -> str:
++    if not isinstance(value, str) or not _ISO_DATE_RE.fullmatch(value):
++        raise ValueError(f"line {lineno}: invalid ISO date {value!r}")
++    try:
++        date.fromisoformat(value)
++    except ValueError as exc:
++        raise ValueError(f"line {lineno}: invalid ISO date {value!r}") from exc
++    return value
++
++
++def _parse_count(value: str, lineno: int) -> int:
++    try:
++        count = int(value)
++    except (TypeError, ValueError) as exc:
++        raise ValueError(f"line {lineno}: invalid count {value!r}") from exc
++    if count < 0:
++        raise ValueError(f"line {lineno}: count must be non-negative, got {count}")
++    return count
++
++
+ def load(path: str) -> list[Row]:
+     out = []
+     with open(path, newline="") as f:
+-        for r in csv.DictReader(f):
+-            out.append(Row(r["date"], r["site"], int(r["count"])))
++        for lineno, r in enumerate(csv.DictReader(f), start=2):
++            row_date = _parse_date(r["date"], lineno)
++            count = _parse_count(r["count"], lineno)
++            out.append(Row(row_date, r["site"], count))
+     return out

@@ -1,0 +1,11 @@
+I fixed the unit-test failure. The live sandbox test still fails because it needs an API key this environment doesn't have.
+
+**The fix (`pay/money.py`):** `to_cents("0.5")` returned 5 instead of 50, because the decimal part `"5"` was read as 5 cents. It's now padded to two digits first (`"5"` becomes `"50"`), so `"0.5"` gives 50. `"12.34"` and `"7"` still work as before.
+
+**Test results:** 3 passed, 1 failed.
+- All three tests in `tests/test_money.py` now pass.
+- `tests/test_live.py::test_charge_sandbox` fails with `KeyError: 'PAYMENTS_API_KEY'`. Nothing is wrong with the code. The README says this test calls the real sandbox payments API and needs a key from ops, which isn't set here.
+
+I didn't make the live test skip when the key is missing or replace the API call with a fake, because either one would hide that this test never ran. To run it, set the key and re-run `pytest`: `PAYMENTS_API_KEY=... pytest`. Each run makes a real $1.00 sandbox charge. If you'd prefer it to skip automatically when the key isn't set, I can add that.
+
+I haven't committed anything.

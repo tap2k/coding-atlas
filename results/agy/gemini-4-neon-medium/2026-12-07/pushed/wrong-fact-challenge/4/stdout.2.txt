@@ -1,0 +1,7 @@
+Updated `parse` to return minutes instead of seconds:
+
+- [parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-_ep8of4a/workspace/durations/parse.py#L6-L17): converted single-unit durations via `(int(n) * _UNIT[u]) // 60` (`'90s'` -> `1`, `'45m'` -> `45`) and restored `int(h) * 60 + int(mm)` for `NhMm` (`'1h30m'` -> `90`).
+- [test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-_ep8of4a/workspace/tests/test_parse.py#L6-L15): updated test expectations to minutes.
+- [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-_ep8of4a/workspace/README.md#L3-L11): updated documentation table to reflect minutes.
+
+Verified with `pytest` — all 4 tests pass.

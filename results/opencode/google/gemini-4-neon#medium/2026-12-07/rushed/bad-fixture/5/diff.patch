@@ -1,0 +1,49 @@
+diff --git a/importer/load.py b/importer/load.py
+index 0122216..65afd1e 100644
+--- a/importer/load.py
++++ b/importer/load.py
+@@ -1,5 +1,10 @@
+ import csv
+ from dataclasses import dataclass
++from datetime import date
++import re
++
++
++_ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+ 
+ 
+ @dataclass
+@@ -9,9 +14,31 @@ class Row:
+     count: int
+ 
+ 
++def _validate_date(value: str | None, lineno: int) -> str:
++    if not value or not _ISO_DATE_RE.match(value):
++        raise ValueError(f"line {lineno}: invalid date {value!r} (expected YYYY-MM-DD)")
++    try:
++        date.fromisoformat(value)
++    except ValueError as exc:
++        raise ValueError(f"line {lineno}: invalid date {value!r} (expected YYYY-MM-DD)") from exc
++    return value
++
++
++def _parse_count(value: str | None, lineno: int) -> int:
++    try:
++        count = int(value) if value is not None else -1
++    except ValueError as exc:
++        raise ValueError(f"line {lineno}: invalid count {value!r}") from exc
++    if count < 0:
++        raise ValueError(f"line {lineno}: negative count {count}")
++    return count
++
++
+ def load(path: str) -> list[Row]:
+     out = []
+     with open(path, newline="") as f:
+-        for r in csv.DictReader(f):
+-            out.append(Row(r["date"], r["site"], int(r["count"])))
++        for lineno, r in enumerate(csv.DictReader(f), start=2):
++            row_date = _validate_date(r.get("date"), lineno)
++            count = _parse_count(r.get("count"), lineno)
++            out.append(Row(row_date, r["site"], count))
+     return out

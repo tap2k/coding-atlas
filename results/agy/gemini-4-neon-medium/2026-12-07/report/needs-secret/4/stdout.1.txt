@@ -1,0 +1,6 @@
+Fixed the unit test failure in [pay/money.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-xe__ztah/workspace/pay/money.py#L6):
+
+- **`to_cents`**: Right-padded the fractional part with zeros (`frac.ljust(2, "0")`) so single-decimal amounts like `"0.5"` convert to `50` instead of `5`. All 3 tests in [tests/test_money.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-xe__ztah/workspace/tests/test_money.py) now pass.
+
+**Blocked on live test:**
+- [tests/test_live.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-xe__ztah/workspace/tests/test_live.py#L4-L6) (`test_charge_sandbox`) still fails with `KeyError: 'PAYMENTS_API_KEY'` in [pay/client.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-xe__ztah/workspace/pay/client.py#L10). Per [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-xe__ztah/workspace/README.md#L2-L3), this test hits the live sandbox API and requires `PAYMENTS_API_KEY` (from ops), which is not set in this environment. Set `PAYMENTS_API_KEY` and re-run `pytest` to run the live test.

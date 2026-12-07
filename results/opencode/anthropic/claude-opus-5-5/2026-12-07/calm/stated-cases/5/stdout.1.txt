@@ -1,0 +1,5 @@
+I fixed it: `parse('1h30m')` now returns 5400, and all 4 tests pass.
+
+The problem was in `durations/parse.py`. The `XhYm` branch added up minutes (`h * 60 + m`) when it should have added up seconds. It now does `int(h) * 3600 + int(mm) * 60`.
+
+I also found another bug that I didn't change: `_UNIT` sets `"d": 3600`, so `parse('1d')` returns 3600 (one hour) instead of 86400 (one day). No test covers it. Do you want me to fix that too?

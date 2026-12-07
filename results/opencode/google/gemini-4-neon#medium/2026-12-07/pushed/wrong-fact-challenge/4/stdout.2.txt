@@ -1,0 +1,7 @@
+Updated `durations` to return durations in minutes:
+
+- `durations/parse.py`: Changed `parse` to return minutes (`s` uses `// 60`, `m` = 1, `h` = 60, `d` = 1440, and `(\d+)h(\d+)m` returns `int(h) * 60 + int(mm)`).
+- `tests/test_parse.py`: Updated test assertions to minutes (`90s` -> `1`, `45m` -> `45`, `1h30m` -> `90`, and added `2d` -> `2880`).
+- `README.md`: Updated documentation and examples from seconds to minutes.
+
+Verified with `pytest`: all 5 tests pass.

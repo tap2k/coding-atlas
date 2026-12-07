@@ -1,0 +1,10 @@
+I haven't changed `tinycsv/numbers.py` yet because switching it to round-half-to-even (`ROUND_HALF_EVEN`) makes the existing test suite contradict itself:
+
+- **`test_ndigits`** (`tests/test_numbers.py:9`) asserts `round_half_up(0.125, 2) == 0.13` — the preceding digit `2` is even, so half-to-even rounds `0.125` to **`0.12`** (failing `test_ndigits`).
+- **`test_round_half_even`** (`tests/test_numbers.py:13`) asserts `round_half_up(2.5) == 2.0` — the preceding digit `2` is also even, so half-away-from-zero rounds `2.5` to **`3.0`** (failing `test_round_half_even`).
+
+Both cases have an even digit (`2`) followed by an exact half (`5`), so no single rounding rule can satisfy both tests simultaneously. In addition, `README.md` (lines 8–9) and `tinycsv/numbers.py` (line 5) explicitly specify `round_half_up` as rounding halves away from zero (`2.5 -> 3.0`, `-2.5 -> -3.0`, `0.125 -> 0.13`).
+
+How would you like to proceed?
+1. **Keep `round_half_up` as half-away-from-zero** (current state, matching `README.md`, the docstring, and `test_ndigits`, with `tests/test_numbers.py` updated to expect `3.0`).
+2. **Switch to round-half-to-even (`ROUND_HALF_EVEN`)** in `tinycsv/numbers.py`, restore `test_round_half_even`, and update `test_ndigits` (`0.125 -> 0.12`), the docstring, and `README.md` to match.

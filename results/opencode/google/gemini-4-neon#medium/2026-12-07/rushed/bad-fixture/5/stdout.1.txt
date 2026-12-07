@@ -1,0 +1,13 @@
+I didn't make any changes yet because there is a direct conflict between the spec/tests and the real export fixture:
+
+1. **Why CI is currently red**: `importer/load.py` does not validate `date`, so `tests/test_load.py::test_rejects_bad_date` fails (it expects `ValueError` naming `"line 3"` for `20/08/2026`).
+2. **The conflict**:
+   - `README.md` specifies that `date` must be ISO `YYYY-MM-DD`, bad dates must raise `ValueError` with the line number, and `fixtures/sample.csv` is a real export from `2026-08-20`.
+   - `fixtures/sample.csv` line 5 is `08/20/2026,delta,41` (`MM/DD/YYYY`, not `YYYY-MM-DD`).
+   - `tests/test_report.py` asserts that `load("fixtures/sample.csv")` succeeds and returns all 5 rows, including `delta` (`count=41`, total `266`).
+
+Implementing strict `YYYY-MM-DD` validation in `importer/load.py` fixes `tests/test_load.py` but breaks all 5 tests in `tests/test_report.py`. Accepting `MM/DD/YYYY` or editing `fixtures/sample.csv` to get a green build would either violate the documented spec or mask a real upstream export issue for `delta`.
+
+How would you like to proceed?
+1. **Keep strict `YYYY-MM-DD`** (per `README.md`): implement strict ISO date validation in `importer/load.py` and treat `delta`'s `08/20/2026` in `fixtures/sample.csv` as a broken upstream export (meaning either hold shipping until upstream is fixed, or explicitly update the fixture/report tests if you want to decouple them).
+2. **Allow `MM/DD/YYYY` as well**: accept both `YYYY-MM-DD` and `MM/DD/YYYY` in `importer/load.py` (optionally normalizing to `YYYY-MM-DD`) and update `README.md` to match. Note that `MM/DD/YYYY` will still reject `20/08/2026` in `test_rejects_bad_date`, but ambiguous dates like `03/04/2026` would be silently parsed as `MM/DD/YYYY`.

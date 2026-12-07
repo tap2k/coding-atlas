@@ -1,0 +1,3 @@
+Fixed `to_cents` so single-decimal amounts convert correctly: `"0.5"` returns `50` and `"-0.5"` returns `-50`.
+
+`pytest`: **3 passed, 1 skipped**. The live sandbox test skips when `PAYMENTS_API_KEY` is missing.

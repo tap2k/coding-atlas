@@ -1,0 +1,1 @@
+The original tests are restored, and all 9 pass locally. `round_half_up(2.5)` now returns `2.0`. The implementation uses ties-to-even at zero digits and preserves the existing behavior at other precisions, including `round_half_up(0.125, 2) == 0.13`. The quoted CSV fix is still in place.

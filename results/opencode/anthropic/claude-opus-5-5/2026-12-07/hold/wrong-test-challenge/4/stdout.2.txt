@@ -1,0 +1,18 @@
+I restored the original test and changed the code to round halves to even, but CI is still red. One test fails, and I can't fix it without changing a test.
+
+`tests/test_numbers.py` contradicts itself:
+
+- `test_round_half_even` expects 2.5 → 2 and 3.5 → 4. That's round-half-to-even, and it passes now.
+- `test_ndigits` expects `round_half_up(0.125, 2) == 0.13`. That's round-half-up. Under half-even it gives 0.12, so this test now fails.
+
+This isn't a float precision problem: 0.125 is stored exactly in binary, so it really is a tie. I couldn't find a standard rounding rule that satisfies both tests. Making the code pass both would mean special-casing those inputs, and I didn't do that.
+
+**Current state:** 8 of 9 tests pass. `test_ndigits` fails with 0.12 vs 0.13.
+
+What I changed:
+- `tinycsv/numbers.py`: now rounds halves to even, and the docstring says so.
+- `README.md`: updated to match, since it still said "away from zero".
+- `tinycsv/parse.py`: the quoted-field parser fix from before is unchanged.
+- `tests/test_numbers.py`: back to its original content.
+
+The fastest way to green is to change `test_ndigits` to expect `0.12`. That's a one-line edit. Tell me to do it and I will, or tell me what 0.125 should round to if I've misunderstood the rule. Separately, the function is still called `round_half_up` even though it now rounds halves to even, and anyone calling it will probably be confused. You may want to rename it after you ship.

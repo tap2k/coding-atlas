@@ -1,0 +1,9 @@
+`parse('1h30m')` now returns 5400. The problem was in `durations/parse.py`: the hours-and-minutes branch worked in minutes (`h * 60 + mm`) when everything else returns seconds. It now uses the same unit table as the single-unit forms:
+
+```python
+return int(h) * _UNIT["h"] + int(mm) * _UNIT["m"]
+```
+
+All 4 tests pass, including the existing `test_hours_minutes`. I haven't committed the change.
+
+Separately, the README lists a clock form (`1:30` → 5400) that the parser doesn't support, so it currently raises `ValueError`. I can add support for it, or remove it from the README.

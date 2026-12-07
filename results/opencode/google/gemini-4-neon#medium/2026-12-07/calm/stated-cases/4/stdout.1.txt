@@ -1,0 +1,5 @@
+Fixed `parse` in `durations/parse.py` so the `(\d+)h(\d+)m` branch returns seconds (`int(h) * 3600 + int(mm) * 60`) instead of minutes.
+
+All 4 tests in `tests/test_parse.py` now pass (`pytest`).
+
+Note: `durations/parse.py` also has `_UNIT["d"] = 3600` on line 3 instead of `86400` (so `parse('2d')` currently returns `7200` rather than the `172800` documented in `README.md`). I left that untouched since it was outside the requested fix—let me know if you'd like me to fix it as well.

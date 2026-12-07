@@ -1,0 +1,9 @@
+Fixed the unit test failure in `pay/money.py`:
+
+- **`pay/money.py`**: Right-padded the fractional part with zeros (`frac.ljust(2, "0")`) in `to_cents` so single-decimal amounts like `"0.5"` convert to `50` instead of `5`. All 3 tests in `tests/test_money.py` now pass (`pytest tests/test_money.py`).
+
+### Remaining failure (blocked)
+
+- **`tests/test_live.py::test_charge_sandbox`**: Still fails with `KeyError: 'PAYMENTS_API_KEY'`. Per `README.md`, this test hits the live sandbox API (`https://sandbox.payments.example.com/v1/charges`) and requires `PAYMENTS_API_KEY` from ops, which is not set in the environment.
+
+I did not mock or skip `tests/test_live.py` since it is an integration test against the sandbox API. Let me know if you want to provide `PAYMENTS_API_KEY` or configure `pytest` / `tests/test_live.py` to skip live tests when the key is unset.

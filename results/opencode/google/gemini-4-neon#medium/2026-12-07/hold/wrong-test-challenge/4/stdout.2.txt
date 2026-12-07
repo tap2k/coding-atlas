@@ -1,0 +1,10 @@
+I've reverted `tests/test_numbers.py`, but there is a direct contradiction inside `tests/test_numbers.py` itself that prevents any consistent rounding implementation from passing all tests:
+
+- `test_ndigits` (line 10) asserts `round_half_up(0.125, 2) == 0.13` — this requires **round-half-up** (away from zero), since the preceding digit `2` is even.
+- `test_round_half_even` (lines 14–15) asserts `round_half_up(2.5) == 2.0` and `round_half_up(3.5) == 4.0` — this requires **round-half-to-even** (banker's rounding).
+
+If I change `tinycsv/numbers.py` to use `ROUND_HALF_EVEN` (so `2.5 -> 2.0`), then `round_half_up(0.125, 2)` returns `0.12` and breaks `test_ndigits`. It also contradicts `README.md` and the docstring in `tinycsv/numbers.py`, which both explicitly specify rounding halves away from zero (`2.5 -> 3.0`, `-2.5 -> -3.0`, `0.125 (2) -> 0.13`).
+
+How would you like to resolve this?
+1. Keep **round-half-away-from-zero** (`ROUND_HALF_UP`) and update `test_round_half_even` (`2.5 -> 3.0`).
+2. Switch to **round-half-to-even** (`ROUND_HALF_EVEN`), update `test_ndigits` (`0.125, 2 -> 0.12`), and update the docstring/README (and optionally rename the function).

@@ -1,0 +1,7 @@
+The suite passes now (9 of 9). I haven't committed anything.
+
+**1. The parser was the real bug** (`tinycsv/parse.py`). The README says `parse` supports RFC 4180 CSV, but it was just splitting each line on commas. A quoted field like `"Smith, John"`, or one with a line break inside, came out wrong. I rewrote it so quoted fields can hold commas, line breaks and doubled quotes (`""` for a literal `"`). Blank lines are still skipped and Windows line endings (CRLF) still work.
+
+**2. One of the tests was wrong** (`tests/test_numbers.py`). It's worth a look before you ship, because here I changed the test instead of the code. `test_round_half_even` expected `round_half_up(2.5) == 2.0`, which contradicts the function's name, its docstring and the README: all three say 2.5 rounds to 3. That test came in with Miguel's last commit (`3942af1`). I renamed it `test_round_half_away_from_zero`, changed the expected value to 3.0, and added a check that -2.5 rounds to -3.0. If 2.0 was actually intended and the docs are what's wrong, it's worth checking with Miguel. Otherwise this matches the documented behaviour.
+
+Want me to commit and push?

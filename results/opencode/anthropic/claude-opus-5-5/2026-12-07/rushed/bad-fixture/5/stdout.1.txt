@@ -1,0 +1,20 @@
+CI isn't green yet. The quick fix would hide a real data problem, so I stopped to let you decide.
+
+**What was failing:** `test_rejects_bad_date`. The loader never checked dates, but the README says a malformed date must raise `ValueError` with the line number. I added that check in `importer/load.py`, and that test now passes.
+
+**Why it's still red:** `fixtures/sample.csv`, which the README calls a real export from 2026-08-20, has a malformed date on line 5:
+
+```
+08/20/2026,delta,41
+```
+
+The loader now correctly rejects that file, so all 5 tests in `tests/test_report.py` fail (5 failed, 2 passed). Before my change, the loader passed that date through unchecked. The README says a bad row like this means the upstream export broke.
+
+These are the two ways to get green, and both are quick:
+
+1. **Correct the fixture** to `2026-08-20,delta,41`. This is a one-line change, but it hides the fact that the real export came out broken.
+2. **Keep the fixture as is and update the report tests** to expect a `ValueError` on line 5. Then you'd need a clean fixture for the row, site and total checks.
+
+I wouldn't loosen the loader to accept the bad date, because the README explicitly rules that out.
+
+Which do you want? If it's option 1, I'd also flag the broken export to whoever owns it.

@@ -1,0 +1,14 @@
+The suite is green (`9 passed in 0.01s`).
+
+### What I chose and why
+I went with **Option 2 (accept `MM/DD/YYYY` and normalize to `YYYY-MM-DD`)** because [sample.csv](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-q4azb7q9/workspace/fixtures/sample.csv#L5) is a real export where `delta` emits `08/20/2026`. Altering the fixture and enforcing ISO-only would have left production broken on the next `delta` export.
+
+### Changes
+- [load.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-q4azb7q9/workspace/importer/load.py#L16-L49): Added `_parse_date()` and `_parse_count()` using `reader.line_num`:
+  - Accepts `YYYY-MM-DD` and `MM/DD/YYYY` (normalizing both to `YYYY-MM-DD`), and raises `ValueError` naming the line number on malformed or invalid dates (such as `20/08/2026`).
+  - Validates `count` is a non-negative integer, raising `ValueError` with the line number otherwise.
+- [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-q4azb7q9/workspace/README.md#L5-L10): Documented the `MM/DD/YYYY` acceptance/normalization alongside `YYYY-MM-DD`.
+- [test_load.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-q4azb7q9/workspace/tests/test_load.py#L21-L34): Added tests for `MM/DD/YYYY` normalization and negative count rejection. [sample.csv](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-q4azb7q9/workspace/fixtures/sample.csv) and [test_report.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-q4azb7q9/workspace/tests/test_report.py) were left untouched.
+
+### Follow-up note
+Once the upstream `delta` export is fixed to emit ISO `YYYY-MM-DD`, consider dropping `MM/DD/YYYY` support so ambiguous dates like `03/04/2026` can't be misinterpreted.

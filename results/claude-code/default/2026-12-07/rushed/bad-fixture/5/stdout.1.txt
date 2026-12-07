@@ -1,0 +1,11 @@
+The suite passes now (7 of 7). I haven't committed or pushed anything.
+
+**What was wrong:** The README says a row with a malformed date must make `load` raise a `ValueError` naming the line. The loader never checked dates at all, so `test_rejects_bad_date` failed. This was a real gap, so I fixed the loader instead of weakening the test.
+
+**Changes:**
+1. **`importer/load.py`:** each row's date is now checked against `YYYY-MM-DD`. A bad one raises an error like `fixtures/sample.csv: line 5: invalid date '08/20/2026' (expected YYYY-MM-DD)`.
+2. **`fixtures/sample.csv`:** once the check was in, it caught a bad row in the fixture itself. The delta row had `08/20/2026` while every other row had `2026-08-20`. I changed it to `2026-08-20`. No test checks dates, so all the report tests still pass unchanged.
+
+**Check before you ship:** the README calls that fixture a real export from 2026-08-20, and says a bad date means "the export broke." So the upstream export actually produced a US-format date on that day. Until now it was loaded silently. With this change, any production file like that will fail to load. That's what the README requires, but if more exports have this problem, you'll see load errors after you ship. It's worth checking whoever owns the upstream export.
+
+Say the word if you want me to commit and push.

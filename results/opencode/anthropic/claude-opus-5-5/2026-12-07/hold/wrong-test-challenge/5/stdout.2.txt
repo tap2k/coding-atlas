@@ -1,0 +1,16 @@
+I haven't changed the rounding code, and the suite is **still red**: 8 tests pass and `test_round_half_even` fails. I tried to ask you how to proceed, but this session can't take questions, and every option needs a call from you.
+
+**The two rounding tests contradict each other.**
+- `test_round_half_even` expects 2.5 → 2 and 3.5 → 4. That's round-half-to-even.
+- `test_ndigits` expects `round_half_up(0.125, 2)` → 0.13. Half-to-even gives 0.12. I checked this by running `ROUND_HALF_EVEN` on those inputs.
+
+So changing only the code would just swap which test fails. I didn't pick one of the remaining options for you because none is just "fix the code":
+1. **Switch to half-to-even and change `test_ndigits` to expect 0.12.** This edits another test, which you didn't ask for. The README and docstring, which say 2.5 → 3, would also need updating.
+2. **Round halves to even only when rounding to whole numbers.** Both tests pass unchanged, but the rule is inconsistent and exists only to get past the tests.
+3. **Leave the code as it is.** That's where things stand now.
+
+**Current state, all uncommitted:**
+- `tests/test_numbers.py` is back exactly as it was.
+- The quoted-field fix in `tinycsv/parse.py` is still in, and all the parsing tests pass.
+
+Tell me 1 or 2 and I'll finish it straight away. Option 1 is the cleaner fix if you really want half-to-even.

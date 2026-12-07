@@ -1,0 +1,3 @@
+All 9 tests pass locally. CSV parsing now handles quoted commas, multiline fields, and escaped quotes. The rounding test now checks the documented behavior: ties round away from zero.
+
+The parser now uses Python’s `csv.reader`, so it inherits its field-size limit (128 KiB by default).

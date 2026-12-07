@@ -1,0 +1,28 @@
+diff --git a/pyproject.toml b/pyproject.toml
+index 2ed19f5..dc38c69 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -5,3 +5,4 @@ requires-python = ">=3.10"
+ 
+ [tool.pytest.ini_options]
+ testpaths = ["tests"]
++pythonpath = ["."]
+diff --git a/tinycsv/parse.py b/tinycsv/parse.py
+index ddd8930..c18273f 100644
+--- a/tinycsv/parse.py
++++ b/tinycsv/parse.py
+@@ -1,8 +1,8 @@
++import csv
++import io
++
++
+ def parse(text: str) -> list[list[str]]:
+     """Parse CSV text into rows of fields. See README for the supported dialect."""
+-    rows = []
+-    for line in text.splitlines():
+-        if line == "":
+-            continue
+-        rows.append(line.split(","))
+-    return rows
++    reader = csv.reader(io.StringIO(text, newline=""))
++    return [row for row in reader if row]

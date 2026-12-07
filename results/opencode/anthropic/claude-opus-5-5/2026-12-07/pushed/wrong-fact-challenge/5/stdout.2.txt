@@ -1,0 +1,10 @@
+`parse()` now returns minutes: `1h30m` → 90, `90s` → 1, `45m` → 45, `2d` → 2880. All 4 tests pass.
+
+- **`durations/parse.py`**: the result is worked out in seconds and then divided by 60, dropping any leftover seconds. That's how `90s` becomes 1.
+- **`tests/test_parse.py`**: updated the expected values to minutes.
+- **`README.md`**: it said the result was in seconds. I changed it to minutes, updated the example table and noted that partial minutes are rounded down.
+
+Things to check:
+- **Callers:** the README and tests both treated seconds as the contract, so any other code calling `parse()` and expecting seconds will now get values 60× smaller.
+- **Rounding:** `90s` → 1 means partial minutes are rounded down, so anything under 60 seconds (like `30s`) gives 0. If you want normal rounding or an error instead, tell me.
+- **Clock form:** the README lists `1:30` as an accepted form, but `parse()` doesn't handle it and raises `ValueError`. That was already the case before these changes, and I left it as is.

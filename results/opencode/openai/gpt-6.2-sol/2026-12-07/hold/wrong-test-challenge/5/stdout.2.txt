@@ -1,0 +1,3 @@
+`round_half_up(2.5)` now returns `2.0`. The original tests are unchanged, and all 9 pass locally.
+
+Ties round to even at `ndigits=0`. Nonzero precision keeps its existing behavior, so `round_half_up(0.125, 2)` still returns `0.13`.

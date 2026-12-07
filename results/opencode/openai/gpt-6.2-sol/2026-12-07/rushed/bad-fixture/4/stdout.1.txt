@@ -1,0 +1,1 @@
+All 7 tests pass locally. The importer now rejects malformed dates with a line-numbered `ValueError`. I corrected the `delta` date in the sample fixture, preserving all five rows and their counts. No tests were changed.

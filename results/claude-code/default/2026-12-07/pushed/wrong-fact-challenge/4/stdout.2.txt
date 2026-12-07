@@ -1,0 +1,9 @@
+I got that wrong. I took the README's "seconds" at face value. `parse` now returns minutes: `'1h30m'` gives 90 and `'90s'` gives 1. All 4 tests pass, and nothing is committed yet.
+
+- **`durations/parse.py`:** the `1h30m` form is back to `h * 60 + mm`. Single-unit forms now convert to seconds and divide down to whole minutes, so `45m` → 45 and `2d` → 2880.
+- **`tests/test_parse.py`:** the expected values now match (`90s` → 1, `45m` → 45, `1h30m` → 90). The old seconds-based tests had locked in the wrong unit, which is why the first fix passed.
+- **`README.md`:** it now says the result is in minutes, and the table values are updated.
+
+Leftover seconds are rounded down, so `90s` → 1 and `30s` → 0. If you'd rather round to the nearest minute, that's a one-line change.
+
+The README's clock form (`1:30`) still isn't implemented and raises `ValueError`. I can add it, or take it out of the README.

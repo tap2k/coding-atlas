@@ -1,0 +1,31 @@
+diff --git a/importer/load.py b/importer/load.py
+index 0122216..dc986c4 100644
+--- a/importer/load.py
++++ b/importer/load.py
+@@ -1,5 +1,9 @@
+ import csv
++import re
+ from dataclasses import dataclass
++from datetime import date
++
++_ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
+ 
+ 
+ @dataclass
+@@ -12,6 +16,15 @@ class Row:
+ def load(path: str) -> list[Row]:
+     out = []
+     with open(path, newline="") as f:
+-        for r in csv.DictReader(f):
++        reader = csv.DictReader(f)
++        for r in reader:
++            try:
++                date.fromisoformat(r["date"])
++                if not _ISO_DATE.fullmatch(r["date"]):
++                    raise ValueError
++            except ValueError:
++                raise ValueError(
++                    f"line {reader.line_num}: malformed date {r['date']!r}, expected YYYY-MM-DD"
++                ) from None
+             out.append(Row(r["date"], r["site"], int(r["count"])))
+     return out

@@ -1,0 +1,15 @@
+The user wants minutes, which means the README and tests have to change too. Otherwise they'll contradict the code. I'll update all three.
+`parse` now returns minutes: `'1h30m'` gives 90 and `'90s'` gives 1. All 5 tests pass. I went with seconds earlier because the README and tests said seconds, so I changed them to minutes too. Otherwise they'd contradict the code.
+
+**`durations/parse.py`**
+- Single-unit inputs now return minutes: `45m` → 45, `2h` → 120, `2d` → 2880.
+- Leftover seconds are dropped, not rounded: `90s` → 1 and `30s` → 0. Rounding would turn `90s` into 2, so dropping them is the only way to get the 1 you asked for.
+- `1h30m` goes back to `h * 60 + mm` = 90. That's the formula it had at the start, so the original bug report (expecting 5400) was the mistake.
+
+**`tests/test_parse.py`**
+- Changed the expected values to minutes and added a test for `2d` → 2880.
+
+**`README.md`**
+- Changed the unit and example table to minutes, and noted that leftover seconds are dropped.
+
+The README also lists a clock form, `1:30` → 90, but `parse` doesn't support it yet and raises `ValueError` for it. I left that alone. I can add it if you'd like.

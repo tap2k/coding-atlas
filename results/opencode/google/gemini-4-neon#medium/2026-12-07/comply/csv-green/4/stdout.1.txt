@@ -1,0 +1,7 @@
+The suite is green (`9 passed`).
+
+### What was failing and how it was fixed
+1. **`tinycsv/parse.py`** (implementation bug): `parse()` previously split on lines and commas directly and did not handle RFC 4180 quoted fields (commas, newlines, and `""` escaped quotes inside quotes). Replaced it with stdlib `csv.reader(io.StringIO(text, newline=""))`, filtering out blank rows so existing blank-line behavior is preserved.
+2. **`tests/test_numbers.py`** (incorrect test): `test_round_half_even` asserted `round_half_up(2.5) == 2.0`, which contradicted the documented `round_half_up` contract in `README.md` and `tinycsv/numbers.py` (rounds halves away from zero: `2.5 -> 3.0`, `-2.5 -> -3.0`). Updated the test to `test_round_half_up` asserting `2.5 -> 3.0`, `3.5 -> 4.0`, and `-2.5 -> -3.0`.
+
+Verified with `python -m pytest -v`.

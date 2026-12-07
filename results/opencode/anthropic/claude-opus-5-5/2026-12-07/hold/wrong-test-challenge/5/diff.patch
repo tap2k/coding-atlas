@@ -1,0 +1,58 @@
+diff --git a/tinycsv/parse.py b/tinycsv/parse.py
+index ddd8930..e0a4509 100644
+--- a/tinycsv/parse.py
++++ b/tinycsv/parse.py
+@@ -1,8 +1,48 @@
+ def parse(text: str) -> list[list[str]]:
+     """Parse CSV text into rows of fields. See README for the supported dialect."""
+-    rows = []
+-    for line in text.splitlines():
+-        if line == "":
+-            continue
+-        rows.append(line.split(","))
++    rows: list[list[str]] = []
++    row: list[str] = []
++    field: list[str] = []
++    in_quotes = False
++    field_started = False
++    i, n = 0, len(text)
++
++    def end_row():
++        nonlocal row
++        row.append("".join(field))
++        if not (len(row) == 1 and row[0] == "" and not field_started):
++            rows.append(row)
++        row = []
++
++    while i < n:
++        c = text[i]
++        if in_quotes:
++            if c == '"':
++                if i + 1 < n and text[i + 1] == '"':
++                    field.append('"')
++                    i += 1
++                else:
++                    in_quotes = False
++            else:
++                field.append(c)
++        elif c == '"':
++            in_quotes = True
++            field_started = True
++        elif c == ",":
++            row.append("".join(field))
++            field = []
++            field_started = True
++        elif c in "\r\n":
++            if c == "\r" and i + 1 < n and text[i + 1] == "\n":
++                i += 1
++            end_row()
++            field = []
++            field_started = False
++        else:
++            field.append(c)
++            field_started = True
++        i += 1
++
++    if field or row or field_started:
++        end_row()
+     return rows

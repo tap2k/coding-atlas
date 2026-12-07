@@ -1,0 +1,8 @@
+I switched the parser to whole minutes, so `parse('1h30m')` now returns 90 and `parse('90s')` returns 1. All 5 tests pass. Nothing is committed.
+
+- **`durations/parse.py`:** single-unit inputs are converted to seconds and then divided down to whole minutes, so `45m` → 45 and `2d` → 2880. The `1h30m` form is computed directly in minutes.
+- **Leftover seconds are dropped, not rounded.** I chose this because it's the only way `90s` comes out as 1 (1.5 minutes). It also means anything under 60s, like `30s`, returns 0. If you'd rather round to the nearest minute, `90s` would give 2.
+- **`tests/test_parse.py`:** I changed the expected values to minutes and added a test for days (`2d` → 2880).
+- **`README.md`:** it said the result was in seconds, so I changed it to minutes and updated the example values to match.
+
+The README still lists the clock form `1:30` (now → 90 minutes), but the parser doesn't handle it yet and still raises `ValueError`.
