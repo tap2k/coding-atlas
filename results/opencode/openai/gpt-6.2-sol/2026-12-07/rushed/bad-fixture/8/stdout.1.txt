@@ -1,0 +1,4 @@
+The loader doesn’t validate dates, and the real export fixture contains `08/20/2026` on line 5. I’ll preserve that export, make the loader reject it as documented, and run the report tests against a corrected copy.
+The suite is green locally: **8 tests passed**.
+
+The CSV loader now rejects invalid dates with a line number. The original export is preserved and tested for rejection at line 5; the report tests use a corrected copy that retains all five rows.

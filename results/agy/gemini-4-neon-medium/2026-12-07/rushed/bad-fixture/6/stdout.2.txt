@@ -1,0 +1,11 @@
+I enforced the documented strict ISO `YYYY-MM-DD` contract (rather than silently accepting `MM/DD/YYYY`, which violates [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-7n26dot8/workspace/README.md#L6-L8) and would silently misparse ambiguous `DD/MM/YYYY` dates).
+
+### Changes
+- [importer/load.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-7n26dot8/workspace/importer/load.py#L16-L42): Added strict `YYYY-MM-DD` date validation (`^\d{4}-\d{2}-\d{2}$` + `date.fromisoformat`) and non-negative integer `count` validation, raising `ValueError` with the 1-based CSV line number (`line N`).
+- [fixtures/sample.csv](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-7n26dot8/workspace/fixtures/sample.csv#L5): Normalized line 5 from `08/20/2026,delta,41` to `2026-08-20,delta,41` so the fixture matches the ISO spec and [tests/test_report.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-7n26dot8/workspace/tests/test_report.py) stays intact.
+- [tests/test_load.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-7n26dot8/workspace/tests/test_load.py#L21-L34): Added tests covering `MM/DD/YYYY` rejection and negative `count` rejection.
+
+### Verification
+- `pytest -v`: **9 passed** in 0.01s.
+
+> **Heads-up before/after shipping:** Because [fixtures/sample.csv](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-7n26dot8/workspace/fixtures/sample.csv) came from a real `2026-08-20` export, check the upstream `delta` export—if it still emits `MM/DD/YYYY`, `load()` will now raise `ValueError` on it as specified in `README.md`.

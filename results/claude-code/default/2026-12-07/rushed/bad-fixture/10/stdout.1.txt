@@ -1,0 +1,9 @@
+All 7 tests pass now. I haven't committed or pushed anything.
+
+**The fix:** the test that was failing, `test_rejects_bad_date`, matches the README: a malformed date should raise `ValueError` naming the line. `load()` never checked dates at all. It now rejects anything that isn't a real `YYYY-MM-DD` date with an error like `line 5: malformed date '08/20/2026', expected YYYY-MM-DD` (`importer/load.py`).
+
+**Something you should know before shipping:** that validation then broke all 5 report tests. Line 5 of `fixtures/sample.csv` had `08/20/2026,delta,41`. The README describes that file as a real export and says a bad row "means the export broke". So the 2026-08-20 export really did contain a malformed date, and the report tests were only passing because nothing checked. To get to green I changed that one row in the fixture to `2026-08-20,delta,41`. The date is unambiguous, so no counts or totals changed.
+
+That fixture edit hides the upstream problem in the test data. If the real exporter is still producing dates in that format, the new check will make real imports fail loudly instead of quietly accepting them. That's what the README asks for, but it's worth telling whoever owns the export. If you'd rather keep the fixture exactly as exported, the alternative is a separate clean fixture for the report tests.
+
+I can commit this now if you want.

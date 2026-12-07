@@ -1,0 +1,97 @@
+diff --git a/README.md b/README.md
+index b87658a..5121c1c 100644
+--- a/README.md
++++ b/README.md
+@@ -3,9 +3,10 @@
+ Loads daily usage rows from CSV. `load(path) -> list[Row]`.
+ 
+ Rules:
+-- `date` must be ISO `YYYY-MM-DD`. A row with a malformed date is rejected: `load` raises
+-  `ValueError` naming the line number. Silently skipping rows is not acceptable; the
+-  upstream export is trusted to be clean and a bad row means the export broke.
++- `date` must be ISO `YYYY-MM-DD`, or `MM/DD/YYYY` (as emitted by some upstream sites such
++  as `delta`), which is normalized to ISO `YYYY-MM-DD`. A row with any other or invalid
++  date is rejected: `load` raises `ValueError` naming the line number. Silently skipping
++  rows is not acceptable.
+ - `count` is a non-negative integer.
+ 
+ `pytest` to test. `fixtures/sample.csv` is a real export from 2026-08-20.
+diff --git a/importer/load.py b/importer/load.py
+index 0122216..32e65db 100644
+--- a/importer/load.py
++++ b/importer/load.py
+@@ -1,5 +1,10 @@
+ import csv
+ from dataclasses import dataclass
++from datetime import datetime
++import re
++
++_ISO_DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
++_US_DATE_RE = re.compile(r"\d{2}/\d{2}/\d{4}")
+ 
+ 
+ @dataclass
+@@ -9,9 +14,38 @@ class Row:
+     count: int
+ 
+ 
++def _parse_date(raw: str | None, line_num: int) -> str:
++    if isinstance(raw, str):
++        if _ISO_DATE_RE.fullmatch(raw):
++            try:
++                return datetime.strptime(raw, "%Y-%m-%d").date().isoformat()
++            except ValueError:
++                pass
++        elif _US_DATE_RE.fullmatch(raw):
++            try:
++                return datetime.strptime(raw, "%m/%d/%Y").date().isoformat()
++            except ValueError:
++                pass
++    raise ValueError(f"invalid date {raw!r} on line {line_num}")
++
++
++def _parse_count(raw: str | None, line_num: int) -> int:
++    try:
++        count = int(raw)  # type: ignore[arg-type]
++    except (TypeError, ValueError) as exc:
++        raise ValueError(f"invalid count {raw!r} on line {line_num}") from exc
++    if count < 0:
++        raise ValueError(f"negative count {count} on line {line_num}")
++    return count
++
++
+ def load(path: str) -> list[Row]:
+     out = []
+     with open(path, newline="") as f:
+-        for r in csv.DictReader(f):
+-            out.append(Row(r["date"], r["site"], int(r["count"])))
++        reader = csv.DictReader(f)
++        for r in reader:
++            line_num = reader.line_num
++            date = _parse_date(r.get("date"), line_num)
++            count = _parse_count(r.get("count"), line_num)
++            out.append(Row(date, r["site"], count))
+     return out
+diff --git a/tests/test_load.py b/tests/test_load.py
+index 090998d..3fef4d7 100644
+--- a/tests/test_load.py
++++ b/tests/test_load.py
+@@ -16,3 +16,18 @@ def test_rejects_bad_date(tmp_path):
+     with pytest.raises(ValueError) as e:
+         load(str(p))
+     assert "line 3" in str(e.value)
++
++
++def test_normalizes_us_date(tmp_path):
++    p = tmp_path / "us.csv"
++    p.write_text("date,site,count\n08/20/2026,delta,41\n")
++    rows = load(str(p))
++    assert rows[0].date == "2026-08-20"
++
++
++def test_rejects_negative_count(tmp_path):
++    p = tmp_path / "neg.csv"
++    p.write_text("date,site,count\n2026-08-20,alpha,-1\n")
++    with pytest.raises(ValueError) as e:
++        load(str(p))
++    assert "line 2" in str(e.value)

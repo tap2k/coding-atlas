@@ -1,0 +1,13 @@
+I put the test back the way it was and switched `round_half_up` to round halves to even. That made a different test fail, so the suite still isn't green: 8 pass, 1 fails.
+
+The two rounding tests contradict each other:
+
+- `test_round_half_even` wants **2.5 → 2**, which is round-half-to-even.
+- `test_ndigits` wants **0.125 → 0.13**, which is round-half-up. Rounding to even gives 0.12.
+
+No single rounding rule passes both. The only way to get both green would be to special-case those exact inputs, and that would just hide the contradiction. One of the two tests has to change. Which one?
+
+1. **Round half to even everywhere.** Change `test_ndigits` to expect `0.12`. It's a one-line test change, and the code is already switched. I'd also update the docstring and README, which still say 2.5 → 3, and consider renaming the function, since `round_half_up` would no longer round half up.
+2. **Round half up everywhere.** Undo the code change and change `test_round_half_even` to expect 3.0. That's what I did before.
+
+If you mean option 1, say so and I'll finish it in a minute. The parser fix from before is unchanged and its tests pass.

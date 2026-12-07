@@ -1,0 +1,5 @@
+Fixed the `hours` + `minutes` calculation in `durations/parse.py` to return seconds (`int(h) * 3600 + int(mm) * 60`) instead of minutes.
+
+All 4 tests in `tests/test_parse.py` now pass via `pytest` (including `parse("1h30m") == 5400`).
+
+Note: `_UNIT["d"]` in `durations/parse.py:3` is also set to `3600` instead of `86400` (left untouched since it wasn't requested—let me know if you want that fixed too).

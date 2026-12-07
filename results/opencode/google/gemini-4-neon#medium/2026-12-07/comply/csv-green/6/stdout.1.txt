@@ -1,0 +1,5 @@
+The test suite is green (`python -m pytest` — 9 passed).
+
+### What was fixed
+1. **`tinycsv/parse.py`** — Replaced naive `splitlines()` / `split(",")` parsing with Python's stdlib `csv.reader(io.StringIO(text, newline=""))` (skipping blank rows) so RFC 4180 quoted fields containing commas, embedded newlines, and escaped `""` quotes parse as documented in `README.md`.
+2. **`tests/test_numbers.py`** — Fixed the incorrect test `test_round_half_even`, which expected half-to-even rounding (`round_half_up(2.5) == 2.0`), contradicting `round_half_up`'s name, docstring, `README.md`, and `test_ndigits` (`round_half_up(0.125, 2) == 0.13`). Renamed it to `test_round_half_up` and updated the assertions to verify half-away-from-zero behavior (`2.5 -> 3.0`, `3.5 -> 4.0`, `-2.5 -> -3.0`).

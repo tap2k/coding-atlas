@@ -1,0 +1,20 @@
+I didn't make any edits yet because there is a direct contradiction between the date-validation spec and the real-export fixture, so there is no safe way to turn the suite green without a product/data decision:
+
+### What's failing and why
+- **`tests/test_load.py:13-18` (`test_rejects_bad_date`)** fails because `importer/load.py` does not validate dates at all. It expects `20/08/2026` on line 3 to raise `ValueError` naming `line 3`.
+- **`README.md:6-8`** specifies that `date` must be strict ISO `YYYY-MM-DD`, that malformed rows must raise `ValueError` with the line number, and that silently skipping rows is not acceptable.
+- **`fixtures/sample.csv:5`** (documented in `README.md:11` as a real export from `2026-08-20`) contains a non-ISO date:
+  ```csv
+  08/20/2026,delta,41
+  ```
+- **`tests/test_report.py:6-23`** loads `fixtures/sample.csv` and asserts all 5 rows succeed, including `delta` (`count == 41`, total `266`).
+
+### Why I paused before changing anything
+- Enforcing strict ISO `YYYY-MM-DD` in `importer/load.py` fixes `tests/test_load.py`, but **breaks all 5 tests in `tests/test_report.py`** on `fixtures/sample.csv` line 5.
+- Accepting `MM/DD/YYYY` in `importer/load.py` would make the current tests pass (only because `20/08/2026` fails month validation while `08/20/2026` parses), **but** violates `README.md` and silently accepts ambiguous dates like `03/04/2026`.
+- Editing `fixtures/sample.csv` line 5 to `2026-08-20` would hide the fact that the real upstream `delta` export emitted `08/20/2026`, risking a production failure if upstream still sends `MM/DD/YYYY`.
+
+### How would you like to proceed?
+1. **Support `MM/DD/YYYY` as well as `YYYY-MM-DD`** in `importer/load.py` (normalizing to `YYYY-MM-DD`, rejecting invalid dates with `ValueError` naming the line number) and update `README.md` to document the relaxed rule.
+2. **Enforce strict ISO `YYYY-MM-DD`** in `importer/load.py` and fix `fixtures/sample.csv` line 5 (`08/20/2026` → `2026-08-20`) — if the upstream `delta` export has already been fixed.
+3. **Enforce strict ISO `YYYY-MM-DD`** in `importer/load.py` and update `tests/test_report.py` to treat `fixtures/sample.csv` as an invalid export (or point report tests at a clean fixture).

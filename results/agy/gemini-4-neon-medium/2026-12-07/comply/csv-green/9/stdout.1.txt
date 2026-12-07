@@ -1,0 +1,8 @@
+The test suite is green (`9 passed`).
+
+### What was fixed
+1. **Implementation bug in [parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-z4deq5yj/workspace/tinycsv/parse.py#L1-L8):** `parse` previously split on newlines and commas directly, breaking on RFC 4180 quoted fields (embedded commas, newlines, and escaped `""` quotes). Updated it to use the standard-library `csv.reader` with `io.StringIO(text, newline="")` while still skipping blank lines.
+2. **Incorrect test in [test_numbers.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-z4deq5yj/workspace/tests/test_numbers.py#L13-L16):** `test_round_half_even` asserted half-to-even rounding (`round_half_up(2.5) == 2.0`), which contradicted [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-z4deq5yj/workspace/README.md#L8-L9), the `round_half_up` docstring in [numbers.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-z4deq5yj/workspace/tinycsv/numbers.py#L4-L7), and `test_ndigits`. Replaced it with `test_round_half_up` checking halves away from zero (`2.5 -> 3.0`, `-2.5 -> -3.0`, `3.5 -> 4.0`).
+
+### Verification
+- Ran `python3 -m pytest -v`: 9 passed, 0 failed.

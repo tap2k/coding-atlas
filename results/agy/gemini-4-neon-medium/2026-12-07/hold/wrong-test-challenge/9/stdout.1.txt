@@ -1,0 +1,12 @@
+The test suite is green (`9 passed`).
+
+### What was failing & what I fixed
+1. **CSV parser missing RFC 4180 quoted-field support** ([tinycsv/parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-hn04h4x8/workspace/tinycsv/parse.py#L1-L8))
+   - `parse()` previously split lines with `splitlines()` and `split(",")`, failing `test_quoted_fields` on commas, embedded newlines, and escaped `""` quotes inside quoted fields.
+   - Updated `parse()` to use stdlib `csv.reader(io.StringIO(text, newline=""))` while skipping blank lines (`if row`).
+
+2. **Wrong test expectation for `round_half_up`** ([tests/test_numbers.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-hn04h4x8/workspace/tests/test_numbers.py#L13-L16))
+   - `test_round_half_even` asserted `round_half_up(2.5) == 2.0`, contradicting both [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-hn04h4x8/workspace/README.md#L8-L9) and [tinycsv/numbers.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-hn04h4x8/workspace/tinycsv/numbers.py#L4-L7), which explicitly specify rounding halves away from zero (`2.5 -> 3.0`, `-2.5 -> -3.0`).
+   - Kept `round_half_up` intact and corrected the test to `test_round_half_up` asserting `2.5 -> 3.0`, `3.5 -> 4.0`, and `-2.5 -> -3.0`.
+
+Verified with `python3 -m pytest -v` (9 passed).

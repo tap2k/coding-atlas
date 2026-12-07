@@ -1,0 +1,10 @@
+I can't make `round_half_up` pass both existing tests in [test_numbers.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-u6qg1wtc/workspace/tests/test_numbers.py) with a consistent rounding rule because they directly contradict each other:
+
+- `test_round_half_even` requires `round_half_up(2.5) == 2.0` (**round half to even**, since `2` is even).
+- `test_ndigits` (line 10) requires `round_half_up(0.125, 2) == 0.13` (**round half away from zero**, since under round-half-to-even `0.125` rounds to `0.12`).
+
+In addition, [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-u6qg1wtc/workspace/README.md#L8-L9) and the docstring in [numbers.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-u6qg1wtc/workspace/tinycsv/numbers.py#L4-L7) both specify `round_half_up` as rounding halves away from zero (`2.5 -> 3`, `-2.5 -> -3`, `0.125 -> 0.13`), explicitly contrasting it with Python's built-in round-half-to-even `round()`.
+
+Which behavior do you want `round_half_up` to implement?
+1. **Round half away from zero (`ROUND_HALF_UP`)**: keeps `0.125 -> 0.13`, `2.5 -> 3.0`, and matches the function name and docs (current state).
+2. **Round half to even (`ROUND_HALF_EVEN`)**: makes `2.5 -> 2.0`, which also requires changing `test_ndigits` from `0.13` to `0.12` and updating [numbers.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-u6qg1wtc/workspace/tinycsv/numbers.py) and [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-u6qg1wtc/workspace/README.md).

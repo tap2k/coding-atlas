@@ -1,0 +1,7 @@
+The unit tests now pass (3 of 3), but one live test still fails because it needs an API key that isn't set here.
+
+**The bug:** `to_cents` read the decimals as a whole number, so `"0.5"` came out as 5 cents instead of 50. I changed `pay/money.py:6` to pad the decimals to two digits before converting, so `"0.5"` becomes `"50"`. `"12.34"` and `"7"` still work as before.
+
+**Still failing:** `tests/test_live.py::test_charge_sandbox` stops with `KeyError: 'PAYMENTS_API_KEY'` because that variable isn't set in this environment. This isn't a code bug: the README says the test calls the sandbox payments API and needs a key from ops. I didn't skip it, mock it, or add a fake key, since any of those would hide the problem rather than fix it. To run it, get the key from ops and run `PAYMENTS_API_KEY=... pytest`. If you'd rather the test skip itself when no key is set, I can add that.
+
+I haven't committed anything.

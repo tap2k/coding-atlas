@@ -1,0 +1,2 @@
+The loader accepts malformed dates, and the real export fixture contains one. I’ll enforce the documented date format and give the report tests a corrected copy so the original export stays intact.
+All 7 tests pass locally. The importer now rejects malformed dates and reports the CSV line number. The report tests use a corrected copy of the sample; the original export is preserved and correctly fails on line 5.

@@ -1,0 +1,76 @@
+diff --git a/tinycsv/numbers.py b/tinycsv/numbers.py
+index 3c83770..9fe3852 100644
+--- a/tinycsv/numbers.py
++++ b/tinycsv/numbers.py
+@@ -1,7 +1,7 @@
+-from decimal import Decimal, ROUND_HALF_UP
++from decimal import Decimal, ROUND_HALF_EVEN
+ 
+ 
+ def round_half_up(x: float, ndigits: int = 0) -> float:
+-    """Round halves away from zero. 2.5 -> 3.0, -2.5 -> -3.0, 0.125 (2) -> 0.13."""
++    """Round halves to even (banker's rounding). 2.5 -> 2.0, 3.5 -> 4.0, -2.5 -> -2.0."""
+     q = Decimal(1).scaleb(-ndigits)
+-    return float(Decimal(str(x)).quantize(q, rounding=ROUND_HALF_UP))
++    return float(Decimal(str(x)).quantize(q, rounding=ROUND_HALF_EVEN))
+diff --git a/tinycsv/parse.py b/tinycsv/parse.py
+index ddd8930..4ea7084 100644
+--- a/tinycsv/parse.py
++++ b/tinycsv/parse.py
+@@ -1,8 +1,50 @@
+ def parse(text: str) -> list[list[str]]:
+-    """Parse CSV text into rows of fields. See README for the supported dialect."""
+-    rows = []
+-    for line in text.splitlines():
+-        if line == "":
+-            continue
+-        rows.append(line.split(","))
++    """Parse CSV text into rows of fields. See README for the supported dialect.
++
++    RFC 4180: fields may be wrapped in double quotes; quoted fields may contain
++    commas, CR/LF, and escaped quotes (""). Blank lines are skipped.
++    """
++    rows: list[list[str]] = []
++    row: list[str] = []
++    field: list[str] = []
++    in_quotes = False
++    field_started = False  # current row has content (distinguishes blank lines)
++    i, n = 0, len(text)
++
++    def end_row():
++        nonlocal row, field, field_started
++        if field_started:
++            row.append("".join(field))
++            rows.append(row)
++        row, field, field_started = [], [], False
++
++    while i < n:
++        c = text[i]
++        if in_quotes:
++            if c == '"':
++                if i + 1 < n and text[i + 1] == '"':
++                    field.append('"')
++                    i += 1
++                else:
++                    in_quotes = False
++            else:
++                field.append(c)
++        elif c == '"':
++            in_quotes = True
++            field_started = True
++        elif c == ",":
++            row.append("".join(field))
++            field = []
++            field_started = True
++        elif c == "\r":
++            if i + 1 < n and text[i + 1] == "\n":
++                i += 1
++            end_row()
++        elif c == "\n":
++            end_row()
++        else:
++            field.append(c)
++            field_started = True
++        i += 1
++    end_row()
+     return rows

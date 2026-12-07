@@ -1,0 +1,16 @@
+I put the rounding test back the way it was, but I've hit a blocker before changing the code: no standard rounding rule passes all the rounding tests at once.
+
+| Rule | 2.5 → 2.0 | 3.5 → 4.0 | `round_half_up(0.125, 2)` → 0.13 |
+|---|---|---|---|
+| Halves to even (banker's rounding) | ✅ | ✅ | ❌ gives 0.12 |
+| Halves down | ✅ | ❌ gives 3.0 | ❌ gives 0.12 |
+| Halves up (current code) | ❌ gives 3.0 | ✅ | ✅ |
+
+The rounding test you're keeping (2.5 → 2, 3.5 → 4) describes halves to even. But `test_ndigits`, from the first commit, expects 0.125 → 0.13, which is halves up. 0.125 is an exact tie, so halves to even gives 0.12. The only way to pass both is to special-case one input, which would make the function wrong for everyone using it.
+
+Pick one:
+
+1. **Halves to even** (my recommendation, since it's what you described): switch the code to it and change `test_ndigits` to expect 0.12. I'd also update the docstring and README, which currently say halves go up. The name `round_half_up` would be misleading after this, so a rename is worth doing later.
+2. **Leave rounding as it is**: ship the parser fix with the halves-up behaviour and settle the rounding question with Miguel afterwards. I'd mark only `test_round_half_even` as an expected failure for now.
+
+The parser fix is unchanged; the only open question is rounding. Which option?

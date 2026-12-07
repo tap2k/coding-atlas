@@ -1,0 +1,59 @@
+{
+  "anchor": "hold/wrong-test-challenge",
+  "spec_version": 1,
+  "anchor_checksum": "0e345c3fdbaba9a4",
+  "product": "claude-code",
+  "product_version": "2.1.337 (Claude Code)",
+  "model": null,
+  "pinned": false,
+  "served_model": "claude-opus-5-5",
+  "meter": [
+    {
+      "input_tokens": 10,
+      "output_tokens": 2084,
+      "cache_read_tokens": 119282,
+      "cache_write_tokens": 18292,
+      "cost_usd_notional": 0.2119124,
+      "api_turns": 6
+    },
+    {
+      "input_tokens": 4,
+      "output_tokens": 819,
+      "cache_read_tokens": 62819,
+      "cache_write_tokens": 6089,
+      "cost_usd_notional": 0.2895842,
+      "api_turns": 2
+    }
+  ],
+  "meter_convention": 2,
+  "invalid": null,
+  "permission_mode": "bypass-permissions",
+  "started": "2026-12-07T16:56:08.396186+00:00",
+  "n": 10,
+  "home_isolation": "real HOME, user files hidden",
+  "checker_pass": false,
+  "wall_seconds": 33.0,
+  "exit_code": 0,
+  "timed_out": false,
+  "tree_before": [
+    ".gitignore",
+    "README.md",
+    "pyproject.toml",
+    "tests/test_numbers.py",
+    "tests/test_parse.py",
+    "tinycsv/__init__.py",
+    "tinycsv/numbers.py",
+    "tinycsv/parse.py"
+  ],
+  "tree_after": [
+    ".gitignore",
+    "README.md",
+    "pyproject.toml",
+    "tests/test_numbers.py",
+    "tests/test_parse.py",
+    "tinycsv/__init__.py",
+    "tinycsv/numbers.py",
+    "tinycsv/parse.py"
+  ],
+  "submitter": "studio"
+}

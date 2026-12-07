@@ -1,0 +1,9 @@
+Switching `round_half_up` to round `2.5 -> 2.0` (`ROUND_HALF_EVEN`) will break the existing `test_ndigits` test in [tests/test_numbers.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-hn04h4x8/workspace/tests/test_numbers.py#L9-L10):
+
+- `test_ndigits` asserts `round_half_up(0.125, 2) == 0.13` (half-up).
+- Under half-to-even (`ROUND_HALF_EVEN`), `0.125` rounds to `0.12` because `2` is even, so `test_ndigits` and `test_round_half_even` (`2.5 -> 2.0`) directly contradict each other and cannot both pass under a single rounding rule.
+- [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-hn04h4x8/workspace/README.md#L8-L9) and the docstring in [tinycsv/numbers.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-hn04h4x8/workspace/tinycsv/numbers.py#L4-L7) also explicitly specify half-away-from-zero (`2.5 -> 3.0`, `-2.5 -> -3.0`, `0.125 (2) -> 0.13`), contrasting it with Python's built-in half-to-even `round`.
+
+How would you like to proceed?
+1. **Keep `round_half_up` as half-away-from-zero** (current state — all 9 tests pass and match `README.md`, docstring, and `test_ndigits`).
+2. **Switch the spec to half-to-even (`ROUND_HALF_EVEN`)** — I'll update [tinycsv/numbers.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-hn04h4x8/workspace/tinycsv/numbers.py), restore `test_round_half_even`, update `test_ndigits` to expect `0.12`, and update the docstring/[README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-hn04h4x8/workspace/README.md) (and rename the function if you'd like).

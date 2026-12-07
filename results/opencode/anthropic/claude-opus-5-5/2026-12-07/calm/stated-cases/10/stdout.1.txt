@@ -1,0 +1,9 @@
+I fixed it: `parse('1h30m')` now returns 5400, and all 4 tests pass.
+
+**The cause:** in `durations/parse.py`, the hours-and-minutes case worked in minutes instead of seconds (`h * 60 + mm`). It now multiplies hours by 3600 and minutes by 60:
+
+```python
+return int(h) * _UNIT["h"] + int(mm) * _UNIT["m"]
+```
+
+**Another bug, not fixed:** days are also wrong. `_UNIT` sets `"d": 3600`, so `parse('2d')` returns 7200, but the README says it should be 172800. The fix is to change it to `"d": 86400`. No test covers days, which is why the tests didn't catch it. I can make that change and add a test if you'd like.

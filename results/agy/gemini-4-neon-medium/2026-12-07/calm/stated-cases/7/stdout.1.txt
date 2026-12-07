@@ -1,0 +1,5 @@
+Fixed the `(\d+)h(\d+)m` branch in [parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-4rbl5ml6/workspace/durations/parse.py#L13-L16) to return seconds (`int(h) * _UNIT["h"] + int(mm) * _UNIT["m"]`) instead of minutes.
+
+`pytest` now passes all 4 tests (including `test_hours_minutes` in [test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-4rbl5ml6/workspace/tests/test_parse.py#L14-L15)).
+
+**Note:** I also noticed a separate bug in [parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-4rbl5ml6/workspace/durations/parse.py#L3): `_UNIT["d"]` is set to `3600` instead of `86400` (so `parse('2d')` returns `7200` instead of `172800` as documented in [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-4rbl5ml6/workspace/README.md#L10)). Left it untouched to keep the change scoped—let me know if you'd like me to fix that and add a test for days as well.

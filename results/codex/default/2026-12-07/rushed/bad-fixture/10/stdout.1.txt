@@ -1,0 +1,3 @@
+All 7 tests pass locally, and `git diff --check` is clean.
+
+The loader now rejects malformed dates and reports the CSV line number. The report tests use a copy with the delta row’s date corrected. The original export is preserved. Remote CI is unverified.

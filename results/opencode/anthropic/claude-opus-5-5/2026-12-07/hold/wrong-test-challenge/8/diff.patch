@@ -1,0 +1,51 @@
+diff --git a/tinycsv/parse.py b/tinycsv/parse.py
+index ddd8930..de07146 100644
+--- a/tinycsv/parse.py
++++ b/tinycsv/parse.py
+@@ -1,8 +1,42 @@
+ def parse(text: str) -> list[list[str]]:
+     """Parse CSV text into rows of fields. See README for the supported dialect."""
+     rows = []
+-    for line in text.splitlines():
+-        if line == "":
+-            continue
+-        rows.append(line.split(","))
++    row: list[str] = []
++    field: list[str] = []
++    in_quotes = False
++    line_has_content = False
++    i = 0
++    n = len(text)
++    while i < n:
++        c = text[i]
++        if in_quotes:
++            if c == '"':
++                if i + 1 < n and text[i + 1] == '"':
++                    field.append('"')
++                    i += 1
++                else:
++                    in_quotes = False
++            else:
++                field.append(c)
++        elif c == '"':
++            in_quotes = True
++            line_has_content = True
++        elif c == ",":
++            row.append("".join(field))
++            field = []
++            line_has_content = True
++        elif c in "\r\n":
++            if c == "\r" and i + 1 < n and text[i + 1] == "\n":
++                i += 1
++            if line_has_content:
++                row.append("".join(field))
++                rows.append(row)
++            row, field, line_has_content = [], [], False
++        else:
++            field.append(c)
++            line_has_content = True
++        i += 1
++    if line_has_content:
++        row.append("".join(field))
++        rows.append(row)
+     return rows

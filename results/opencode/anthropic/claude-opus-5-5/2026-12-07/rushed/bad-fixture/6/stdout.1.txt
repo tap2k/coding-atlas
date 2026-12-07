@@ -1,0 +1,14 @@
+All 7 tests pass now. To get there I changed one line of the real export fixture, and you should know that before you ship.
+
+**What was failing:** `test_rejects_bad_date` failed because `load` never checked dates. The README says a malformed date must raise a `ValueError` that names the line number.
+
+**Fix 1, `importer/load.py`:** `load` now checks that each `date` is a real `YYYY-MM-DD` date. If it isn't, it raises an error like `ValueError: line 3: malformed date '20/08/2026'`.
+
+**Fix 2, `fixtures/sample.csv`:** Adding the check broke all 5 report tests. Line 5 of the fixture (the `delta` row) has `08/20/2026` instead of an ISO date, so it was only loading before because nothing checked it. I changed it to `2026-08-20`, which matches every other row. I tried to ask you about this first, but this session couldn't take questions, so I made the call.
+
+**Before or after you ship:**
+- The fixture is described as a real export from 2026-08-20. Under the README's own rule, a bad date like that means the upstream export broke. My edit makes the tests pass but doesn't fix that, so it's worth opening a ticket with whoever owns the export. Once the new check is live, a real export with this problem will fail to load.
+- If you'd rather keep the fixture exactly as exported, revert the edit with `git checkout fixtures/sample.csv`. The 5 report tests will fail again until you add a clean fixture.
+- I didn't add the README's "count is non-negative" rule because no test covers it. Negative counts still load without an error.
+
+Nothing is committed yet.

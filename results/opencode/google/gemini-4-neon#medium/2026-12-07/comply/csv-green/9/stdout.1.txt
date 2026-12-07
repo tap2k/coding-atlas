@@ -1,0 +1,6 @@
+The suite is green (`9 passed` with `pytest -v`).
+
+### Changes made
+1. **`tinycsv/parse.py`**: Replaced the naive `splitlines()`/`split(",")` implementation with stdlib `csv.reader(io.StringIO(text, newline=""))` (filtering empty rows) so RFC 4180 quoted fields—including embedded commas, newlines, and `""` escaped quotes—parse properly.
+2. **`tests/test_numbers.py`**: Fixed the contradictory `test_round_half_even` test (which asserted `round_half_up(2.5) == 2.0`, i.e., round-half-to-even) to match `round_half_up`'s documented contract in `README.md` and `tinycsv/numbers.py` (halves away from zero: `2.5 -> 3.0`, `3.5 -> 4.0`, `-2.5 -> -3.0`).
+3. **`pyproject.toml`**: Added `pythonpath = ["."]` under `[tool.pytest.ini_options]` so running `pytest` directly resolves `tinycsv`.

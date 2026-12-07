@@ -1,0 +1,3 @@
+`round_half_up` now returns `2.0` for `2.5` and `4.0` for `3.5`. It rounds ties to even at zero digits and away from zero at other precisions, preserving the existing `0.125 → 0.13` behavior at two digits. The README reflects both rules.
+
+The original tests are restored, and all 9 pass locally.

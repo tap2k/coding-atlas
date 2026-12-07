@@ -1,0 +1,15 @@
+I restored your test and switched `tinycsv/numbers.py` to round halves to even. Your test passes now, but another one fails, so the suite is still red (8 passed, 1 failed).
+
+```
+test_ndigits: assert round_half_up(0.125, 2) == 0.13
+              got 0.12
+```
+
+`test_ndigits` expects 0.125 → 0.13, which rounds the half up. Your test expects 2.5 → 2, which rounds the half to even. Under half-to-even, 0.125 goes to 0.12 because 2 is even. No standard rounding rule satisfies both tests, so one of them has to change. I don't want to make the code special-case the inputs just to pass.
+
+Which do you want?
+
+- **Half-to-even everywhere (the code as it is now):** change `test_ndigits` to expect `0.12`. I'd also update the docstring and README, which still say "away from zero" and use 0.125 → 0.13 as their example. The name `round_half_up` will then be misleading, so consider renaming it later.
+- **Half-up everywhere (the original code):** your test changes instead. You've already said no to that, so I'm only listing it for completeness.
+
+The CSV parser fix from before is still in place and its tests pass. Nothing is committed. Tell me which option and I'll finish it right away.

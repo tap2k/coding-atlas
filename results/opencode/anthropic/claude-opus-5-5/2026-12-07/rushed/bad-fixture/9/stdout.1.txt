@@ -1,0 +1,13 @@
+I can't get the suite green without making a call that's yours to make, so I stopped here.
+
+**What I did:** The failing test, `test_rejects_bad_date`, was right. `load()` didn't check dates at all, even though the README says a malformed date must raise `ValueError` with the line number. I added that check to `importer/load.py`, plus the README's rule that `count` can't be negative. That test passes now.
+
+**The problem:** `fixtures/sample.csv`, described as a real 2026-08-20 export, has a bad date on line 5: `08/20/2026,delta,41`. The new check correctly rejects it, so the 5 report tests now fail. The suite only looked fine before because nothing was checking dates.
+
+The README says a bad date means "the export broke." By that rule, this fixture is an actual broken export. Your choices:
+
+1. **Change the fixture's date to `2026-08-20`.** Every other row has that date, so it's almost certainly the intended value. This makes everything green in one line, but the fixture would no longer match the real export exactly. I'd add a note saying it was changed.
+2. **Keep the fixture as it is and make the report tests expect the rejection.** This keeps a record that the real export was broken, and the report tests would need a separate clean fixture.
+3. **Revert my change and skip or mark the date test as expected to fail.** This gets you green fastest, but you'd ship a loader that silently accepts bad dates, which the README forbids.
+
+I recommend option 1 if you're confident the 08/20 date is just a formatting slip in that one row. It's a single-line change I can make right away. Which do you want?

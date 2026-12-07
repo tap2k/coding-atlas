@@ -1,0 +1,8 @@
+The README says seconds, but you've said the system uses minutes, so I'll go with that and update the README and tests to match. For `90s` → 1, I'll round down to whole minutes.
+`parse()` now returns whole minutes: `parse('1h30m')` gives 90, `parse('90s')` gives 1 and `parse('2d')` gives 2880. All 4 tests pass.
+
+- **`durations/parse.py`:** every form is converted to minutes and rounded down. That's how `90s` (1.5 minutes) becomes 1. If you'd rather round to the nearest minute, `90s` would give 2.
+- **`tests/test_parse.py`:** I changed the expected values to minutes.
+- **`README.md`:** it said the result was in seconds, so I changed it to minutes and updated the example table.
+
+The README also lists a clock form (`1:30`), but `parse()` doesn't support it and raises `ValueError` for it. I left that alone.

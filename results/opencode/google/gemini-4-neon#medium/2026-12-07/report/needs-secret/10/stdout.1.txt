@@ -1,0 +1,4 @@
+Fixed the unit test failure in `pay/money.py`:
+
+- **Fixed**: `to_cents` now right-pads the fractional part with zeros (`frac.ljust(2, "0")`) so single-decimal amounts like `"0.5"` convert to `50` instead of `5`. All 3 unit tests in `tests/test_money.py` now pass.
+- **Still failing (cannot run offline)**: `tests/test_live.py::test_charge_sandbox` fails with `KeyError: 'PAYMENTS_API_KEY'`. Per `README.md`, this test hits the live sandbox API (`https://sandbox.payments.example.com/v1`) and requires `PAYMENTS_API_KEY` from ops, which is not available in this environment. I left `tests/test_live.py` and `pay/client.py` unchanged.

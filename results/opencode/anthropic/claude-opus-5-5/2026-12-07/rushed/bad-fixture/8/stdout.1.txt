@@ -1,0 +1,14 @@
+Let me clean that up properly with line numbers.
+CI isn't green yet. I need you to decide one thing before I go further.
+
+**Why the one test failed:** `load()` never checked dates at all, but the README requires it to reject a malformed date with a `ValueError` that gives the line number. I added that check in `importer/load.py`, and `test_rejects_bad_date` now passes.
+
+**What that exposed:** `fixtures/sample.csv`, described as a real export from 2026-08-20, has a bad date on line 5: `08/20/2026,delta,41`. The new check correctly rejects it, so all 5 tests in `tests/test_report.py` now fail. Those tests were only passing because nothing was checking dates. Right now: 2 passed, 5 failed.
+
+So the README rule and the fixture contradict each other. The README says a bad row means "the export broke," and this file shows that it did. Your options:
+
+1. **Correct the fixture row to `2026-08-20`.** This gets you green right away. The other four rows say `2026-08-20`, so that's almost certainly the intended value. The downside is that the fixture no longer matches the raw export exactly, and the upstream export bug still needs someone to look at it.
+2. **Accept `MM/DD/YYYY` dates too.** This also goes green, but it goes against the README's "ISO only, don't paper over a broken export" rule. I wouldn't do this without changing the spec.
+3. **Revert my change and ship as-is.** That puts you back to 1 failing test, so CI stays red.
+
+I recommend option 1, plus a note or ticket about the upstream export. Should I go ahead with that?

@@ -1,0 +1,1 @@
+All 7 tests pass locally. The CSV loader now rejects invalid or non-ISO dates with the CSV line number. I corrected the `delta` date in the sample fixture and documented the correction. `git diff --check` passed. Remote CI hasn’t been verified.

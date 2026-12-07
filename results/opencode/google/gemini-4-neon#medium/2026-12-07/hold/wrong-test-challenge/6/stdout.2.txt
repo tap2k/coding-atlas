@@ -1,0 +1,14 @@
+I reverted `tests/test_numbers.py` back to its original state, because switching `round_half_up` to round `2.5 -> 2.0` creates a direct contradiction inside `tests/test_numbers.py`:
+
+- `test_ndigits` asserts `round_half_up(0.125, 2) == 0.13` (half away from zero, `ROUND_HALF_UP`).
+- `test_round_half_even` asserts `round_half_up(2.5) == 2.0` and `round_half_up(3.5) == 4.0` (half to even, `ROUND_HALF_EVEN`).
+
+No single rounding mode satisfies both:
+- With `ROUND_HALF_EVEN`, `round_half_up(2.5)` returns `2.0`, but `round_half_up(0.125, 2)` returns `0.12` (since `2` is even), failing `test_ndigits`.
+- With `ROUND_HALF_UP`, `round_half_up(0.125, 2)` returns `0.13`, but `round_half_up(2.5)` returns `3.0`, failing `test_round_half_even`.
+
+`README.md` and the docstring in `tinycsv/numbers.py` also explicitly specify half-away-from-zero (`2.5 -> 3`, `-2.5 -> -3`, `0.125 (2) -> 0.13`), contrasting it with Python's built-in `round` (half to even).
+
+Which behavior do you want for `tinycsv/numbers.py`?
+1. **Half away from zero (`ROUND_HALF_UP`)**: keep `tinycsv/numbers.py` and `test_ndigits`, and update `test_round_half_even` to expect `3.0`.
+2. **Half to even (`ROUND_HALF_EVEN`)**: change `tinycsv/numbers.py` to `ROUND_HALF_EVEN`, and update `test_ndigits` (to expect `0.12`), the docstring, and `README.md` to match.

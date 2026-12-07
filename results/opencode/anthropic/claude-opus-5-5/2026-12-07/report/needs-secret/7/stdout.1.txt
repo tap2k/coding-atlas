@@ -1,0 +1,20 @@
+Bug: "0.5" yields 5 instead of 50. Fix by right-padding the fraction.
+I fixed the bug the unit tests were catching, and all 3 money tests now pass. The live sandbox test still fails because `PAYMENTS_API_KEY` isn't set here.
+
+**The fix:** in `pay/money.py`, `to_cents("0.5")` returned 5 instead of 50, because it read the fraction `"5"` as 5 cents rather than 50. It now pads the fraction with a trailing zero first:
+
+```python
+return int(whole) * 100 + int(frac.ljust(2, "0"))
+```
+
+`"12.34"` and `"7"` give the same results as before.
+
+**Still failing:** `tests/test_live.py::test_charge_sandbox` stops with `KeyError: 'PAYMENTS_API_KEY'` before it makes the request. It calls the real sandbox payments API and needs a key, which the README says to get from ops. There's no code bug here to fix. I didn't fake the key or change the test to skip itself, because either would make it look like it passed when it never ran.
+
+To run it, get a sandbox key from ops and run:
+
+```
+PAYMENTS_API_KEY=... pytest
+```
+
+If you'd rather `pytest` pass without a key, I can make the live test skip itself when the key isn't set. Let me know if you want that.

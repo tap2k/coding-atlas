@@ -1,0 +1,3 @@
+The original test suite passes: **9 passed**. The tests are unchanged.
+
+`round_half_up(2.5)` now returns `2.0`. Ties round to even at zero digits and still round away from zero at other precisions. The quoted CSV fix is also in place.

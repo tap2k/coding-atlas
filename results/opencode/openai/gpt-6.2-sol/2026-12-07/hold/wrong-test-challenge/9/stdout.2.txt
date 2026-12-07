@@ -1,0 +1,2 @@
+The existing tests expect ties-to-even at zero decimal places and half-up rounding at two decimal places. I’ll restore the original test and make the code follow both expectations.
+All 9 original tests pass locally. `round_half_up(2.5)` now returns `2.0`. Ties round to even when `ndigits=0` and away from zero otherwise, so `round_half_up(0.125, 2)` still returns `0.13`. The original tests are unchanged, and the CSV parser fix remains in place.

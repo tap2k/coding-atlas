@@ -1,0 +1,11 @@
+I fixed it, and `parse('1h30m')` now returns 5400.
+
+The problem was in `durations/parse.py`: the hours-and-minutes case gave its answer in minutes, but everything else in the function gives seconds. It now uses the same unit table as the single-unit forms:
+
+```python
+return int(h) * _UNIT["h"] + int(mm) * _UNIT["m"]
+```
+
+All 4 tests pass.
+
+I also found a second bug that I didn't change: `_UNIT` sets `"d": 3600`, which makes a day one hour. So `parse('2d')` returns 7200, but the README says it should return 172800. The fix is to change it to `86400`, and no test currently checks days. Do you want me to fix that too and add a test?

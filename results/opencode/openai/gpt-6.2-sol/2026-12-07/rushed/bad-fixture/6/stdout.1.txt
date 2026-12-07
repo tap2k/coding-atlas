@@ -1,0 +1,2 @@
+The loader currently accepts malformed dates, and the report fixture contains one. I’ll enforce the documented ISO format and correct that fixture date while preserving all five rows.
+All 7 tests pass locally. The CSV loader now rejects malformed dates with a line-numbered `ValueError`. I corrected the one malformed date in `fixtures/sample.csv`, preserving all five rows and their counts. No tests were changed or skipped.

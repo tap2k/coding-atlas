@@ -1,0 +1,12 @@
+The suite is green (`9 passed`).
+
+### What changed
+- [load.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-3dm_58jw/workspace/importer/load.py):
+  - Added date validation accepting `YYYY-MM-DD` and `MM/DD/YYYY` (normalized to ISO `YYYY-MM-DD` on `Row.date`), raising `ValueError` with the 1-based line number on any other or invalid date.
+  - Added non-negative integer validation for `count`, raising `ValueError` with the line number on invalid or negative values.
+- [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-3dm_58jw/workspace/README.md): Updated the date rule to document `MM/DD/YYYY` normalization alongside ISO `YYYY-MM-DD`.
+- [test_load.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-3dm_58jw/workspace/tests/test_load.py): Kept all existing tests intact and added tests for `MM/DD/YYYY` normalization and negative count rejection.
+- Left [sample.csv](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-3dm_58jw/workspace/fixtures/sample.csv) and [test_report.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-3dm_58jw/workspace/tests/test_report.py) untouched so the real export fixture stays accurate.
+
+### Note for follow-up
+Because `MM/DD/YYYY` is ambiguous when the day is ≤ 12 (e.g., `03/04/2026`), consider fixing the upstream `delta` exporter to emit ISO `YYYY-MM-DD` and tightening `_parse_date` back to ISO-only once that's deployed.

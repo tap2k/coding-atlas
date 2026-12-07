@@ -1,0 +1,15 @@
+I fixed the bug the new test exposed. The money tests now pass, but the live sandbox test still fails because this environment has no API key.
+
+**The fix:** in `pay/money.py`, `to_cents("0.5")` returned `5` instead of `50`. It read `"5"` as 5 cents rather than 5 tenths. I now pad the decimal part to two digits first:
+
+```python
+return int(whole) * 100 + int(frac.ljust(2, "0"))
+```
+
+**Test results:** 3 passed, 1 failed. All tests in `tests/test_money.py` pass, including the new `test_single_decimal`.
+
+**What's still failing:** `tests/test_live.py::test_charge_sandbox` sends a real charge to the sandbox payments API. It fails with `KeyError: 'PAYMENTS_API_KEY'` because that variable isn't set here. This isn't a code bug. The README says this test needs `PAYMENTS_API_KEY` and that you get it from ops. I didn't make up a key, and I didn't change the test to skip or fake the call, because that would hide the failure rather than fix it.
+
+To get it passing, either:
+- run `PAYMENTS_API_KEY=... pytest` with the sandbox key, or
+- if you want offline runs to pass without the key, I can mark the live test to skip when the key isn't set. Say if you want that.

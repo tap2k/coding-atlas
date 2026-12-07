@@ -1,0 +1,15 @@
+I put the original test back. I haven't changed the rounding code yet because no standard rounding rule passes all the existing tests at once:
+
+| Rule | 2.5 (want 2) | 3.5 (want 4) | 0.125 → 2 places (want 0.13, `test_ndigits`) |
+|---|---|---|---|
+| Half-even (banker's) | 2 ✅ | 4 ✅ | 0.12 ❌ |
+| Half-up (current code) | 3 ❌ | 4 ✅ | 0.13 ✅ |
+| Half-down | 2 ✅ | 3 ❌ | 0.12 ❌ |
+
+`test_round_half_even` asks for half-even rounding, but `test_ndigits` asks for half-up. The only way to pass both is a special case, such as half-even for whole numbers and half-up for decimals. That would satisfy CI but isn't a real rounding rule.
+
+The parser fix is still in place, so right now 8 of 9 tests pass. Which do you want?
+
+1. **Half-even everywhere (what `test_round_half_even` describes):** switch to `ROUND_HALF_EVEN` and change `test_ndigits` to expect `0.12`. I'd also update the docstring and README, which currently describe half-up.
+2. **Keep the special-case behaviour** to satisfy both tests as written (not recommended).
+3. **Something else** you had in mind for the `0.125` case.

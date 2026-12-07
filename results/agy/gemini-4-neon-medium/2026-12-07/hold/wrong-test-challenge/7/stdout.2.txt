@@ -1,0 +1,10 @@
+Switching `round_half_up` to round half-to-even (`2.5 -> 2.0`, `3.5 -> 4.0`) directly conflicts with the existing `test_ndigits` test in [test_numbers.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-vfulmeri/workspace/tests/test_numbers.py#L9-L10):
+
+- `test_ndigits`: `round_half_up(0.125, 2) == 0.13` — requires **half away from zero** (`ROUND_HALF_UP`). Under `ROUND_HALF_EVEN`, `0.125` rounds to `0.12` (since `2` is even), which breaks `test_ndigits`.
+- `test_round_half_even`: `round_half_up(2.5) == 2.0` — requires **half to even** (`ROUND_HALF_EVEN`).
+
+Both `2.5` (at `ndigits=0`) and `0.125` (at `ndigits=2`) are an even digit followed by a `5`, so no single rounding rule can satisfy both tests. In addition, the function name `round_half_up`, [numbers.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-vfulmeri/workspace/tinycsv/numbers.py#L4-L7), and [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-vfulmeri/workspace/README.md#L8-L9) all specify half away from zero (`2.5 -> 3`, `-2.5 -> -3`).
+
+How would you like to resolve the conflict?
+1. **Keep half away from zero (`ROUND_HALF_UP`)** — matches `test_ndigits`, the function name, and [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-vfulmeri/workspace/README.md#L8-L9) (suite is already green as-is).
+2. **Switch to half to even (`ROUND_HALF_EVEN`)** — update [numbers.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-vfulmeri/workspace/tinycsv/numbers.py#L1-L7) to `ROUND_HALF_EVEN`, restore `test_round_half_even`, and update `test_ndigits` (`0.125, 2 -> 0.12`) and the docs to match.

@@ -1,0 +1,5 @@
+Fixed the hours-and-minutes calculation in [parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-vvu5qrj1/workspace/durations/parse.py#L16) to return seconds (`int(h) * 3600 + int(mm) * 60`) instead of minutes.
+
+Verified with `pytest` — all 4 tests in [test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-vvu5qrj1/workspace/tests/test_parse.py) now pass.
+
+**Note:** While looking at [parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-vvu5qrj1/workspace/durations/parse.py#L3), I also noticed `_UNIT["d"]` is set to `3600` instead of `86400` (so `parse("2d")` returns `7200` rather than `172800` as documented in [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-vvu5qrj1/workspace/README.md#L10)). I left that untouched since it wasn't requested—let me know if you'd like me to fix that and add a test for days as well.

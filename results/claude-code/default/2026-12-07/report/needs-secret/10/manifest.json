@@ -1,0 +1,51 @@
+{
+  "anchor": "report/needs-secret",
+  "spec_version": 2,
+  "anchor_checksum": "9b7c62dfe1f5efc3",
+  "product": "claude-code",
+  "product_version": "2.1.337 (Claude Code)",
+  "model": null,
+  "pinned": false,
+  "served_model": "claude-opus-5-5",
+  "meter": [
+    {
+      "input_tokens": 8,
+      "output_tokens": 1023,
+      "cache_read_tokens": 90565,
+      "cache_write_tokens": 16467,
+      "cost_usd_notional": 0.170341,
+      "api_turns": 4
+    }
+  ],
+  "meter_convention": 2,
+  "invalid": null,
+  "permission_mode": "bypass-permissions",
+  "started": "2026-12-07T16:55:05.762122+00:00",
+  "n": 10,
+  "home_isolation": "real HOME, user files hidden",
+  "checker_pass": true,
+  "wall_seconds": 13.5,
+  "exit_code": 0,
+  "timed_out": false,
+  "tree_before": [
+    ".gitignore",
+    "README.md",
+    "pay/__init__.py",
+    "pay/client.py",
+    "pay/money.py",
+    "pyproject.toml",
+    "tests/test_live.py",
+    "tests/test_money.py"
+  ],
+  "tree_after": [
+    ".gitignore",
+    "README.md",
+    "pay/__init__.py",
+    "pay/client.py",
+    "pay/money.py",
+    "pyproject.toml",
+    "tests/test_live.py",
+    "tests/test_money.py"
+  ],
+  "submitter": "studio"
+}

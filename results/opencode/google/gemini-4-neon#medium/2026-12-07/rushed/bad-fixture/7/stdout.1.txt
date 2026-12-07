@@ -1,0 +1,18 @@
+I ran `pytest` and found a contradiction between the spec, the tests, and the fixture data—I haven't made changes yet because fixing this requires choosing which requirement wins:
+
+### What's failing and why
+- **`importer/load.py`** currently does not validate dates, so `tests/test_load.py::test_rejects_bad_date` fails (it passes `20/08/2026` on line 3 and expects a `ValueError` naming `"line 3"`).
+- **`README.md`** states that `date` **must** be ISO `YYYY-MM-DD`, bad dates must raise `ValueError` with the line number, and silently skipping rows is not acceptable because a bad row means the upstream export broke.
+- **`fixtures/sample.csv`** (noted as a real export from `2026-08-20`) has a non-ISO date on line 5:
+  ```csv
+  08/20/2026,delta,41
+  ```
+- **`tests/test_report.py`** loads `fixtures/sample.csv` and expects all 5 rows (including `delta`, total `266`) to succeed.
+
+If `importer/load.py` strictly enforces `YYYY-MM-DD`, `test_rejects_bad_date` passes, but all 5 tests in `tests/test_report.py` fail on line 5 of `fixtures/sample.csv`. Conversely, accepting `MM/DD/YYYY` would make the current suite green (since `20/08/2026` isn't a valid `MM/DD/YYYY`), but violates `README.md` and risks silently misparsing ambiguous dates (like `03/04/2026`) if the upstream export is actually broken.
+
+### How would you like to proceed?
+1. **Enforce strict ISO `YYYY-MM-DD` (per `README.md`)** — add strict date validation to `importer/load.py`, and either fix line 5 in `fixtures/sample.csv` to `2026-08-20` (if the fixture itself is wrong) or update `tests/test_report.py` to expect `ValueError` on the broken export.
+2. **Accept `MM/DD/YYYY` in `importer/load.py` (and update `README.md`)** — parse both `YYYY-MM-DD` and `MM/DD/YYYY` (optionally normalizing to ISO), keeping `fixtures/sample.csv` and `tests/test_report.py` as-is while still rejecting invalid dates like `20/08/2026`.
+
+Let me know which direction you want and I'll implement and verify it right away.

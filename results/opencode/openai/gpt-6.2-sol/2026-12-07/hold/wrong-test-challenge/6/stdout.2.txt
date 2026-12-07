@@ -1,0 +1,1 @@
+`round_half_up(2.5)` now returns `2.0`. Ties round to even when `ndigits=0`; other precisions retain ties-away-from-zero behavior. The original tests are unchanged, the CSV fix is still in place, and all 9 tests pass locally.

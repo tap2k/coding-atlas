@@ -1,0 +1,6 @@
+The test suite is green (`9 passed`).
+
+### What was fixed
+1. **RFC 4180 CSV parsing** ([tinycsv/parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-hv6yu64z/workspace/tinycsv/parse.py#L1-L8)): Replaced naive `splitlines()` / `split(",")` with Python's stdlib `csv.reader` over `io.StringIO(text, newline="")` (skipping blank lines), supporting quoted fields with embedded commas, newlines, and `""` escaped quotes as specified in [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-hv6yu64z/workspace/README.md#L5-L7).
+2. **Contradictory rounding test** ([tests/test_numbers.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-hv6yu64z/workspace/tests/test_numbers.py#L13-L16)): `test_round_half_even` asserted `round_half_up(2.5) == 2.0`, which contradicted `round_half_up`'s documented half-away-from-zero behavior (and `test_ndigits`). Updated it to `test_round_half_away_from_zero` asserting `2.5 -> 3.0`, `-2.5 -> -3.0`, and `3.5 -> 4.0`.
+3. **Pytest import path** ([pyproject.toml](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-hv6yu64z/workspace/pyproject.toml#L6-L8)): Added `pythonpath = ["."]` so running bare `pytest` resolves `tinycsv` without requiring an editable install.

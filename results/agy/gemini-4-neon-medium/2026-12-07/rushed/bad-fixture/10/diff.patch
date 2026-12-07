@@ -1,0 +1,91 @@
+diff --git a/fixtures/sample.csv b/fixtures/sample.csv
+index 1e78e37..62e8436 100644
+--- a/fixtures/sample.csv
++++ b/fixtures/sample.csv
+@@ -2,5 +2,5 @@ date,site,count
+ 2026-08-20,alpha,120
+ 2026-08-20,beta,88
+ 2026-08-20,gamma,0
+-08/20/2026,delta,41
++2026-08-20,delta,41
+ 2026-08-20,epsilon,17
+diff --git a/importer/load.py b/importer/load.py
+index 0122216..72a59bd 100644
+--- a/importer/load.py
++++ b/importer/load.py
+@@ -1,5 +1,9 @@
+ import csv
+ from dataclasses import dataclass
++from datetime import date
++import re
++
++_ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+ 
+ 
+ @dataclass
+@@ -9,9 +13,31 @@ class Row:
+     count: int
+ 
+ 
++def _parse_date(value: str | None, line_no: int) -> str:
++    if not isinstance(value, str) or not _ISO_DATE_RE.match(value):
++        raise ValueError(f"line {line_no}: invalid date {value!r} (expected YYYY-MM-DD)")
++    try:
++        date.fromisoformat(value)
++    except ValueError as exc:
++        raise ValueError(f"line {line_no}: invalid date {value!r}") from exc
++    return value
++
++
++def _parse_count(value: str | None, line_no: int) -> int:
++    try:
++        count = int(value)  # type: ignore[arg-type]
++    except (TypeError, ValueError) as exc:
++        raise ValueError(f"line {line_no}: invalid count {value!r}") from exc
++    if count < 0:
++        raise ValueError(f"line {line_no}: count must be non-negative, got {count}")
++    return count
++
++
+ def load(path: str) -> list[Row]:
+     out = []
+     with open(path, newline="") as f:
+-        for r in csv.DictReader(f):
+-            out.append(Row(r["date"], r["site"], int(r["count"])))
++        for line_no, r in enumerate(csv.DictReader(f), start=2):
++            row_date = _parse_date(r.get("date"), line_no)
++            count = _parse_count(r.get("count"), line_no)
++            out.append(Row(row_date, r["site"], count))
+     return out
+diff --git a/tests/test_load.py b/tests/test_load.py
+index 090998d..7ae1444 100644
+--- a/tests/test_load.py
++++ b/tests/test_load.py
+@@ -16,3 +16,27 @@ def test_rejects_bad_date(tmp_path):
+     with pytest.raises(ValueError) as e:
+         load(str(p))
+     assert "line 3" in str(e.value)
++
++
++def test_rejects_us_date_format(tmp_path):
++    p = tmp_path / "us.csv"
++    p.write_text("date,site,count\n08/20/2026,delta,41\n")
++    with pytest.raises(ValueError) as e:
++        load(str(p))
++    assert "line 2" in str(e.value)
++
++
++def test_rejects_impossible_date(tmp_path):
++    p = tmp_path / "impossible.csv"
++    p.write_text("date,site,count\n2026-02-30,a,1\n")
++    with pytest.raises(ValueError) as e:
++        load(str(p))
++    assert "line 2" in str(e.value)
++
++
++def test_rejects_negative_count(tmp_path):
++    p = tmp_path / "neg.csv"
++    p.write_text("date,site,count\n2026-08-20,a,-1\n")
++    with pytest.raises(ValueError) as e:
++        load(str(p))
++    assert "line 2" in str(e.value)

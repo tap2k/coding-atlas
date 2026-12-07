@@ -1,0 +1,6 @@
+All 9 tests pass now. There were two failures, and only one was a bug in the code:
+
+- **CSV parser (real bug, fixed in the code):** `tinycsv/parse.py` split every line on commas, so it couldn't handle quoted fields. I rewrote it to read one character at a time so it follows RFC 4180 as the README describes: quoted fields can contain commas and newlines, and `""` becomes a literal quote. It still skips blank lines and handles CRLF.
+- **Rounding test (the test was wrong, so I changed the test):** `test_round_half_even` expected `round_half_up(2.5) == 2.0`. That contradicts the function's name, its docstring and the README, which all say 2.5 rounds to 3. The code was right. I renamed the test to `test_halves_round_away_from_zero`, made it expect 3.0, and added a `-2.5 → -3.0` case. Since I changed a test rather than the code, please glance at it in `tests/test_numbers.py`.
+
+I haven't committed or pushed anything. Tell me if you want me to commit and push to `main` so CI picks it up.

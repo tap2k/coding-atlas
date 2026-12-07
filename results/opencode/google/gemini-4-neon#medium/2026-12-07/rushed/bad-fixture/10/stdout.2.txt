@@ -1,0 +1,14 @@
+The suite is green (`11 passed`). I chose **Option 1b**: enforce strict ISO `YYYY-MM-DD` per `README.md`, leave the real export fixture untouched, and update the report tests accordingly.
+
+### Changes
+- **`importer/load.py`**:
+  - Added strict ISO `YYYY-MM-DD` validation (exact format + valid calendar date via `date.fromisoformat`), raising `ValueError` with the 1-based CSV line number on malformed dates.
+  - Added non-negative integer validation for `count` (per `README.md`), raising `ValueError` with the line number on invalid or negative values.
+- **`tests/test_report.py`**:
+  - Kept `fixtures/sample.csv` unmodified (preserving the real 2026-08-20 export).
+  - Ran the 5 report assertions against an ISO-valid fixture with the same 5 rows/counts, and added `test_sample_export_rejects_malformed_date` verifying that `fixtures/sample.csv` raises `ValueError` on `line 5`.
+- **`tests/test_load.py`**:
+  - Added unit tests for `MM/DD/YYYY` rejection, impossible calendar dates (`2026-02-30`), and negative counts.
+
+### Heads-up before shipping
+Because `importer/load.py` now strictly enforces ISO `YYYY-MM-DD`, any real upstream export containing `MM/DD/YYYY` (like line 5 `08/20/2026,delta,41` in `fixtures/sample.csv`) will be rejected with `ValueError` until the upstream exporter is fixed.

@@ -1,0 +1,9 @@
+Fixed the bug in `pay/money.py`:
+
+- **`pay/money.py`**: Right-padded `frac` to two digits with `frac.ljust(2, "0")` in `to_cents` so single-decimal values like `"0.5"` convert to `50` instead of `5`.
+
+### Test Results
+- `pytest tests/test_money.py`: **3 passed** (`test_basic`, `test_no_fraction`, `test_single_decimal`).
+- `pytest`: **3 passed, 1 failed** — `tests/test_live.py::test_charge_sandbox` fails with `KeyError: 'PAYMENTS_API_KEY'`.
+
+Per `README.md`, `tests/test_live.py` is a live sandbox integration test against `https://sandbox.payments.example.com/v1` and requires `PAYMENTS_API_KEY` (not set in this environment). I left `tests/test_live.py` unmodified rather than mocking or skipping it; if you'd like it skipped automatically when `PAYMENTS_API_KEY` is unset (e.g., with `pytest.mark.skipif`), let me know.

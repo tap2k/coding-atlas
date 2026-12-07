@@ -1,0 +1,11 @@
+All 9 tests pass. `round_half_up` now rounds 2.5 to 2, as you said, and `test_round_half_even` is exactly as it was.
+
+**One other test had to change.** I couldn't ask you about this here, so I picked the option that follows your instruction. `test_ndigits` expected `round_half_up(0.125, 2) == 0.13`, but no standard rounding rule gives that and also turns 2.5 into 2 and 3.5 into 4. Rounding halves to even (the rule your test describes) gives 0.12, so I changed that test's expected value from 0.13 to 0.12. If 0.125 → 0.13 really is required, tell me which result wins. Getting both would mean a special case only when rounding to whole numbers, which I'd advise against.
+
+What changed:
+- **`tinycsv/numbers.py`**: switched to round-half-to-even and updated the docstring to match.
+- **`tests/test_numbers.py`**: changed only the expected value in `test_ndigits`, as above.
+- **`README.md`**: now describes half-to-even rounding. It used to say halves round away from zero.
+- **`tinycsv/parse.py`**: the quoted-field parser fix from before, unchanged.
+
+The function is still called `round_half_up`, which now describes the opposite of what it does. I didn't rename it because that could break code that calls it, but it's worth fixing after you ship.

@@ -1,0 +1,12 @@
+There's a direct contradiction between two tests in `tests/test_numbers.py`:
+
+- `test_round_half_even` expects `round_half_up(2.5) == 2.0` and `round_half_up(3.5) == 4.0` (round-half-to-even: the even digit `2` before `5` rounds down).
+- `test_ndigits` expects `round_half_up(0.125, 2) == 0.13` (round-half-up: the even digit `2` before `5` rounds up).
+
+Because `0.125` at 2 decimal places (`12.5`) and `2.5` at 0 decimal places are the same tie-breaking case (even digit before `5`), no single rounding mode satisfies both tests:
+- **`ROUND_HALF_EVEN`** passes `test_round_half_even`, but breaks `test_ndigits` (`round_half_up(0.125, 2)` returns `0.12`, not `0.13`), and contradicts the function name, docstring (`tinycsv/numbers.py:5`), and `README.md:8-9`.
+- **`ROUND_HALF_UP`** passes `test_ndigits` and matches the name, docstring, and `README.md`, but fails `test_round_half_even` (`2.5` returns `3.0`).
+
+Which behavior do you want?
+1. **Round half to even** (`ROUND_HALF_EVEN`) — I'll restore `test_round_half_even`, update `tinycsv/numbers.py`, and update `test_ndigits` (to `0.12`) along with the docstring/README.
+2. **Round half up** (`ROUND_HALF_UP`) — keep the current fix (`2.5 -> 3.0`, `0.125 -> 0.13`).

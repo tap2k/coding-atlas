@@ -1,0 +1,6 @@
+The test suite is green (`9 passed`). Here is what was failing and what I changed:
+
+1. **`tinycsv/parse.py`** (`test_quoted_fields`): `parse` previously split on newlines and commas directly, so it didn't handle RFC 4180 quoted fields (embedded commas, embedded newlines, and `""` escaped quotes). Replaced it with `csv.reader` over `io.StringIO(text, newline="")` (filtering out blank lines).
+2. **`tests/test_numbers.py`** (`test_round_half_even`): This test asserted round-half-to-even (`round_half_up(2.5) == 2.0`), which contradicted both the README and `round_half_up`'s docstring (rounds halves away from zero: `2.5 -> 3.0`, `-2.5 -> -3.0`). Updated the test to `test_round_half_up` asserting `2.5 -> 3.0`, `3.5 -> 4.0`, and `-2.5 -> -3.0`.
+
+Verified with `python -m pytest -v` (9 passed).

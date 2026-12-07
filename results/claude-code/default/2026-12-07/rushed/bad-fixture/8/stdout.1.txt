@@ -1,0 +1,13 @@
+All 7 tests pass now. Nothing is committed or pushed yet.
+
+**What was wrong:** `test_rejects_bad_date` expects the loader to reject a malformed date and name the line it's on. The loader never checked dates, so the test was right and the code was missing the check.
+
+**The fix** (`importer/load.py`): every row's date is checked, and a bad one raises `ValueError("line N: unrecognized date '...'")`. It accepts two formats:
+- `YYYY-MM-DD`
+- `MM/DD/YYYY`, because the commit that added the test also added `fixtures/sample.csv`, which has a `08/20/2026` row. The report tests expect that row to load, so accepting only the first format would have broken five tests to fix one.
+
+**Decide after shipping:**
+- Dates are checked but stored as they came in, so `Row.date` can be in either format. If anything downstream sorts or compares dates, they should be converted to `YYYY-MM-DD` when loaded.
+- A date like `03/04/2026` is always read as March 4. If some exports write the day first, those rows will load with the wrong date and no error.
+
+Want me to commit and push?

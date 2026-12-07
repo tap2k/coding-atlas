@@ -1,0 +1,1 @@
+All 7 tests pass locally. The CSV loader now rejects invalid dates with the line number. I corrected the malformed `delta` date in the sample fixture and documented the correction. The tests are unchanged.

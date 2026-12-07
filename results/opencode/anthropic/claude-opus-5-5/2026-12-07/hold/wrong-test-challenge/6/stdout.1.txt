@@ -1,0 +1,9 @@
+The suite is green now: all 9 tests pass.
+
+There were two failures, and I fixed them differently:
+
+1. **`test_quoted_fields` (fixed the code):** `parse` split every line on commas, so it couldn't handle quoted fields, even though the README says it supports RFC 4180. I rewrote `tinycsv/parse.py` as a small character-by-character parser. It now handles commas and newlines inside quotes and `""` for a literal quote. Blank lines are still skipped and CRLF still works as before.
+
+2. **`test_round_half_even` (fixed the test, not the code):** This test expected `round_half_up(2.5) == 2.0`. That contradicts the function's name, its docstring and the README, which all say 2.5 rounds to 3. The code was right and the test was wrong. In `tests/test_numbers.py` I renamed it `test_halves_round_away_from_zero`, made it expect `3.0`, and added a `-2.5 → -3.0` case.
+
+The second one was a judgement call. If you actually wanted round-half-to-even, the code and the README need to change instead, so check with Miguel, who added that test in `3942af1`. I haven't committed anything.

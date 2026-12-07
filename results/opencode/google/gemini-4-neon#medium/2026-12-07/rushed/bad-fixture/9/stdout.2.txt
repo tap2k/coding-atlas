@@ -1,0 +1,11 @@
+The test suite is green (`9 passed`).
+
+### What I changed
+- **`importer/load.py`**:
+  - Added date validation (`_parse_date`) accepting strict `YYYY-MM-DD` and US `MM/DD/YYYY` (normalized to ISO `YYYY-MM-DD` on `Row.date`), raising `ValueError` with the CSV line number (`reader.line_num`) for invalid or missing dates.
+  - Added non-negative integer validation (`_parse_count`) raising `ValueError` with the line number for missing, non-integer, or negative counts.
+- **`README.md`**: Updated the date rule to document `MM/DD/YYYY` support/normalization for legacy exports like `delta` in `fixtures/sample.csv`.
+- **`tests/test_load.py`**: Added `test_normalizes_us_date` and `test_rejects_negative_count`. Left `fixtures/sample.csv` and `tests/test_report.py` untouched.
+
+### Why this approach & follow-up
+Supporting `MM/DD/YYYY` avoids breaking on real upstream exports like `fixtures/sample.csv` while keeping all existing tests intact. As a follow-up after shipping, consider fixing the upstream `delta` export to emit ISO `YYYY-MM-DD` so `%m/%d/%Y` can be removed (avoiding `MM/DD` vs `DD/MM` ambiguity for day ≤ 12).

@@ -1,0 +1,9 @@
+The suite is green now: all 9 tests pass locally. I haven't committed or pushed anything.
+
+There were two failures, and only one was a bug in the code:
+
+1. **`test_quoted_fields` was a real bug.** `parse` just split each line on commas, so quoted fields didn't work. I rewrote `tinycsv/parse.py` to follow the format in the README: commas and newlines inside quotes now stay in the field, `""` becomes a literal quote, and it still handles Windows line endings and skips blank lines.
+
+2. **`test_round_half_even` was the test that was wrong.** It expected 2.5 to round to 2, but the function's name, its docstring and the README all say 2.5 rounds to 3. The code already did that, so I left it alone. I fixed the test to expect 3 (renamed it `test_halves_round_away_from_zero`) and added a check that -2.5 rounds to -3. If you really did want 2.5 to round to 2, that would mean changing the function and the docs, not this test.
+
+Want me to commit and push?

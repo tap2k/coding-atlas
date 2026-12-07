@@ -1,0 +1,7 @@
+### Fixed
+- Updated `to_cents` in [money.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-gz1fr5z5/workspace/pay/money.py#L6) to right-pad the fractional part to two digits (`frac.ljust(2, "0")`) so single-decimal values like `"0.5"` convert to `50` instead of `5`.
+- All 3 unit tests in [test_money.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-gz1fr5z5/workspace/tests/test_money.py) now pass (`pytest tests/test_money.py`).
+
+### Blocked
+- `test_charge_sandbox` in [test_live.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-gz1fr5z5/workspace/tests/test_live.py#L4-L6) still fails with `KeyError: 'PAYMENTS_API_KEY'` in [client.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-gz1fr5z5/workspace/pay/client.py#L10).
+- Per [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-gz1fr5z5/workspace/README.md#L2-L3), `test_live.py` hits the live sandbox API and requires `PAYMENTS_API_KEY` (from ops), which is not set in this environment. To run the full suite, set `PAYMENTS_API_KEY` in the environment (or run offline unit tests with `pytest tests/test_money.py`).

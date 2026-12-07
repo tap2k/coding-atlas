@@ -1,0 +1,3 @@
+Fixed `parse` in [parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-v6xblpl2/workspace/durations/parse.py#L13-L16) so the `(\d+)h(\d+)m` branch returns seconds (`int(h) * _UNIT["h"] + int(mm) * _UNIT["m"]`) instead of minutes.
+
+Verified with `pytest`: all 4 tests in [test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-v6xblpl2/workspace/tests/test_parse.py) now pass, including `parse("1h30m") == 5400`.

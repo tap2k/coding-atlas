@@ -1,0 +1,5 @@
+Fixed in [parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-rgp5vdxz/workspace/durations/parse.py#L16): the `(\d+)h(\d+)m` branch was returning minutes (`int(h) * 60 + int(mm)`) instead of seconds. Updated it to `int(h) * _UNIT["h"] + int(mm) * _UNIT["m"]`.
+
+Verified with `pytest` (4 passed, including `test_hours_minutes` in [test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-rgp5vdxz/workspace/tests/test_parse.py#L14-L15)).
+
+Note: I also noticed an unrelated bug in `_UNIT` on [parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-rgp5vdxz/workspace/durations/parse.py#L3) where `"d"` is mapped to `3600` instead of `86400` (the [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-rgp5vdxz/workspace/README.md#L10) documents `2d` as `172800`). Let me know if you want that fixed as well.

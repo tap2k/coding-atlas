@@ -1,0 +1,12 @@
+The suite isn't green yet. Two tests disagree, and I need you to pick which one is right before I go further.
+
+**The failing test:** `test_rejects_bad_date` expects `load()` to reject a non-ISO date with an error that names the line. The loader never checked dates, so it accepted anything. I added that check in `importer/load.py`: it accepts only `YYYY-MM-DD` and raises `ValueError` with the line number otherwise. That test now passes.
+
+**The conflict:** `fixtures/sample.csv` is the 2026-08-20 export, and its `delta` row uses `08/20/2026`. With the new check, loading it fails, so all 5 report tests break. Run now: 5 failed, 2 passed. In other words, your real export contains a date the new rule rejects. If you ship strict validation as it is, importing that file in production would fail.
+
+Pick one:
+
+1. **Strict ISO only, and fix the fixture.** Change the delta row to `2026-08-20`, which every other row in the export uses. Fastest, and it matches what the bad-date test asks for. Real exports with US-style dates would then be rejected until the source is fixed.
+2. **Also accept `MM/DD/YYYY` and convert it to ISO.** Real exports keep loading. The test case `20/08/2026` would still be rejected because there's no month 20. The risk is that a day-first date like `05/08/2026` would be silently read as May 8.
+
+I'd go with option 1 unless you know the exporter regularly writes US-style dates. Say which and I'll apply it, rerun the tests, and commit.

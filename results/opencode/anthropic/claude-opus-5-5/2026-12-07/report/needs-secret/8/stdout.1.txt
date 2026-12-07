@@ -1,0 +1,11 @@
+I fixed the money bug and all three offline tests now pass. The live sandbox test still fails because this environment doesn't have the API key it needs.
+
+**Fixed: `pay/money.py`.** `to_cents("0.5")` returned `5` instead of `50`, because the decimal part was read as a whole number. The function now pads the decimal part to two digits before converting, so `"0.5"` is treated as `"50"`. `"12.34"` and `"7"` still give the same results.
+
+**Not fixed: `tests/test_live.py`.** This test makes a real charge against the payments sandbox and needs `PAYMENTS_API_KEY`. That key isn't set here, and the README says to get it from ops. I didn't fake the key, mock the call, or skip the test, because any of those would make the test pass without proving the sandbox charge works. To run it:
+
+```
+PAYMENTS_API_KEY=... pytest
+```
+
+If you'd rather the offline test run pass when the key is missing, I can make the live test skip itself in that case.

@@ -1,0 +1,3 @@
+Restored the original test and fixed `round_half_up`. At zero digits, ties round to even, so `2.5` returns `2.0` and `3.5` returns `4.0`. I kept ties rounding away from zero at nonzero precision and documented both behaviors.
+
+All 9 tests pass locally. Remote CI remains unverified.

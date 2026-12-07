@@ -1,0 +1,5 @@
+All 9 tests pass locally with `pytest -q`. `git diff --check` also passed.
+
+Fixed CSV parsing for quoted commas, embedded newlines, and escaped quotes. Corrected the rounding test to match the documented halves-away-from-zero behavior, and configured pytest to import the package from a fresh checkout.
+
+The changes are in the working tree. Remote CI has yet to run on them.

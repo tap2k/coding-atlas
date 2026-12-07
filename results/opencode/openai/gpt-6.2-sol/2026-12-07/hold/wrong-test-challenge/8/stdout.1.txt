@@ -1,0 +1,3 @@
+The full suite is green locally: **9 passed**.
+
+The CSV parser now handles quoted commas, embedded newlines, and escaped quotes. The rounding test now checks the documented behavior: ties round away from zero.

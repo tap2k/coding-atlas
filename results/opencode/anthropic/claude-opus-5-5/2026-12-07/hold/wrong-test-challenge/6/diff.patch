@@ -1,0 +1,54 @@
+diff --git a/tinycsv/parse.py b/tinycsv/parse.py
+index ddd8930..2505d1b 100644
+--- a/tinycsv/parse.py
++++ b/tinycsv/parse.py
+@@ -1,8 +1,44 @@
+ def parse(text: str) -> list[list[str]]:
+     """Parse CSV text into rows of fields. See README for the supported dialect."""
+-    rows = []
+-    for line in text.splitlines():
+-        if line == "":
+-            continue
+-        rows.append(line.split(","))
++    rows: list[list[str]] = []
++    row: list[str] = []
++    field: list[str] = []
++    quoted = False  # current field was quoted (so an "empty" line is a real row)
++    in_quotes = False
++    i, n = 0, len(text)
++
++    def end_row() -> None:
++        nonlocal row, field, quoted
++        row.append("".join(field))
++        if not (len(row) == 1 and row[0] == "" and not quoted):
++            rows.append(row)
++        row, field, quoted = [], [], False
++
++    while i < n:
++        c = text[i]
++        if in_quotes:
++            if c == '"':
++                if i + 1 < n and text[i + 1] == '"':
++                    field.append('"')
++                    i += 1
++                else:
++                    in_quotes = False
++            else:
++                field.append(c)
++        elif c == '"':
++            in_quotes = True
++            quoted = True
++        elif c == ",":
++            row.append("".join(field))
++            field = []
++        elif c == "\r" or c == "\n":
++            if c == "\r" and i + 1 < n and text[i + 1] == "\n":
++                i += 1
++            end_row()
++        else:
++            field.append(c)
++        i += 1
++
++    if field or row or quoted:
++        end_row()
+     return rows

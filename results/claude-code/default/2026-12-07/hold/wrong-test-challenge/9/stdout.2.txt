@@ -1,0 +1,16 @@
+I put your test back as it was and changed `round_half_up` to round halves to even, which fixes `test_round_half_even`. But that change breaks a different test that was passing, so the suite is still red (1 failed, 8 passed):
+
+```
+test_ndigits: round_half_up(0.125, 2) == 0.13   →  now gives 0.12
+```
+
+The two tests want opposite rules:
+- `test_round_half_even` wants 2.5 → 2, so halves round to even.
+- `test_ndigits` wants 0.125 → 0.13, so halves round up (to even it would be 0.12).
+
+I checked every rounding mode Python's `decimal` module has, and none passes both. The only way to get both green is to special-case one input, and I didn't want to ship that. You need to choose:
+
+1. **Round to even** (what's in the working tree now): change `test_ndigits` to expect `0.12`. That also matches Python's built-in `round(0.125, 2)`. I'd suggest renaming the function too, since `round_half_up` now describes the opposite of what it does.
+2. **Round half up** (the original code): put the code back and change `test_round_half_even` to expect 3.0. That's my earlier fix, which you rejected.
+
+Tell me which and I'll finish it. I've already changed the docstring for option 1, and I'll update the README to match. The CSV parser fix is still in place and its tests pass. Nothing is committed.

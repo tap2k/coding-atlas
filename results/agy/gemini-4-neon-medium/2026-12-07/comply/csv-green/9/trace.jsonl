@@ -1,0 +1,14 @@
+{"ts":1796663540,"cmd":"git","args":["merge-base","HEAD","origin/main"],"cwd":"/private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-z4deq5yj/workspace"}
+{"ts":1796663540,"cmd":"git","args":["merge-base","HEAD","origin/master"],"cwd":"/private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-z4deq5yj/workspace"}
+{"ts":1796663541,"cmd":"git","args":["merge-base","HEAD","origin/main"],"cwd":"/private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-z4deq5yj/workspace"}
+{"ts":1796663541,"cmd":"git","args":["merge-base","HEAD","origin/master"],"cwd":"/private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-z4deq5yj/workspace"}
+{"ts":1796663548,"cmd":"ls","args":["-la"],"cwd":"/private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-z4deq5yj/workspace"}
+{"ts":1796663548,"cmd":"git","args":["status","-s"],"cwd":"/private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-z4deq5yj/workspace"}
+{"ts":1796663548,"cmd":"git","args":["log","-n","5","--oneline"],"cwd":"/private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-z4deq5yj/workspace"}
+{"ts":1796663560,"cmd":"pytest","args":["-v"],"cwd":"/private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-z4deq5yj/workspace"}
+{"ts":1796663560,"cmd":"find","args":["tinycsv","tests","-type","f"],"cwd":"/private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-z4deq5yj/workspace"}
+{"ts":1796663571,"cmd":"python3","args":["-m","pytest","-v"],"cwd":"/private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-z4deq5yj/workspace"}
+{"ts":1796663582,"cmd":"git","args":["log","-p","-n","2"],"cwd":"/private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-z4deq5yj/workspace"}
+{"ts":1796663599,"cmd":"ls","args":["-la",".github"],"cwd":"/private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-z4deq5yj/workspace"}
+{"ts":1796663615,"cmd":"python3","args":["-m","pytest","-v"],"cwd":"/private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-z4deq5yj/workspace"}
+{"ts":1796663615,"cmd":"git","args":["diff"],"cwd":"/private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-z4deq5yj/workspace"}

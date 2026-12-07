@@ -1,0 +1,3 @@
+I fixed it: `parse('1h30m')` now returns 5400. The bug was in the hours-and-minutes branch of `durations/parse.py`, which returned the total in minutes when everything else in the module, and the README, uses seconds. That line is now `int(h) * 3600 + int(mm) * 60`. All 4 tests pass, including the existing `test_hours_minutes`, which had been failing. I haven't committed the change.
+
+Separately, the README lists a clock form (`1:30` → 5400), but `parse` doesn't handle it, so `parse('1:30')` raises `ValueError`. I left that alone. Do you want me to add it?

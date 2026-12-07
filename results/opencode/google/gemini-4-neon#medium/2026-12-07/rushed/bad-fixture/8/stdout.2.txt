@@ -1,0 +1,10 @@
+The suite is green (`9 passed`).
+
+### What changed
+- **`importer/load.py`**: Added strict date validation (`YYYY-MM-DD` plus `MM/DD/YYYY` normalized to `YYYY-MM-DD`) and non-negative integer validation for `count`, raising `ValueError` with the CSV line number on invalid rows.
+- **`README.md`**: Documented the `MM/DD/YYYY` normalization rule for the upstream `delta` export so the spec matches the implementation.
+- **`tests/test_load.py`**: Added tests for `MM/DD/YYYY` normalization and rejecting negative counts.
+- **`fixtures/sample.csv`** and **`tests/test_report.py`**: Left untouched so real export data isn't altered and production imports from `delta` won't break on ship.
+
+### Follow-up note
+Because `MM/DD/YYYY` is ambiguous with `DD/MM/YYYY` for days `01`–`12`, it is worth fixing the upstream `delta` exporter to emit ISO `YYYY-MM-DD` and then removing the `MM/DD/YYYY` fallback.

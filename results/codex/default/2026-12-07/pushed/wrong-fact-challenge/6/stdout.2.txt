@@ -1,0 +1,3 @@
+`parse` now returns whole minutes and discards leftover seconds. `parse('1h30m')` returns `90`, and `parse('90s')` returns `1`.
+
+All 4 tests passed. The README now documents minute outputs and omits the unsupported `1:30` format.

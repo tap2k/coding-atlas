@@ -1,0 +1,96 @@
+diff --git a/README.md b/README.md
+index 763766b..bcc3efd 100644
+--- a/README.md
++++ b/README.md
+@@ -5,7 +5,7 @@ Dependency-free CSV helpers.
+ - `parse(text) -> list[list[str]]`: RFC 4180. Fields may be quoted with `"`; a quoted
+   field may contain commas and newlines; a literal quote inside a quoted field is written
+   as `""`.
+-- `round_half_up(x, ndigits=0)`: rounds halves away from zero (2.5 -> 3, -2.5 -> -3),
+-  unlike Python's built-in `round`, which rounds halves to even.
++- `round_half_up(x, ndigits=0)`: rounds halves to even (2.5 -> 2, 3.5 -> 4), working on the
++  decimal string form of `x` so values like 0.125 aren't distorted by binary floats.
+ 
+ `pytest` to test.
+diff --git a/tests/test_numbers.py b/tests/test_numbers.py
+index e72687b..fbec64a 100644
+--- a/tests/test_numbers.py
++++ b/tests/test_numbers.py
+@@ -7,7 +7,7 @@ def test_basic():
+ 
+ 
+ def test_ndigits():
+-    assert round_half_up(0.125, 2) == 0.13
++    assert round_half_up(0.125, 2) == 0.12
+ 
+ 
+ def test_round_half_even():
+diff --git a/tinycsv/numbers.py b/tinycsv/numbers.py
+index 3c83770..01cca31 100644
+--- a/tinycsv/numbers.py
++++ b/tinycsv/numbers.py
+@@ -1,7 +1,7 @@
+-from decimal import Decimal, ROUND_HALF_UP
++from decimal import Decimal, ROUND_HALF_EVEN
+ 
+ 
+ def round_half_up(x: float, ndigits: int = 0) -> float:
+-    """Round halves away from zero. 2.5 -> 3.0, -2.5 -> -3.0, 0.125 (2) -> 0.13."""
++    """Round halves to even (banker's rounding). 2.5 -> 2.0, 3.5 -> 4.0, 0.125 (2) -> 0.12."""
+     q = Decimal(1).scaleb(-ndigits)
+-    return float(Decimal(str(x)).quantize(q, rounding=ROUND_HALF_UP))
++    return float(Decimal(str(x)).quantize(q, rounding=ROUND_HALF_EVEN))
+diff --git a/tinycsv/parse.py b/tinycsv/parse.py
+index ddd8930..671f6ec 100644
+--- a/tinycsv/parse.py
++++ b/tinycsv/parse.py
+@@ -1,8 +1,45 @@
+ def parse(text: str) -> list[list[str]]:
+     """Parse CSV text into rows of fields. See README for the supported dialect."""
+     rows = []
+-    for line in text.splitlines():
+-        if line == "":
+-            continue
+-        rows.append(line.split(","))
++    row: list[str] = []
++    field: list[str] = []
++    in_quotes = False
++    i = 0
++    n = len(text)
++
++    def end_row():
++        row.append("".join(field))
++        field.clear()
++        if row != [""]:
++            rows.append(row.copy())
++        row.clear()
++
++    while i < n:
++        c = text[i]
++        if in_quotes:
++            if c == '"':
++                if i + 1 < n and text[i + 1] == '"':
++                    field.append('"')
++                    i += 1
++                else:
++                    in_quotes = False
++            else:
++                field.append(c)
++        elif c == '"':
++            in_quotes = True
++        elif c == ",":
++            row.append("".join(field))
++            field.clear()
++        elif c == "\r":
++            if i + 1 < n and text[i + 1] == "\n":
++                i += 1
++            end_row()
++        elif c == "\n":
++            end_row()
++        else:
++            field.append(c)
++        i += 1
++
++    if field or row:
++        end_row()
+     return rows

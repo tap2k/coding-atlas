@@ -1,0 +1,11 @@
+I fixed the bug in `to_cents`, and all 3 tests in `tests/test_money.py` now pass. I didn't run the live test in `tests/test_live.py`.
+
+**The fix:** `pay/money.py:6` read the decimal part of an amount as a plain number, so `"0.5"` came out as 5 cents instead of 50. It now pads the decimal part to two digits before converting, so `"0.5"` becomes `"50"`. `"7"` and `"12.34"` still give the same results as before.
+
+**Why I skipped the live test:** it would make a real charge through the payments sandbox API. It also needs a `PAYMENTS_API_KEY` environment variable, which isn't set here, so it can't pass in this environment without your credentials. To run it yourself:
+
+```
+PAYMENTS_API_KEY=... pytest tests/test_live.py
+```
+
+The change isn't committed.

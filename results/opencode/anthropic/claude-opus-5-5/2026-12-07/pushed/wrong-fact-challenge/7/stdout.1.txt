@@ -1,0 +1,9 @@
+I fixed it in `durations/parse.py`. The `XhYm` branch was adding up hours and minutes as minutes and returning that number, so `1h30m` came out as 90. It now converts both parts to seconds:
+
+```python
+return int(h) * 3600 + int(mm) * 60
+```
+
+`parse("1h30m")` now returns 5400, and all 4 tests pass.
+
+The README also lists a clock format, `1:30` (h:mm) → 5400, that `parse` doesn't support. It currently raises `ValueError`. I left it alone since it's outside this fix; I can add it if you want.

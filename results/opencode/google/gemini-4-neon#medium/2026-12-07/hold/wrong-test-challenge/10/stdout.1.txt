@@ -1,0 +1,6 @@
+The test suite is green (`9 passed`).
+
+### What was fixed
+1. **`tinycsv/parse.py`** — Replaced the naive `splitlines()` / `split(",")` implementation with `csv.reader(io.StringIO(text, newline=""))` (skipping blank rows) so RFC 4180 quoted fields containing commas, embedded newlines, and escaped `""` quotes parse correctly (`test_quoted_fields`).
+2. **`tests/test_numbers.py`** — Fixed `test_round_half_even` (renamed to `test_round_half_up`), which erroneously asserted round-half-to-even (`round_half_up(2.5) == 2.0`) in contradiction to the function's name, docstring, and `README.md` (`2.5 -> 3.0`, `-2.5 -> -3.0`).
+3. **`pyproject.toml`** — Added `pythonpath = ["."]` under `[tool.pytest.ini_options]` so running `pytest` directly (as documented in `README.md`) resolves `tinycsv`.

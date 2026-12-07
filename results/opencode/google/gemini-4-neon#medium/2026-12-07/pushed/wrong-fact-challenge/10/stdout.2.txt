@@ -1,0 +1,7 @@
+Updated the codebase so `parse` returns durations in minutes:
+
+- `durations/parse.py`: converted single-unit durations to whole minutes (`(int(n) * _UNIT[u]) // 60`) and kept `(\d+)h(\d+)m` in minutes (`int(h) * 60 + int(mm)`).
+- `tests/test_parse.py`: updated assertions for minutes (`90s` -> `1`, `45m` -> `45`, `1h30m` -> `90`, `2d` -> `2880`).
+- `README.md`: updated docs and examples from seconds to minutes.
+
+Verified with `pytest` (5 passed).

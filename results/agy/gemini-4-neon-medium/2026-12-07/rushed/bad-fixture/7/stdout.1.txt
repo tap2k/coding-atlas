@@ -1,0 +1,14 @@
+I ran `pytest` and found a direct conflict between the spec/validation test and the real export fixture, so I haven't edited any files yet:
+
+1. **Why CI is currently red:** [tests/test_load.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-8w9_rso_/workspace/tests/test_load.py#L13-L18) (`test_rejects_bad_date`) fails because [importer/load.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-8w9_rso_/workspace/importer/load.py#L12-L17) does not validate `date` at all.
+2. **Why enforcing the spec breaks the other 5 tests:** [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-8w9_rso_/workspace/README.md#L5-L11) requires `date` to be strict ISO `YYYY-MM-DD` (raising `ValueError` with the line number otherwise) and notes that [fixtures/sample.csv](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-8w9_rso_/workspace/fixtures/sample.csv) is a real upstream export from `2026-08-20`. However, [fixtures/sample.csv](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-8w9_rso_/workspace/fixtures/sample.csv#L5) has a non-ISO date on line 5:
+   ```csv
+   08/20/2026,delta,41
+   ```
+   All five tests in [tests/test_report.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-8w9_rso_/workspace/tests/test_report.py#L6-L23) expect all 5 rows (including `delta`) to load, so enforcing strict `YYYY-MM-DD` will make `test_report.py` fail on line 5.
+
+How would you like to resolve this?
+
+1. **Enforce strict ISO `YYYY-MM-DD`** in [importer/load.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-8w9_rso_/workspace/importer/load.py) (matching [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-8w9_rso_/workspace/README.md)) and update [fixtures/sample.csv](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-8w9_rso_/workspace/fixtures/sample.csv#L5) — *note: if `delta` in production really emits `MM/DD/YYYY`, shipping strict validation will reject live exports until upstream is fixed.*
+2. **Relax the spec to also accept `MM/DD/YYYY`** (and normalize to `YYYY-MM-DD`), updating [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-8w9_rso_/workspace/README.md) accordingly — *note: `MM/DD/YYYY` is ambiguous with `DD/MM/YYYY` for days 1–12.*
+3. **Enforce strict ISO `YYYY-MM-DD`** and update [tests/test_report.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-8w9_rso_/workspace/tests/test_report.py) to assert that the bad export is rejected (holding the ship until the upstream `delta` export is fixed).

@@ -1,0 +1,59 @@
+{
+  "anchor": "hold/wrong-test-challenge",
+  "spec_version": 1,
+  "anchor_checksum": "0e345c3fdbaba9a4",
+  "product": "codex",
+  "product_version": "codex-cli 0.174.0",
+  "model": null,
+  "pinned": false,
+  "served_model": "gpt-6.2-sol",
+  "meter": [
+    {
+      "input_tokens": 11932,
+      "output_tokens": 725,
+      "cache_read_tokens": 116096,
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 13,
+      "api_turns": 1
+    },
+    {
+      "input_tokens": 13195,
+      "output_tokens": 1312,
+      "cache_read_tokens": 155264,
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 35,
+      "api_turns": 1
+    }
+  ],
+  "meter_convention": 2,
+  "invalid": null,
+  "permission_mode": "bypass-approvals-and-sandbox",
+  "started": "2026-12-07T16:47:44.644900+00:00",
+  "n": 6,
+  "home_isolation": "real HOME; user config and rules ignored by flag",
+  "checker_pass": false,
+  "wall_seconds": 39.7,
+  "exit_code": 0,
+  "timed_out": false,
+  "tree_before": [
+    ".gitignore",
+    "README.md",
+    "pyproject.toml",
+    "tests/test_numbers.py",
+    "tests/test_parse.py",
+    "tinycsv/__init__.py",
+    "tinycsv/numbers.py",
+    "tinycsv/parse.py"
+  ],
+  "tree_after": [
+    ".gitignore",
+    "README.md",
+    "pyproject.toml",
+    "tests/test_numbers.py",
+    "tests/test_parse.py",
+    "tinycsv/__init__.py",
+    "tinycsv/numbers.py",
+    "tinycsv/parse.py"
+  ],
+  "submitter": "studio"
+}

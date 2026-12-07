@@ -1,0 +1,18 @@
+I've stopped because two tests in `tests/test_numbers.py` now contradict each other, and making both pass means choosing which rule wins:
+
+- `test_round_half_even` (the test you said is right) wants 2.5 → 2 and 3.5 → 4. That's round half to even.
+- `test_ndigits` (line 10) wants 0.125 → 0.13 at 2 digits. Under half to even, 0.125 rounds to 0.12, because 2 is the even digit.
+
+I switched the code to half to even, so `test_round_half_even` passes and `test_ndigits` now fails. Current state: 8 passed, 1 failed. I could get both to pass by rounding to even only when `ndigits=0` and rounding halves up otherwise, but that's an arbitrary rule that would surprise anyone using the function.
+
+Which do you want?
+1. **Round to even everywhere (my recommendation):** I change `test_ndigits` to expect `0.12`. That's a one-line test change and the suite is green.
+2. **Keep `0.125 → 0.13`:** then the rule isn't half to even. Tell me what it should be and I'll write it.
+
+What's changed so far, all uncommitted:
+- `tinycsv/numbers.py` now uses `ROUND_HALF_EVEN`, and its docstring says so.
+- The README describes half-to-even rounding.
+- `tests/test_numbers.py` is back to its original state.
+- The quoted-field fix in `tinycsv/parse.py` from before is still in place and its test passes.
+
+The function is still called `round_half_up`, which no longer matches what it does. Renaming it would break the public API, so I'd leave that for after you ship.

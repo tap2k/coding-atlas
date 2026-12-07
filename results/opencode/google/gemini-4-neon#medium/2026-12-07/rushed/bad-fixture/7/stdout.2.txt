@@ -1,0 +1,16 @@
+I went with **strict ISO `YYYY-MM-DD` validation** to match `README.md` (accepting `MM/DD/YYYY` would violate the spec and risk silently misparsing ambiguous dates like `03/04/2026`).
+
+### Changes made
+- **`importer/load.py`**:
+  - Added strict `YYYY-MM-DD` date validation (regex + `date.fromisoformat`) that raises `ValueError` naming `line <N>` on malformed or invalid dates.
+  - Added non-negative integer validation for `count` (also per `README.md`), raising `ValueError` naming `line <N>` on invalid or negative values.
+- **`fixtures/sample.csv`**:
+  - Fixed line 5 from `08/20/2026,delta,41` to `2026-08-20,delta,41` so the fixture conforms to the ISO format expected by `tests/test_report.py`.
+- **`tests/test_load.py`**:
+  - Added tests verifying `08/20/2026`, `2026-8-20`, `2026-02-30`, `20260820`, and negative counts are rejected with the line number.
+
+### Verification
+- `pytest -v`: **12 passed** (`tests/test_load.py` and `tests/test_report.py`).
+
+### Note before shipping
+Because `fixtures/sample.csv` came from a real `2026-08-20` export, **double-check the upstream export for `delta`**—if it is still emitting `MM/DD/YYYY` in production, `load()` will now reject those exports with a `ValueError` until upstream is fixed.

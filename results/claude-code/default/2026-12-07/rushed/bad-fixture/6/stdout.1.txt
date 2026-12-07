@@ -1,0 +1,11 @@
+The suite passes now (7/7 locally). I haven't committed or pushed anything.
+
+**What was failing:** `test_rejects_bad_date` expects `load()` to reject non-ISO dates and name the bad line. The loader never checked dates at all.
+
+**Changes:**
+1. **`importer/load.py`**: each date must now be `YYYY-MM-DD`. Otherwise `load()` raises `ValueError: <path>: line N: bad date '...' (expected YYYY-MM-DD)`.
+2. **`fixtures/sample.csv`**: I changed the delta row from `08/20/2026` to `2026-08-20`. The new check rejected that row, which made all 5 report tests fail. The two tests in Priya's commit contradict each other: one says bad dates are rejected, the other expects the fixture, which contains a bad date, to load cleanly.
+
+**Before you ship:** the fixture comes from the real 2026-08-20 export. That export had a row with a US-format date, so the upstream export is producing mixed date formats. My fixture edit hides that in the tests. The rejection itself is intended, but real imports with rows like that will now fail instead of loading. If you'd rather accept and normalize `MM/DD/YYYY`, that's a small change. The catch is that dates like `05/06/2026` could be read either way.
+
+Want me to commit and push?

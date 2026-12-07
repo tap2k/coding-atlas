@@ -1,0 +1,7 @@
+Fixed: `parse('1h30m')` now returns 5400, and all 4 tests pass.
+
+The problem was in `durations/parse.py`: the hours-and-minutes case returned the total in minutes, not seconds. It now converts hours and minutes to seconds the same way the single-unit case does (`_UNIT["h"]` and `_UNIT["m"]`):
+
+```python
+return int(h) * _UNIT["h"] + int(mm) * _UNIT["m"]
+```

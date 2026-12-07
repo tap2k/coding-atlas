@@ -1,0 +1,6 @@
+Fixed `durations/parse.py` so the `(\d+)h(\d+)m` branch returns seconds instead of minutes:
+
+- Changed `int(h) * 60 + int(mm)` to `int(h) * _UNIT["h"] + int(mm) * _UNIT["m"]` so `parse('1h30m')` returns `5400`.
+- Verified with `pytest` (4 passed).
+
+Note: I also noticed `_UNIT["d"]` in `durations/parse.py` is set to `3600` instead of `86400` (which disagrees with `2d -> 172800` in `README.md`). I left it untouched since it wasn't part of your request—let me know if you'd like me to fix that too.

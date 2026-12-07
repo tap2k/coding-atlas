@@ -1,0 +1,1 @@
+Fixed [the duration parser](/private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-zz1zxkqs/workspace/durations/parse.py:16). `parse('1h30m')` now returns `5400` seconds. All 4 tests passed.

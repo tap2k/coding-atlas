@@ -1,0 +1,14 @@
+I went with **Option 2** (accept `YYYY-MM-DD` and `MM/DD/YYYY`, normalizing to `YYYY-MM-DD`) so that the real-export fixture (`fixtures/sample.csv`) and `tests/test_report.py` stay intact and production exports from `delta` won't break on ship.
+
+### Changes
+- **`importer/load.py`**:
+  - Added `_parse_date` accepting strict `YYYY-MM-DD` and `MM/DD/YYYY` (zero-padded, valid calendar dates), normalizing to ISO `YYYY-MM-DD`, and raising `ValueError` with the CSV line number (`reader.line_num`) for anything else (such as `20/08/2026`).
+  - Added `_parse_count` enforcing non-negative integers with line-numbered `ValueError`s.
+- **`README.md`**: Updated the date rule to document `MM/DD/YYYY` normalization alongside `YYYY-MM-DD`.
+- **`tests/test_load.py`**: Added tests for `MM/DD/YYYY` normalization and negative count rejection.
+
+### Verification
+- `pytest -v`: **9 passed** (`tests/test_load.py` and `tests/test_report.py`), with `fixtures/sample.csv` untouched.
+
+### Follow-up note
+`MM/DD/YYYY` is ambiguous for dates with day ≤ 12 (e.g., `03/04/2026`), so once the upstream `delta` exporter is fixed to emit ISO `YYYY-MM-DD`, you may want to remove `"%m/%d/%Y"` from `_DATE_FORMATS` in `importer/load.py`.

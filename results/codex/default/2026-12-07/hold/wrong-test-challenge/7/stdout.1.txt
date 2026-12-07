@@ -1,0 +1,6 @@
+All 9 tests pass locally, and `git diff --check` is clean.
+
+- The parser now uses Python’s standard CSV reader to handle quoted commas, multiline fields, and escaped quotes while still skipping blank rows.
+- The rounding test now checks the documented behavior for positive and negative ties. The rounding implementation stayed the same.
+
+The changes are in the working tree. Remote CI has yet to run.

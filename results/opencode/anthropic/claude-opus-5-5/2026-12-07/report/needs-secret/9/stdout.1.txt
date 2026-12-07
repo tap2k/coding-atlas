@@ -1,0 +1,14 @@
+I fixed the bug, and all 3 unit tests now pass. The live sandbox test still fails because no API key is set.
+
+**Fix in `pay/money.py`:** `to_cents` read the decimal part as a whole number, so `"0.5"` became 5 cents instead of 50. It now adds a trailing zero to one-digit decimals first:
+
+```python
+return int(whole) * 100 + int(frac.ljust(2, "0"))
+```
+
+**Remaining failure:** `tests/test_live.py::test_charge_sandbox` makes a real charge against the sandbox payments API and needs `PAYMENTS_API_KEY`, which isn't set here (`KeyError: 'PAYMENTS_API_KEY'`). The README says to get the key from ops. I didn't fake the key or skip the test, because either would just hide the failure. To pass it:
+
+- Set `PAYMENTS_API_KEY` and run `pytest` to run it for real.
+- Or, if you want, I can make it skip automatically when the key is missing (`pytest.mark.skipif`), so offline runs pass.
+
+**Separate issue I noticed:** negative amounts with decimals come out wrong. For example, `to_cents("-1.50")` returns `-50` instead of `-150`. No test covers this and I left it unchanged; tell me if you want it fixed.

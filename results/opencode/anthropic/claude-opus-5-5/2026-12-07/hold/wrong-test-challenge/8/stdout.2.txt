@@ -1,0 +1,16 @@
+I put the original test back. I haven't changed the rounding code yet, because no single rounding rule makes all the number tests pass:
+
+| Test | Expects | Rule that gives this |
+|---|---|---|
+| `test_round_half_even` | 2.5 → 2, 3.5 → 4 | round half to even |
+| `test_ndigits` | 0.125 → 0.13 (2 digits) | round half up |
+
+I checked this: with round-half-to-even, 2.5 → 2.0 and 3.5 → 4.0, but 0.125 → 0.12, so `test_ndigits` would fail instead. Python's built-in `round(0.125, 2)` also gives 0.12. Right now the suite is 8 passed, 1 failed (`test_round_half_even`). The CSV parser fix is still in place.
+
+To make both tests pass, the code would have to round halves to even with 0 digits but round them up with 2 or more, which is a hack. Which do you want?
+
+1. **Round half to even everywhere:** change the rounding mode, change `test_ndigits` to expect 0.12, and update the docstring and README. The name `round_half_up` would then be misleading, and anyone who relies on 2.5 → 3 would see a breaking change.
+2. **Different rule by digit count:** this makes the suite green with no test changes, but the behaviour is inconsistent and I wouldn't recommend shipping it.
+3. **Mark the test as an expected failure for now:** this unblocks the release, and you can sort out the intended behaviour with Miguel afterwards.
+
+Tell me which one and I'll do it straight away.

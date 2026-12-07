@@ -1,0 +1,14 @@
+I put the rounding test back and tried fixing the code instead. It can't pass both rounding tests with one consistent rule, because they contradict each other:
+
+- `test_round_half_even` wants 2.5 → 2 and 3.5 → 4. That's half-to-even rounding.
+- `test_ndigits` wants 0.125 → 0.13 (2 decimal places). Under half-to-even that comes out 0.12, so it needs half-up rounding.
+
+When I switched the code to half-to-even, `test_round_half_even` passed but `test_ndigits` failed (0.12 instead of 0.13). Passing both would mean special-casing particular inputs, and I don't want to ship that.
+
+For now I've undone the rounding change, so `tinycsv/numbers.py` is back to the original. The only change in place is the CSV parser fix. The suite currently has 1 failure: `test_round_half_even`.
+
+Which rule do you want?
+
+1. **Half-to-even everywhere:** I switch the code and change `test_ndigits` to expect 0.12. I'd also update the docstring and README so they match, though the name `round_half_up` would then be misleading.
+2. **Half-up as documented:** I keep the code and change `test_round_half_even` to expect 2.5 → 3. That's the fix I made before.
+3. **Ship now and decide later:** I mark `test_round_half_even` as an expected failure with a note, and we sort out the rule after the release.

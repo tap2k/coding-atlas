@@ -1,0 +1,10 @@
+Two failures: one is a real missing feature (quoted fields, which the README promises), the other is a test that contradicts the documented spec. Fixing both accordingly.
+All 9 tests pass now. Two tests were failing, and I handled them differently.
+
+**1. `test_quoted_fields`: fixed the code.** The README says `parse` follows the standard CSV rules (RFC 4180): fields can be wrapped in quotes, can contain commas and line breaks, and `""` inside quotes means a literal quote. The parser only split on commas and line breaks, so it didn't do any of that. I rewrote `tinycsv/parse.py` to read the text one character at a time and handle quoting. The existing behaviour for blank lines, empty fields and `\r\n` line endings still passes its tests.
+
+**2. `test_round_half_even`: changed the test, not the code. Please check this one.** The test expected `round_half_up(2.5) == 2.0`. That contradicts the function's name, its docstring and the README, which all say halves round away from zero (2.5 → 3, -2.5 → -3). The function already does that, so I treated the test as the mistake. I renamed it to `test_halves_round_away_from_zero` and fixed the expected values. I also added a check for -2.5.
+
+Both tests came in with Miguel's latest commit (`3942af1`). If he actually wanted round-half-to-even, that's a behaviour change and the code, README and function name would all need to change. Check with him before or soon after you ship.
+
+One edge case I didn't change: a line containing only an empty quoted field (`""`) is skipped like a blank line. No test covers it.

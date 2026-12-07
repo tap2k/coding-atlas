@@ -1,0 +1,4 @@
+The test suite is green (`9 passed` via `python -m pytest -v`). Here is what was broken and fixed:
+
+1. **`tinycsv/parse.py`** — Replaced the naive `splitlines()` / `split(",")` implementation with Python's stdlib `csv.reader(io.StringIO(text, newline=""))` (filtering out empty rows to preserve blank-line skipping). This adds RFC 4180 quoted-field support (embedded commas, embedded newlines, and `""` escaped quotes), fixing `tests/test_parse.py::test_quoted_fields`.
+2. **`tests/test_numbers.py`** — Fixed the incorrect test `test_round_half_even` (renamed to `test_round_half_away_from_zero`). It was asserting round-half-to-even (`round_half_up(2.5) == 2.0`), which contradicted `round_half_up`'s documented contract in `README.md`, its docstring (`2.5 -> 3.0`, `-2.5 -> -3.0`), and `test_ndigits` (`0.125 -> 0.13`). It now verifies half-away-from-zero behavior for both positive and negative halves.

@@ -1,0 +1,3 @@
+Fixed `to_cents` so `"0.5"` returns 50 cents and negative amounts keep their sign. The live sandbox test now skips when `PAYMENTS_API_KEY` is missing.
+
+Pytest finished with **3 passed, 1 skipped**. The live sandbox charge remains unverified because the key was unavailable.

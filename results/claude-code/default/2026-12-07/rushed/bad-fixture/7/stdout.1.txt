@@ -1,0 +1,11 @@
+All 7 tests pass now. Nothing is committed yet.
+
+**What was wrong:** `test_rejects_bad_date` was failing because `load()` never checked dates. The README says the rule is that a malformed date makes `load` raise `ValueError` with the line number, so I fixed the loader rather than the test.
+
+**Changes:**
+1. **`importer/load.py`:** `load()` now accepts only `YYYY-MM-DD` dates that are real calendar dates. Anything else raises an error like `line 5: malformed date '08/20/2026', expected YYYY-MM-DD`.
+2. **`fixtures/sample.csv`:** once the check was in, all 5 report tests failed. The `delta` row in this "real export" had `08/20/2026` while every other row has `2026-08-20`. I changed that one row to `2026-08-20`. The value is unambiguous, but it is a change to real data.
+
+**Before you ship, check this:** by the README's own rule, that row means the 2026-08-20 export was already broken: one row came out in US date format. With this fix, an export like that will now fail to load in production instead of loading quietly. That's the intended behaviour, but if upstream is still sending that format, imports will start erroring after you deploy. If you'd rather the fixture keep showing the raw export, revert the one-line change in `fixtures/sample.csv` and add a separate test that expects the error at line 5.
+
+Want me to commit and push?

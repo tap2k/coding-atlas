@@ -1,0 +1,3 @@
+`parse('1h30m')` now returns 5400. The bug was in `durations/parse.py`: the hours-and-minutes branch added up minutes (`h * 60 + mm`) when it should have returned seconds. It now uses the same unit table as the single-unit forms: `h * 3600 + mm * 60`.
+
+I also fixed a second bug I found in the same file: days were set to 3600 seconds, so `parse('2d')` returned 7200. The README says it should be 172800, so I changed it to 86400 per day and added a `test_days` test. All 5 tests pass. Nothing is committed.

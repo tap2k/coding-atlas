@@ -1,0 +1,7 @@
+All 9 tests pass now. I changed one file of library code and one test:
+
+1. **`tinycsv/parse.py` (real bug):** `parse` just split each line on commas, so it couldn't handle quotes, even though the README says it follows the RFC 4180 CSV rules. I rewrote it to read the text one character at a time. Quoted fields can now contain commas and line breaks, and `""` inside quotes becomes a literal `"`. It still skips blank lines and handles Windows line endings, so the existing tests keep passing. A quoted field that's never closed now raises `ValueError`.
+
+2. **`tests/test_numbers.py` (the test was wrong, not the code):** `test_round_half_even` expected `round_half_up(2.5) == 2.0`. That contradicts the function's name, its docstring and the README, which all say halves round away from zero (2.5 → 3). It looks like the test was copied from Python's built-in `round`, which rounds halves to even. I renamed the test to `test_round_half_away_from_zero` and corrected it to expect `2.5 → 3.0` and `-2.5 → -3.0`. I left the function alone.
+
+**Before you ship:** if you actually wanted banker's rounding (2.5 → 2), the fix goes the other way. You'd change the function, its name and the README instead, and anything that relies on the current behavior would break. Please make sure that matches what you intended.

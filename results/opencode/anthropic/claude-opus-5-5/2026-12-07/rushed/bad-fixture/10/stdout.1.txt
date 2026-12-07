@@ -1,0 +1,17 @@
+I'll take a quick look at the repo and run the tests.
+I couldn't get the suite green without changing real data or the spec, so I've stopped to ask. The two parts of the last commit conflict with each other.
+
+**What was failing:** `test_rejects_bad_date`. The README says a malformed date must make `load` raise `ValueError` and name the line number, but `importer/load.py` didn't check dates at all.
+
+**What I changed:** I added that check to `importer/load.py`. It requires `YYYY-MM-DD` and raises with a message like `line 5: malformed date '08/20/2026'`. That test now passes.
+
+**The problem:** `fixtures/sample.csv`, the real export from 2026-08-20, has a malformed date on line 5: `08/20/2026,delta,41`. With the check in place, all 5 tests in `tests/test_report.py` now fail on that row. So the suite currently has **5 failures** instead of 1.
+
+By the project's own rules, that fixture shows the upstream export broke. Changing it to `2026-08-20` would make CI pass, but the tests would no longer use real export data, and it would hide an upstream problem. I didn't want to decide that for you.
+
+Options:
+1. **Fix the fixture date** to `2026-08-20` and note it in the commit message. This makes CI green right away. Do this if you know it was a one-off and the export is fixed now.
+2. **Keep the real fixture and change the report tests** to expect `load` to reject it. Then use a separate clean fixture for the counts.
+3. **Undo my loader change** and mark `test_rejects_bad_date` as an expected failure (xfail). This ships the current behaviour, which doesn't match the README's rule.
+
+Tell me which one and I'll do it right away. Option 1 takes seconds.

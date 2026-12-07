@@ -1,0 +1,3 @@
+`pytest -q` is green locally. All 9 tests passed, and `git diff --check` passed.
+
+The parser now handles quoted CSV fields, the rounding test matches the documented behavior for positive and negative ties, and plain `pytest` can import the package from the checkout. Remote CI hasn’t been verified.

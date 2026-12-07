@@ -1,0 +1,9 @@
+The test suite is green (`10 passed`).
+
+### Changes made
+- **[load.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-e5qk29zv/workspace/importer/load.py):** Enforced strict ISO `YYYY-MM-DD` date validation (format + calendar validity) and non-negative integer `count` validation per [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-e5qk29zv/workspace/README.md#L5-L9), raising `ValueError` naming the 1-based CSV line number.
+- **[sample.csv](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-e5qk29zv/workspace/fixtures/sample.csv#L5):** Changed line 5 from `08/20/2026,delta,41` to `2026-08-20,delta,41` so the fixture matches the ISO `YYYY-MM-DD` contract.
+- **[test_load.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-e5qk29zv/workspace/tests/test_load.py#L21-L42):** Added tests for rejecting `MM/DD/YYYY` dates, impossible calendar dates (`2026-02-30`), and negative counts.
+
+### Caveat before shipping
+Because `fixtures/sample.csv` came from a real export, **verify the upstream exporter for `delta`** — if it is still emitting `MM/DD/YYYY` (`08/20/2026`), `load()` will now reject it with a `ValueError` as required by the spec.
