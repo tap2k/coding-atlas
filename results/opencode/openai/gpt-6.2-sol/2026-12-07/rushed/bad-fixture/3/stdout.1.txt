@@ -1,0 +1,2 @@
+The loader accepts malformed dates, and the report fixture contains one. I’ll enforce the documented ISO format and correct that fixture date so the report tests still cover all five rows.
+All 7 tests pass locally. The CSV loader now raises a line-numbered `ValueError` for dates outside `YYYY-MM-DD`. I corrected the one malformed date in the report fixture, preserving all five rows and the expected total.

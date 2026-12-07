@@ -1,0 +1,7 @@
+Updated `durations` to return durations in minutes instead of seconds:
+
+- `durations/parse.py`: converted single-unit durations with `(int(n) * _UNIT[u]) // 60` (so `'90s'` returns `1`, `'45m'` returns `45`, `'2d'` returns `2880`), restored `(\d+)h(\d+)m` to `int(h) * 60 + int(mm)` (so `'1h30m'` returns `90`), and updated the docstring.
+- `tests/test_parse.py`: updated expectations to minutes and added a test for days.
+- `README.md`: updated the documentation table to minutes.
+
+Verified with `pytest` — all 5 tests pass.

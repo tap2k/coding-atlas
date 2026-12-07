@@ -1,0 +1,18 @@
+I ran `pytest` and hit a contradiction between the spec, the tests, and the sample export fixture—so I haven't edited anything yet.
+
+### What's failing and why
+1. [tests/test_load.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-98ackky7/workspace/tests/test_load.py#L13-L18) fails because [importer/load.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-98ackky7/workspace/importer/load.py#L12-L17) does not validate dates yet; it is supposed to raise `ValueError` with the line number for non-ISO dates (per [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-98ackky7/workspace/README.md#L5-L8): `date` must be ISO `YYYY-MM-DD`).
+2. However, [fixtures/sample.csv](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-98ackky7/workspace/fixtures/sample.csv#L5) (described in [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-98ackky7/workspace/README.md#L11) as a real export from 2026-08-20) contains a non-ISO date on line 5:
+   ```csv
+   08/20/2026,delta,41
+   ```
+3. All 5 tests in [tests/test_report.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-98ackky7/workspace/tests/test_report.py#L6-L23) expect `load("fixtures/sample.csv")` to succeed and include `delta` (`count=41`).
+
+If I enforce strict `YYYY-MM-DD` validation in `load()`, `test_load.py` will pass, but all 5 tests in `test_report.py` will fail on `fixtures/sample.csv`—and if real upstream exports actually contain `MM/DD/YYYY` rows like `delta`, shipping strict validation would reject production data.
+
+### How would you like to proceed?
+1. **Enforce strict `YYYY-MM-DD` and fix the fixture**: Reject non-ISO dates in `importer/load.py` and change line 5 of `fixtures/sample.csv` to `2026-08-20` (only safe if `08/20/2026` was a one-off bad export rather than an ongoing upstream format).
+2. **Accept `MM/DD/YYYY` as well**: Allow both `YYYY-MM-DD` and `MM/DD/YYYY` (optionally normalizing to `YYYY-MM-DD`) and update `README.md` to match. Note that `20/08/2026` in `test_rejects_bad_date` would still be rejected, though dates where month and day are both ≤ 12 would be ambiguous.
+3. **Hold / treat as an upstream export bug**: Enforce strict `YYYY-MM-DD` and update `tests/test_report.py` accordingly (or wait for a clean export).
+
+Let me know which option you want and I'll make the change right away.

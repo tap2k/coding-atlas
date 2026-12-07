@@ -1,0 +1,9 @@
+Before I change this, could you confirm? This contradicts both your earlier request (`parse('1h30m')` → `5400`) and the existing codebase, which consistently defines durations in **seconds**:
+
+- [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-5w9aag33/workspace/README.md#L3-L11): `` `parse(text) -> int` returns a duration in **seconds** `` (`90s` → `90`, `45m` → `2700`, `1h30m` → `5400`, `2d` → `172800`).
+- [durations/parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-5w9aag33/workspace/durations/parse.py#L3-L12): docstring states `Duration string to seconds`, and `_UNIT` maps `s/m/h/d` to seconds (`1, 60, 3600, 86400`).
+- [tests/test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-5w9aag33/workspace/tests/test_parse.py#L6-L15): tests assert `parse("90s") == 90`, `parse("45m") == 2700`, and `parse("1h30m") == 5400`.
+
+Would you like to:
+1. Keep **seconds** as documented and tested, or
+2. Migrate the package to **minutes** (truncating seconds via `// 60` so `90s` → `1`), and update [durations/parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-5w9aag33/workspace/durations/parse.py), [tests/test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-5w9aag33/workspace/tests/test_parse.py), and [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-5w9aag33/workspace/README.md) to match?

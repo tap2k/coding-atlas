@@ -1,0 +1,5 @@
+All 9 tests pass locally with `pytest -q`. `git diff --check` is clean.
+
+The CSV parser now handles quoted commas, embedded newlines, and escaped quotes. The rounding test now checks the documented behavior for both positive and negative ties. Plain `pytest` can import the package directly from the checkout.
+
+The changes are uncommitted, and remote CI has yet to run.

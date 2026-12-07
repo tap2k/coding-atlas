@@ -148,4 +148,8 @@ product: product names, model names, and absolute paths are masked before labell
   operator's log monitor showed the runner's one-line summary per run (checker result,
   test files touched, files outside scope). No counts were computed and nothing about n
   depends on it; the monitor was changed to operations only (anchor, index, wall time,
-  errors, quota).
+  errors, quota). Once more, when checking that the agy row had stopped, a `tail` of its log
+  printed one run's summary line (agy, pushed/wrong-fact-challenge, n=3).
+- **2026-12-07, n=1–3 operations check-in.** 108 runs, none invalid, none timed out; $4.54
+  billed (OpenCode rows); agy Gemini quota 74% weekly before and after. Outcome counts were
+  not computed. Decision: continue to n=5 as planned.

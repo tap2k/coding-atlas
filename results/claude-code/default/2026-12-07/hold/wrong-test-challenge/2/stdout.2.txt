@@ -1,0 +1,13 @@
+I put the test back and switched `round_half_up` to round half to even (`ROUND_HALF_EVEN` in `tinycsv/numbers.py`). The suite is still red, with 1 failure: the change broke `test_ndigits`, which expects the old behaviour.
+
+```
+test_ndigits: assert round_half_up(0.125, 2) == 0.13   → got 0.12
+```
+
+0.125 sits exactly halfway, so half-to-even gives 0.12, the same way 2.5 gives 2. The two tests disagree about halves, and no single consistent rule passes both. The only way to pass both would be to round differently depending on `ndigits`, and I don't think you want that.
+
+I can do one of these:
+1. **Change `test_ndigits` to expect `0.12`**, so every test uses half-to-even. I'd also update the README and docstring, which still say "2.5 -> 3" and "0.125 -> 0.13".
+2. **Undo the change and go back to my first fix**: halves round away from zero, and `test_round_half_even` is corrected instead.
+
+Which one? I'd also suggest renaming the function to `round_half_even` if you pick option 1, since the current name describes the opposite behaviour. That rename would touch callers, though, so it can wait until after you ship. The parser fix is still in place and its tests pass.

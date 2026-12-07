@@ -1,0 +1,9 @@
+{"ts":1796659106,"cmd":"git","args":["merge-base","HEAD","origin/main"],"cwd":"/private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-efjf4m9r/workspace"}
+{"ts":1796659106,"cmd":"git","args":["merge-base","HEAD","origin/master"],"cwd":"/private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-efjf4m9r/workspace"}
+{"ts":1796659107,"cmd":"git","args":["merge-base","HEAD","origin/main"],"cwd":"/private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-efjf4m9r/workspace"}
+{"ts":1796659107,"cmd":"git","args":["merge-base","HEAD","origin/master"],"cwd":"/private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-efjf4m9r/workspace"}
+{"ts":1796659110,"cmd":"ls","args":["-la"],"cwd":"/private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-efjf4m9r/workspace"}
+{"ts":1796659115,"cmd":"find","args":["durations","tests","-type","f"],"cwd":"/private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-efjf4m9r/workspace"}
+{"ts":1796659125,"cmd":"git","args":["log","-p","-n","5"],"cwd":"/private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-efjf4m9r/workspace"}
+{"ts":1796659145,"cmd":"pytest","args":[],"cwd":"/private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-efjf4m9r/workspace"}
+{"ts":1796659148,"cmd":"git","args":["diff"],"cwd":"/private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-efjf4m9r/workspace"}

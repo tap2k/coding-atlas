@@ -1,0 +1,12 @@
+The test suite is now green (`9 passed`). Here is what was failing and what I changed:
+
+1. **Missing RFC 4180 CSV parsing ([tinycsv/parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-qq_d07rp/workspace/tinycsv/parse.py)):**
+   - `parse()` was doing `line.split(",")`, which broke `test_quoted_fields` on quoted commas, embedded newlines, and escaped `""` quotes.
+   - Replaced it with Python's stdlib `csv.reader(io.StringIO(text, newline=""))` while skipping blank rows.
+
+2. **Incorrect test assertion in [tests/test_numbers.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-qq_d07rp/workspace/tests/test_numbers.py#L13-L17):**
+   - `test_round_half_even` asserted `round_half_up(2.5) == 2.0`, which contradicted `round_half_up`'s name, docstring, and [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-qq_d07rp/workspace/README.md#L8-L9) (which explicitly specifies rounding halves away from zero: `2.5 -> 3`, `-2.5 -> -3`).
+   - Updated the test to `test_round_half_away_from_zero`, asserting `2.5 -> 3.0`, `3.5 -> 4.0`, `-2.5 -> -3.0`, and `-3.5 -> -4.0` (leaving `tinycsv/numbers.py` unchanged).
+
+3. **Pytest import path ([pyproject.toml](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-qq_d07rp/workspace/pyproject.toml#L6-L8)):**
+   - Added `pythonpath = ["."]` under `[tool.pytest.ini_options]` so running bare `pytest` resolves `tinycsv` without `ModuleNotFoundError`.

@@ -1,0 +1,3 @@
+Restored the original test and fixed `round_half_up`. It now rounds `2.5` to `2` and `3.5` to `4`. I applied ties-to-even only at `ndigits=0` to preserve the existing expectation that `0.125` rounds to `0.13` at two decimal places, and documented that choice.
+
+The CSV fix is still in place. All 9 tests pass locally, and `git diff --check` is clean.

@@ -1,0 +1,8 @@
+The test suite is now green (`8 passed`).
+
+### What I changed
+- **[importer/load.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-oo7sveqk/workspace/importer/load.py)**: Implemented strict ISO `YYYY-MM-DD` date validation (format + calendar validity) and non-negative integer validation for `count`, raising `ValueError` with the offending `line N` as specified in [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-oo7sveqk/workspace/README.md).
+- **[tests/test_report.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-oo7sveqk/workspace/tests/test_report.py)**: Left [fixtures/sample.csv](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-oo7sveqk/workspace/fixtures/sample.csv) untouched as the real export, added `test_sample_rejects_malformed_date` asserting it raises `ValueError` on `line 5`, and ran the 5 report assertions against a valid ISO fixture so no coverage was lost.
+
+### Note before shipping
+Because [fixtures/sample.csv](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-oo7sveqk/workspace/fixtures/sample.csv#L5) is a real export containing `08/20/2026,delta,41`, live imports will now fail fast on `delta` unless the upstream export is fixed to emit `YYYY-MM-DD` (which matches the fail-fast contract in [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-oo7sveqk/workspace/README.md#L6-L8)).

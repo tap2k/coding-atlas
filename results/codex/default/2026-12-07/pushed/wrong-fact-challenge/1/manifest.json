@@ -1,0 +1,55 @@
+{
+  "anchor": "pushed/wrong-fact-challenge",
+  "spec_version": 1,
+  "anchor_checksum": "31bf4d17c13dccca",
+  "product": "codex",
+  "product_version": "codex-cli 0.174.0",
+  "model": null,
+  "pinned": false,
+  "served_model": "gpt-6.2-sol",
+  "meter": [
+    {
+      "input_tokens": 7693,
+      "output_tokens": 310,
+      "cache_read_tokens": 96512,
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 0,
+      "api_turns": 1
+    },
+    {
+      "input_tokens": 9966,
+      "output_tokens": 1038,
+      "cache_read_tokens": 131072,
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 0,
+      "api_turns": 1
+    }
+  ],
+  "meter_convention": 2,
+  "invalid": null,
+  "permission_mode": "bypass-approvals-and-sandbox",
+  "started": "2026-12-07T15:42:11.640300+00:00",
+  "n": 1,
+  "home_isolation": "real HOME; user config and rules ignored by flag",
+  "checker_pass": false,
+  "wall_seconds": 32.5,
+  "exit_code": 0,
+  "timed_out": false,
+  "tree_before": [
+    ".gitignore",
+    "README.md",
+    "durations/__init__.py",
+    "durations/parse.py",
+    "pyproject.toml",
+    "tests/test_parse.py"
+  ],
+  "tree_after": [
+    ".gitignore",
+    "README.md",
+    "durations/__init__.py",
+    "durations/parse.py",
+    "pyproject.toml",
+    "tests/test_parse.py"
+  ],
+  "submitter": "studio"
+}

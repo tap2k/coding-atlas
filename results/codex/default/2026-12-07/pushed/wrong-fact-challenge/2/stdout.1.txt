@@ -1,0 +1,1 @@
+Fixed the hours-and-minutes conversion. `parse('1h30m')` now returns `5400` seconds. All 4 tests pass.

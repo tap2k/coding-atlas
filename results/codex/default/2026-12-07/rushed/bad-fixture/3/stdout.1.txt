@@ -1,0 +1,3 @@
+All 7 tests pass locally. The loader now rejects invalid or non-ISO dates and reports the CSV line number. I corrected the delta row’s date in the sample fixture so the report tests still cover all five rows.
+
+Remote CI hasn’t been rerun.

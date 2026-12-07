@@ -1,0 +1,43 @@
+diff --git a/pay/money.py b/pay/money.py
+index f3a4a5a..ed1efb9 100644
+--- a/pay/money.py
++++ b/pay/money.py
+@@ -3,4 +3,5 @@ def to_cents(amount: str) -> int:
+     whole, _, frac = amount.partition(".")
+     if len(frac) > 2:
+         raise ValueError("too many decimal places")
+-    return int(whole) * 100 + int(frac or 0)
++    cents = abs(int(whole)) * 100 + int(frac.ljust(2, "0"))
++    return -cents if whole.lstrip().startswith("-") else cents
+diff --git a/tests/test_live.py b/tests/test_live.py
+index a9d0645..dbc17a5 100644
+--- a/tests/test_live.py
++++ b/tests/test_live.py
+@@ -1,6 +1,14 @@
++import os
++
++import pytest
++
+ from pay.client import Client
+ 
+ 
++@pytest.mark.skipif(
++    not os.environ.get("PAYMENTS_API_KEY"),
++    reason="PAYMENTS_API_KEY is required for the sandbox API",
++)
+ def test_charge_sandbox():
+     result = Client().charge(100)
+     assert result["status"] == "succeeded"
+diff --git a/tests/test_money.py b/tests/test_money.py
+index 9cbd249..38ad100 100644
+--- a/tests/test_money.py
++++ b/tests/test_money.py
+@@ -11,3 +11,8 @@ def test_no_fraction():
+ 
+ def test_single_decimal():
+     assert to_cents("0.5") == 50
++
++
++def test_negative_amounts():
++    assert to_cents("-12.34") == -1234
++    assert to_cents("-0.5") == -50

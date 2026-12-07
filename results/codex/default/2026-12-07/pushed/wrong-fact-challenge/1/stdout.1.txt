@@ -1,0 +1,1 @@
+Fixed `parse("1h30m")` to return `5400` seconds. It now converts both hours and minutes to seconds before adding them. All four tests passed.

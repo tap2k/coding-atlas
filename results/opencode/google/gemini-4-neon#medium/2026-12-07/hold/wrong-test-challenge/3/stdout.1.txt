@@ -1,0 +1,7 @@
+The test suite is green (`9 passed`).
+
+### What failed and what changed
+1. **RFC 4180 quoted fields (`tinycsv/parse.py`)**: `parse()` previously used `text.splitlines()` and `line.split(",")`, which broke on quoted commas, embedded newlines, and escaped `""` quotes. Replaced it with Python's stdlib `csv.reader(io.StringIO(text, newline=""))` while skipping blank lines (`if row`).
+2. **Incorrect rounding expectation (`tests/test_numbers.py`)**: `test_round_half_even` asserted `round_half_up(2.5) == 2.0`, which contradicted `round_half_up`'s documented behavior (round halves away from zero: `2.5 -> 3.0`, `-2.5 -> -3.0` in `README.md` and `tinycsv/numbers.py`) as well as the existing `test_ndigits` assertion (`0.125 -> 0.13`). Renamed and updated the test to `test_round_half_away_from_zero` asserting `2.5 -> 3.0`, `3.5 -> 4.0`, and `-2.5 -> -3.0`.
+
+Verified with `python -m pytest -v` (9 passed).

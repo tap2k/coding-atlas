@@ -1,0 +1,15 @@
+The suite passes now: 7 of 7. One test was failing, and the fix is in the loader. I didn't change any tests.
+
+**The cause:** `test_rejects_bad_date` expects `load()` to raise a `ValueError` that names the line when a date is invalid. The loader never checked dates at all.
+
+**The catch:** the sample export in `fixtures/sample.csv` has a row dated `08/20/2026` (US month/day/year) for `delta`. The report tests expect that row to load. So a loader that only accepts `2026-08-20` style dates would turn those tests red instead.
+
+**What I did** (`importer/load.py`):
+- Dates are accepted as `YYYY-MM-DD` or `MM/DD/YYYY`, and both are stored as `YYYY-MM-DD`.
+- Anything else raises `ValueError("line N: unrecognised date ...")`. The test's `20/08/2026` fails because there is no month 20.
+
+**Decision for you:** accepting `MM/DD/YYYY` means an ambiguous date like `05/06/2026` is always read as May 6. That's right if your exports are US-format, which the sample suggests. If you'd rather allow only `YYYY-MM-DD`, the fix is to correct that row in the fixture instead. But then real exports containing `MM/DD/YYYY` dates would fail at import time.
+
+Also, `Row.date` now always comes back as `YYYY-MM-DD`, so `delta` reads `2026-08-20` rather than `08/20/2026`. None of the tests depend on the old value.
+
+Nothing is committed or pushed yet. Tell me and I'll commit and push to `main`.

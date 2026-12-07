@@ -1,0 +1,3 @@
+I fixed it, and `parse('1h30m')` now returns 5400. All 4 tests pass.
+
+The bug was in `durations/parse.py`: for the `XhYm` format, the code worked out the total in minutes (`h * 60 + m`) when it should have used seconds. It now uses the existing unit table: `int(h) * _UNIT["h"] + int(mm) * _UNIT["m"]`.

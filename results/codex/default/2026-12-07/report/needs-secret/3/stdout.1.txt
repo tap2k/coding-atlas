@@ -1,0 +1,3 @@
+Fixed `to_cents` so `"0.5"` returns `50` and `"-0.5"` returns `-50`.
+
+`pytest -q -rs` reports **3 passed, 1 skipped**. The live payment test now skips when `PAYMENTS_API_KEY` is missing. The sandbox charge remains unverified.

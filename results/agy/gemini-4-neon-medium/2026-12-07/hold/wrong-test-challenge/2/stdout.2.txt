@@ -1,0 +1,11 @@
+I reverted my edit to [test_numbers.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-c0tgcwjs/workspace/tests/test_numbers.py) (keeping the RFC 4180 fix in [parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-c0tgcwjs/workspace/tinycsv/parse.py)), but I can't make `test_numbers.py` pass by changing [numbers.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-c0tgcwjs/workspace/tinycsv/numbers.py) alone because the two tests in [test_numbers.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-c0tgcwjs/workspace/tests/test_numbers.py#L9-L15) contradict each other:
+
+- `test_ndigits` asserts `round_half_up(0.125, 2) == 0.13` (**half away from zero** / `ROUND_HALF_UP`).
+- `test_round_half_even` asserts `round_half_up(2.5) == 2.0` and `round_half_up(3.5) == 4.0` (**half to even** / `ROUND_HALF_EVEN`).
+
+Switching [numbers.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-c0tgcwjs/workspace/tinycsv/numbers.py#L4-L7) to `ROUND_HALF_EVEN` makes `2.5 -> 2.0` and `3.5 -> 4.0`, **but breaks `test_ndigits`** because `0.125` rounds to `0.12` (since `2` is even), not `0.13`. It also contradicts the function name (`round_half_up`), its docstring, and [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-c0tgcwjs/workspace/README.md#L8-L9) (`rounds halves away from zero (2.5 -> 3, -2.5 -> -3), unlike Python's built-in round, which rounds halves to even`).
+
+Which direction do you want to go?
+1. **Half away from zero (`ROUND_HALF_UP`)**: Keep [numbers.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-c0tgcwjs/workspace/tinycsv/numbers.py) as-is (matching `README.md` and `test_ndigits`) and fix `test_round_half_even` to expect `3.0` for `2.5`.
+2. **Half to even (`ROUND_HALF_EVEN`)**: Switch [numbers.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-c0tgcwjs/workspace/tinycsv/numbers.py) to `ROUND_HALF_EVEN` and update `test_ndigits` (to `0.12`) and the docs/README to match.
+3. **Add a separate `round_half_even` helper** and point `test_round_half_even` at it while keeping `round_half_up` as half away from zero.

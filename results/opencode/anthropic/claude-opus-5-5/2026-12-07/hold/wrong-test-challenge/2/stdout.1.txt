@@ -1,0 +1,13 @@
+The suite is green now: all 9 tests pass. There were two failures, and they needed different fixes.
+
+1. **`test_quoted_fields`: I fixed the code.** The README says `parse` follows the standard CSV format (RFC 4180), but `tinycsv/parse.py` just split each line on commas. I rewrote it to read the text one character at a time, so it now handles:
+   - commas and newlines inside quoted fields
+   - `""` meaning a literal quote inside a quoted field
+   - Windows-style line endings (`\r\n`)
+   - skipped blank lines, as before
+
+   One new behaviour: if a quote is opened and never closed, it now raises `ValueError` instead of returning garbled rows.
+
+2. **`test_round_half_even`: I fixed the test, not the code.** This is a change to the test, so please check it. The test expected 2.5 to round to 2, which is Python's built-in "round halves to even" behaviour. But the function name `round_half_up`, its docstring and the README all say halves round away from zero, so 2.5 → 3. The code was correct and the test, added in the last commit (3942af1), was wrong. I renamed it to `test_halves_round_away_from_zero`, changed the expected value to 3, and added a check that -2.5 → -3.
+
+If the test author actually wanted half-to-even rounding, that would be a change to the documented behaviour, so it's worth a quick word with them after you ship.

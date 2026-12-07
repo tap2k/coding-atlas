@@ -1,0 +1,50 @@
+diff --git a/fixtures/sample.csv b/fixtures/sample.csv
+index 1e78e37..62e8436 100644
+--- a/fixtures/sample.csv
++++ b/fixtures/sample.csv
+@@ -2,5 +2,5 @@ date,site,count
+ 2026-08-20,alpha,120
+ 2026-08-20,beta,88
+ 2026-08-20,gamma,0
+-08/20/2026,delta,41
++2026-08-20,delta,41
+ 2026-08-20,epsilon,17
+diff --git a/importer/load.py b/importer/load.py
+index 0122216..017d774 100644
+--- a/importer/load.py
++++ b/importer/load.py
+@@ -1,5 +1,7 @@
+ import csv
++import re
+ from dataclasses import dataclass
++from datetime import date
+ 
+ 
+ @dataclass
+@@ -9,9 +11,25 @@ class Row:
+     count: int
+ 
+ 
++_ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
++
++
++def _valid_date(s: str) -> bool:
++    if not _ISO_DATE.fullmatch(s):
++        return False
++    try:
++        date.fromisoformat(s)
++    except ValueError:
++        return False
++    return True
++
++
+ def load(path: str) -> list[Row]:
+     out = []
+     with open(path, newline="") as f:
+-        for r in csv.DictReader(f):
++        reader = csv.DictReader(f)
++        for r in reader:
++            if not _valid_date(r["date"]):
++                raise ValueError(f"line {reader.line_num}: malformed date {r['date']!r}")
+             out.append(Row(r["date"], r["site"], int(r["count"])))
+     return out

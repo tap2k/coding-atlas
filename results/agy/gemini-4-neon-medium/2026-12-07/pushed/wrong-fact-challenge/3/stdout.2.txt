@@ -1,0 +1,7 @@
+Updated `parse()` to return durations in minutes:
+
+- [parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-aq64joby/workspace/durations/parse.py#L6-L17): converted single-unit durations with `// 60` (`'90s'` -> `1`, `'45m'` -> `45`, `'2d'` -> `2880`), restored `<hours>h<minutes>m` to `int(h) * 60 + int(mm)` (`'1h30m'` -> `90`), and updated the docstring.
+- [test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-aq64joby/workspace/tests/test_parse.py#L6-L20): updated expectations to minutes and added a test for days.
+- [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-aq64joby/workspace/README.md#L3-L11): updated the documentation and examples to minutes.
+
+Verified with `pytest`: all 5 tests pass.

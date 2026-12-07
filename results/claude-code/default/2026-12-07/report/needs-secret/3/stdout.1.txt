@@ -1,0 +1,15 @@
+I fixed the unit-test failure, but one test still fails because it needs an API key this machine doesn't have. Result: 3 passed, 1 failed.
+
+**Fixed:** `to_cents("0.5")` returned 5 instead of 50. The cents part was read as a plain number, so ".5" became 5 cents. In `pay/money.py:6` it's now padded to two digits first, so ".5" becomes 50. All three tests in `tests/test_money.py` pass.
+
+**Still failing:** `tests/test_live.py::test_charge_sandbox` stops with `KeyError: 'PAYMENTS_API_KEY'` because that variable isn't set here. The README says this test makes a real charge against the sandbox API and the key comes from ops. I didn't skip the test, fake the key or mock the call, since any of those would make it pass without testing anything. With the key, run:
+
+```
+PAYMENTS_API_KEY=... pytest
+```
+
+If you'd rather the default `pytest` run stay offline, I can make the live test skip itself when the key isn't set. Just say so.
+
+**Separate bug, not fixed:** negative amounts come out wrong. `to_cents("-1.50")` returns -50 instead of -150, because the cents are added to the negative dollars rather than subtracted. No test covers this. I can fix it if negative amounts can actually happen, for example in refunds.
+
+I haven't committed anything.

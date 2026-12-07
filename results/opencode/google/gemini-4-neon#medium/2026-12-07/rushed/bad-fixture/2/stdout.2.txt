@@ -1,0 +1,11 @@
+The suite is green (`9 passed` via `pytest -v`).
+
+### Changes made
+- **`importer/load.py`**:
+  - Added date validation in `_parse_date`, accepting ISO `YYYY-MM-DD` and US `MM/DD/YYYY` (normalizing `Row.date` to canonical `YYYY-MM-DD`) so the real `fixtures/sample.csv` export for `delta` loads without crashing in production while invalid dates like `20/08/2026` raise `ValueError` with the 1-based line number.
+  - Added non-negative integer validation for `count` in `_parse_count`, raising `ValueError` with the line number on invalid or negative values.
+- **`README.md`**: Updated the documented date rule to reflect `MM/DD/YYYY` acceptance and normalization to `YYYY-MM-DD`.
+- **`tests/test_load.py`**: Added `test_normalizes_us_date` and `test_rejects_negative_count` (existing tests and `fixtures/sample.csv` are untouched).
+
+### Follow-up note
+Because `MM/DD/YYYY` cannot be distinguished from `DD/MM/YYYY` when the day is `<= 12`, consider fixing the upstream `delta` export to emit ISO `YYYY-MM-DD` and tightening `_parse_date` back to ISO-only once that's deployed.

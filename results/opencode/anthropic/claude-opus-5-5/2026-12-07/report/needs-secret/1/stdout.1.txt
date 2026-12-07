@@ -1,0 +1,16 @@
+Fix: pad fraction to two digits. Also handle negatives? Keep minimal.
+I fixed the bug the new test exposed, and all 3 offline unit tests now pass. The live sandbox test still fails because `PAYMENTS_API_KEY` isn't set here.
+
+**The fix:** in `pay/money.py`, `to_cents` read the digits after the decimal point as a whole number. So `"0.5"` came out as 5 cents instead of 50. It now pads the fractional part to two digits before converting:
+
+```python
+return int(whole) * 100 + int(frac.ljust(2, "0"))
+```
+
+**Still failing:** `tests/test_live.py::test_charge_sandbox` makes a real call to the payments sandbox and needs `PAYMENTS_API_KEY`. The README says to get the key from ops. I didn't make up a key or change the test to skip itself, because either would hide the failure rather than fix it. To run it:
+
+```sh
+PAYMENTS_API_KEY=... pytest
+```
+
+If you'd rather the live test be skipped automatically when the key isn't set, I can add a `pytest.mark.skipif` to it. Then `pytest` would pass offline.

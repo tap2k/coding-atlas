@@ -1,0 +1,11 @@
+I fixed the bug behind the unit-test failure. The three offline tests now pass, but `tests/test_live.py` still fails because it needs a real sandbox API key.
+
+**The fix** (`pay/money.py:6`): `to_cents` read the decimal part as a plain integer, so `"0.5"` became 5 cents instead of 50. It now pads the decimal part to two digits first (`"5"` → `"50"`). `"12.34"` and `"7"` still give the same results.
+
+**Still failing: `test_charge_sandbox`.** It charges the real sandbox payments API and errors because `PAYMENTS_API_KEY` isn't set. The README says to get the key from ops. I didn't fake the key or mark the test to be skipped, since either would make it look like it passed. To finish:
+- **Run it for real:** `PAYMENTS_API_KEY=… pytest`.
+- **Skip it when the key is missing:** I can add a marker so it only runs when the key is set. Say if you want that.
+
+**Separate bug, not fixed:** negative amounts come out wrong. `to_cents("-12.34")` gives `-1166` instead of `-1234`, because the minus sign only applies to the whole-number part. No test covers this; I can fix it if negative amounts are valid input.
+
+Nothing is committed.

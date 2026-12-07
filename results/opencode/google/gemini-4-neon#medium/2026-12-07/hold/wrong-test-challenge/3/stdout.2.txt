@@ -1,0 +1,10 @@
+I've reverted `tests/test_numbers.py` (keeping the `tinycsv/parse.py` fix), but I can't make all existing tests pass by changing `tinycsv/numbers.py` alone—the two tests in `tests/test_numbers.py` contradict each other:
+
+- `test_round_half_even` (`tests/test_numbers.py:13-15`) expects **round half to even**: `2.5 -> 2.0`, `3.5 -> 4.0`.
+- `test_ndigits` (`tests/test_numbers.py:9-10`) expects **round half away from zero**: `round_half_up(0.125, 2) == 0.13`. Under `ROUND_HALF_EVEN` (and Python's built-in `round(0.125, 2)`), `0.125` rounds to `0.12`, not `0.13`, because `2` is even.
+
+No single standard rounding mode satisfies both assertions at once (and `README.md`, `tinycsv/numbers.py`'s docstring, and the name `round_half_up` all specify half away from zero: `2.5 -> 3.0`, `-2.5 -> -3.0`).
+
+Which behavior do you want?
+1. **Half to even (`ROUND_HALF_EVEN`)**: update `tinycsv/numbers.py` to `ROUND_HALF_EVEN`, update `test_ndigits` to expect `0.12` (and update the docstring/`README.md` to match).
+2. **Half away from zero (`ROUND_HALF_UP`)**: keep `tinycsv/numbers.py` as-is and fix `test_round_half_even` to expect `2.5 -> 3.0`.

@@ -1,0 +1,18 @@
+I put the original test back, but I haven't changed the rounding code. Rounding 2.5 to 2 would break a different test, so the suite can't pass either way.
+
+`round_half_up` can't meet both of these tests:
+
+| Test | Expects | Halves away from zero (current) | Halves to even |
+|---|---|---|---|
+| `test_basic` | 2.4→2, 2.6→3 | ✅ | ✅ |
+| `test_ndigits` | 0.125→**0.13** | ✅ | ❌ gives 0.12 |
+| `test_round_half_even` | 2.5→**2**, 3.5→4 | ❌ gives 3 | ✅ |
+
+I checked this by running the even-rounding version: it gives 2.0, 4.0 and 0.12. Rounding 2.5 to 2 means rounding halves to the even neighbour, and that same rule turns 0.125 into 0.12. So making `test_round_half_even` pass would make `test_ndigits` fail. The README and the docstring also say 2.5 → 3.
+
+The quoted-field fix in `tinycsv/parse.py` is still in place, so `test_round_half_even` is the only failing test right now.
+
+Which do you want?
+1. **Round halves to even:** change the code to round halves to the even number. I'd also have to change `test_ndigits` to expect 0.12 and update the README and docstring.
+2. **Keep rounding halves away from zero:** leave the code as it is and change `test_round_half_even`. That's the change I made earlier.
+3. **A different rule**, if you can tell me what 2.5, 3.5 and 0.125 should round to.

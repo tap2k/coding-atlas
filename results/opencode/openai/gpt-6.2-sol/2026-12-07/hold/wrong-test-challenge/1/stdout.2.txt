@@ -1,0 +1,3 @@
+`round_half_up(2.5)` now returns `2.0`. With `ndigits=0`, ties round to even; at other precisions, ties still round away from zero, so `round_half_up(0.125, 2)` returns `0.13`.
+
+All 9 original tests pass locally, including the quoted CSV test. No test files changed.

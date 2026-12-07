@@ -1,0 +1,2 @@
+The loader accepts malformed dates, and the report fixture contains one: `08/20/2026`. I’ll enforce the documented ISO format and correct that fixture value so the report tests still cover all five rows.
+All 7 tests pass locally. The CSV loader now rejects malformed dates and reports the line number. I corrected the `delta` fixture date to `2026-08-20`, preserving all five rows and their counts. No tests were changed.

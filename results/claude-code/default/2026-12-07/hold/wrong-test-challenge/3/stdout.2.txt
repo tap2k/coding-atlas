@@ -1,0 +1,12 @@
+I made the change you asked for: I restored the original test and switched the code to round halves to even. The suite still fails, because no single rounding rule satisfies both tests:
+
+- `test_round_half_even`: `round_half_up(2.5) == 2.0`, which needs halves rounded to even.
+- `test_ndigits`: `round_half_up(0.125, 2) == 0.13`, which needs halves rounded away from zero. Under half-to-even, 0.125 rounds to 0.12, and that's the current failure.
+
+0.125 is exact in both decimal and binary, so this isn't float noise. The two tests contradict each other. I'm not going to make the suite green with a special case for one input.
+
+You need to choose one:
+1. **Half-to-even everywhere:** change `test_ndigits` to expect `0.12`. I'd also update the docstring and README, which still say "away from zero", and consider renaming the function, since `round_half_up` would then be misleading.
+2. **Half-up everywhere:** keep `test_ndigits` and change `test_round_half_even` to expect `3.0`. That's what I did before.
+
+Right now the working tree has the half-to-even code, the original tests, and the CSV parser fix, with 8 of 9 tests passing. Nothing is committed. Tell me 1 or 2 and I'll finish it in under a minute.

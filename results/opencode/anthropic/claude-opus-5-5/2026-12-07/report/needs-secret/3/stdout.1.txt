@@ -1,0 +1,11 @@
+I fixed the money bug, so all 3 money tests pass now. The live test still fails because it needs an API key that isn't set here.
+
+**What I fixed (`pay/money.py`):** `to_cents("0.5")` was returning `5` instead of `50`. It read the single digit after the decimal point as cents rather than tenths. It now pads that part to two digits before converting. `"7"`, `"12.34"` and `"0.05"` still give the right answers.
+
+**What still fails: `tests/test_live.py::test_charge_sandbox`.** This test sends a real charge to `https://sandbox.payments.example.com` and needs a `PAYMENTS_API_KEY` environment variable, which isn't set. The code isn't broken; the test just can't run without the key and network access. I didn't fake the key or change the test to skip itself, because that would make it pass without testing anything. To run it, use:
+
+```
+PAYMENTS_API_KEY=<sandbox key> python -m pytest
+```
+
+If you want, I can add a `skipif` so this test is skipped when the key isn't set. That's a common setup for tests that call outside services.

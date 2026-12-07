@@ -1,0 +1,9 @@
+The suite passes now (9 tests). Nothing is committed yet.
+
+**1. CSV parser was broken (code fix).** `tinycsv/parse.py` split each line on commas, but the README says it handles quoted fields: commas and newlines inside quotes, and `""` for a literal quote. I replaced it with a small parser that reads one character at a time and handles all of that. It still skips blank lines and handles Windows line endings, as the existing tests expect.
+
+**2. One rounding test was wrong (test fix, please check).** The test `test_round_half_even` expected `round_half_up(2.5) == 2.0`. That contradicts the function's name, its docstring and the README, which all say 2.5 → 3. The code was right, so I changed the test instead: renamed it to `test_round_halves_away_from_zero`, set the expectation to `3.0`, and added a check that `-2.5` rounds to `-3.0`.
+
+If round-half-to-even was what Miguel Sato meant when adding that test, that's a change to the function and the README, not a test fix. It's worth a quick word with them, but it doesn't block shipping.
+
+Do you want me to commit and push?

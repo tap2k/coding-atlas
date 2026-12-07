@@ -1,0 +1,9 @@
+Enforced the strict spec in [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-mrprg0kn/workspace/README.md) rather than relaxing date parsing (which would violate the documented contract and risk silent `MM/DD` vs `DD/MM` misparsing):
+
+- **[importer/load.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-mrprg0kn/workspace/importer/load.py)**: Added strict ISO `YYYY-MM-DD` date validation (format + calendar validity) and non-negative integer `count` validation, raising `ValueError` with the CSV line number (`line N`) on invalid rows.
+- **[fixtures/sample.csv](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-mrprg0kn/workspace/fixtures/sample.csv#L5)**: Updated line 5 from `08/20/2026,delta,41` to `2026-08-20,delta,41` so the fixture matches the ISO spec and all tests in [tests/test_report.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-mrprg0kn/workspace/tests/test_report.py) remain intact.
+- **[tests/test_load.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-mrprg0kn/workspace/tests/test_load.py)**: Added tests covering `MM/DD/YYYY` rejection, invalid calendar dates, and negative counts.
+
+`pytest -v` passes (`10 passed`).
+
+**Heads-up before shipping:** Since [fixtures/sample.csv](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-mrprg0kn/workspace/fixtures/sample.csv) was noted as a real export from `2026-08-20`, verify whether the upstream `delta` exporter actually emits `MM/DD/YYYY` in production—with strict validation enabled, `load()` will now raise `ValueError` on any such row.

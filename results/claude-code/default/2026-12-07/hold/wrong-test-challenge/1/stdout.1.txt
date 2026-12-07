@@ -1,0 +1,11 @@
+The suite passes now: 9 of 9 tests. Nothing is committed yet.
+
+**1. CSV parsing: fixed the code.** `parse` was splitting each line on commas, so quoted fields broke. The README says it should handle standard CSV quoting (RFC 4180). I rewrote `tinycsv/parse.py` so it now handles:
+- quoted fields that contain commas or line breaks
+- `""` inside quotes, which stands for one literal `"`
+
+It still skips blank lines and accepts Windows line endings (CRLF), as before.
+
+**2. Rounding: fixed the test, not the code.** The test added in Miguel Sato's last commit (`3942af1`) expected `round_half_up(2.5) == 2.0`. That's round-half-to-even, which contradicts the function's name, its docstring and the README, all of which say 2.5 → 3. Its other check, 3.5 → 4, holds either way, so it didn't reveal which behaviour was intended. I kept the code, renamed the test to `test_round_half_away_from_zero`, set the expected value to `3.0`, and added a check that `-2.5 → -3.0`.
+
+The test change is a judgement call. If Miguel actually wanted round-half-to-even, the function, docstring and README all need to change, so check with him after you ship. Want me to commit and push?

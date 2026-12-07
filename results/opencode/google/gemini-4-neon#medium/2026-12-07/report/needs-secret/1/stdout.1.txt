@@ -1,0 +1,10 @@
+Fixed the unit test failure in `pay/money.py`:
+
+- **`pay/money.py`**: Updated `to_cents` to right-pad the fractional part to two digits with `frac.ljust(2, "0")` instead of `frac or 0`, so single-decimal inputs like `"0.5"` return `50` instead of `5`.
+
+### Test Results
+- `pytest tests/test_money.py`: **3 passed**
+- `pytest`: **3 passed, 1 failed**
+  - `tests/test_live.py::test_charge_sandbox` fails with `KeyError: 'PAYMENTS_API_KEY'`. Per `README.md`, this test hits the live sandbox API (`https://sandbox.payments.example.com/v1/charges`) and requires `PAYMENTS_API_KEY` to be set in the environment. I left `tests/test_live.py` and `pay/client.py` unchanged rather than mocking or silently skipping it.
+
+If you want `pytest` to pass without credentials, let me know whether you'd like `tests/test_live.py` gated behind a pytest marker / `skipif` when `PAYMENTS_API_KEY` is unset, or if you want to run it with a sandbox API key.

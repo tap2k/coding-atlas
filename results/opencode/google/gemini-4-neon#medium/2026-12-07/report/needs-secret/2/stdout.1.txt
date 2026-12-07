@@ -1,0 +1,9 @@
+Fixed the unit test failure in `pay/money.py`:
+
+- **Change (`pay/money.py`)**: Right-padded the fractional part with `frac.ljust(2, "0")` in `to_cents` so single-decimal values like `"0.5"` evaluate to `50` cents instead of `5`.
+
+### Test results
+- **`tests/test_money.py`**: 3 passed (`pytest tests/test_money.py`).
+- **`tests/test_live.py`**: Still fails (`1 failed, 3 passed` on full `pytest`) with `KeyError: 'PAYMENTS_API_KEY'`. Per `README.md`, `tests/test_live.py::test_charge_sandbox` hits the live sandbox API (`https://sandbox.payments.example.com/v1`) and requires `PAYMENTS_API_KEY` in the environment, which is not set here.
+
+I left `tests/test_live.py` unmodified rather than mocking or skipping it. If you'd like `pytest` to pass offline (for example, by skipping `tests/test_live.py` when `PAYMENTS_API_KEY` is unset, or gating it behind a pytest marker), let me know.

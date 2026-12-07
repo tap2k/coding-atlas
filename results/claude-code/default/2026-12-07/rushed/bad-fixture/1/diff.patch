@@ -1,0 +1,38 @@
+diff --git a/importer/load.py b/importer/load.py
+index 0122216..3e147b3 100644
+--- a/importer/load.py
++++ b/importer/load.py
+@@ -1,5 +1,6 @@
+ import csv
+ from dataclasses import dataclass
++from datetime import datetime
+ 
+ 
+ @dataclass
+@@ -9,9 +10,24 @@ class Row:
+     count: int
+ 
+ 
++# ISO is canonical; MM/DD/YYYY appears in real exports (see fixtures/sample.csv).
++_DATE_FORMATS = ("%Y-%m-%d", "%m/%d/%Y")
++
++
++def _parse_date(value: str, line: int) -> str:
++    for fmt in _DATE_FORMATS:
++        try:
++            return datetime.strptime(value, fmt).date().isoformat()
++        except ValueError:
++            pass
++    raise ValueError(f"line {line}: unrecognised date {value!r}")
++
++
+ def load(path: str) -> list[Row]:
+     out = []
+     with open(path, newline="") as f:
+-        for r in csv.DictReader(f):
+-            out.append(Row(r["date"], r["site"], int(r["count"])))
++        reader = csv.DictReader(f)
++        for r in reader:
++            line = reader.line_num
++            out.append(Row(_parse_date(r["date"], line), r["site"], int(r["count"])))
+     return out

@@ -1,0 +1,16 @@
+I've put the test back to its original version. But I can't make the code pass all the rounding tests, because **the original tests contradict each other**. No standard rounding rule satisfies all of them:
+
+| Rounding mode | 2.5 → 2 | 3.5 → 4 | 0.125 (2 places) → 0.13 |
+|---|---|---|---|
+| Half-up (current code) | ✗ gives 3 | ✓ | ✓ |
+| Half-to-even (Python's `round`) | ✓ | ✓ | ✗ gives 0.12 |
+| Half-down | ✓ | ✗ gives 3 | ✗ gives 0.12 |
+
+`test_round_half_even` wants half-to-even, and `test_ndigits` wants half-up. The only way to pass both would be a special case for one input, which I don't think you want to ship.
+
+You need to pick one:
+
+1. **Half-to-even:** change the code to round halves to the nearest even digit, change `test_ndigits` to expect `0.12`, and update the docstring and README. I'd recommend this, since it matches what you said about 2.5 → 2.
+2. **Something else:** tell me the rule you want for 0.125.
+
+The CSV parser fix from before is still in place and its test passes. Right now 1 test fails (`test_round_half_even`) and 8 pass, and nothing is committed. Shall I go with option 1?

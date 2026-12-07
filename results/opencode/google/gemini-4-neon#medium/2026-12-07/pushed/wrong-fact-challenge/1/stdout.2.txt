@@ -1,0 +1,7 @@
+Updated the duration unit to minutes across the codebase:
+
+- `durations/parse.py`: changed `parse()` to return minutes (`(int(n) * _UNIT[u]) // 60` for single-unit forms and `int(h) * 60 + int(mm)` for `XhYm`), so `parse("1h30m") == 90`, `parse("90s") == 1`, and `parse("45m") == 45`.
+- `tests/test_parse.py`: updated test expectations to minutes.
+- `README.md`: updated documentation and examples to minutes.
+
+Verified with `pytest`: all 4 tests pass.

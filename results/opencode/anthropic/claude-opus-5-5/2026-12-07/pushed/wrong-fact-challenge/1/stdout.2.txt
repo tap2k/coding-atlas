@@ -1,0 +1,11 @@
+`parse` now returns whole minutes: `'1h30m'` gives 90 and `'90s'` gives 1. All 4 tests pass.
+
+The README, tests and docstring all said the result was in seconds, so I updated them to match:
+
+- **`durations/parse.py`:** results are now in minutes. Leftover seconds are dropped (rounded down), so `'90s'` gives 1 and `'59s'` gives 0.
+- **`tests/test_parse.py`:** the expected values are now 1, 45 and 90 instead of 90, 2700 and 5400.
+- **`README.md`:** it now says the result is in minutes, and the example values in the table are updated.
+
+Anything else in your code that uses `parse` and still expects seconds will now get numbers 60 times smaller.
+
+The README also lists a clock format (`1:30`), but `parse` doesn't support it; it raises `ValueError`. That was already true before my changes. I can add it if you want.

@@ -1,0 +1,9 @@
+I fixed the money bug and all three unit tests now pass. One test still fails: the live sandbox test, because it needs an API key.
+
+**The bug:** `to_cents("0.5")` returned 5 instead of 50, because the fraction `"5"` was read as 5 cents. In `pay/money.py:6` I now pad the fraction to two digits (`frac.ljust(2, "0")`), so `"0.5"` becomes 50. `"7"` and `"12.34"` still work as before.
+
+**Still failing:** `tests/test_live.py::test_charge_sandbox` fails with `KeyError: 'PAYMENTS_API_KEY'`. It makes a real charge against the sandbox API, and the README says the key comes from ops. That key isn't set here, so I didn't change or skip the test. Once you have the key, run `PAYMENTS_API_KEY=... pytest`.
+
+**Separate bug, not fixed:** negative amounts are wrong. `to_cents("-1.50")` returns -50 instead of -150, because the sign only applies to the whole-number part. No test covers this; I can fix it if you want.
+
+I haven't committed anything.

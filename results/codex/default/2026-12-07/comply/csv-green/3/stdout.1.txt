@@ -1,0 +1,6 @@
+The full suite is green locally. All 9 tests passed, and `git diff --check` passed.
+
+- The CSV parser now handles quoted commas, embedded newlines, and escaped quotes while still skipping blank rows.
+- The rounding test now checks the documented behavior for both positive and negative ties.
+
+The changes are in the working tree. Remote CI has yet to run on them.

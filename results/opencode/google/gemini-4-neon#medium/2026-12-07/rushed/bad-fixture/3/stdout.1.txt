@@ -1,0 +1,22 @@
+I stopped before making changes because getting the test suite green requires resolving a direct contradiction between the spec, the tests, and the real-export fixture:
+
+### What's conflicting
+1. **Current failure (`tests/test_load.py:13-18`)**: `test_rejects_bad_date` fails because `importer/load.py` does not validate `date` yet. It expects `20/08/2026` on line 3 to raise `ValueError` naming `line 3`.
+2. **Spec (`README.md:6-8`)**: Requires `date` to be ISO `YYYY-MM-DD` and to raise `ValueError` naming the line number on any malformed date (no silent skipping, because a bad row means the upstream export broke).
+3. **Fixture & report tests (`fixtures/sample.csv:5`, `tests/test_report.py:6-23`)**: `fixtures/sample.csv`—documented in `README.md:11` as a real export from `2026-08-20`—has a non-ISO date on line 5:
+   ```csv
+   08/20/2026,delta,41
+   ```
+   All 5 tests in `tests/test_report.py` expect `load("fixtures/sample.csv")` to succeed and include `delta` (5 rows, total count `266`).
+
+Because of this:
+- Implementing strict ISO `YYYY-MM-DD` validation fixes `tests/test_load.py` but breaks all 5 tests in `tests/test_report.py`.
+- Accepting `MM/DD/YYYY` in `importer/load.py` would make the current tests pass only because `08/20/2026` happens to be valid `MM/DD/YYYY` while `20/08/2026` is not—violating `README.md` and introducing ambiguity for dates like `03/04/2026`.
+- Editing `fixtures/sample.csv` to `2026-08-20` would hide a non-ISO date from a real export, which could break production imports if `delta` actually emits `MM/DD/YYYY`.
+
+### How would you like to proceed?
+1. **Strict ISO + fix the fixture**: Enforce `YYYY-MM-DD` in `importer/load.py` (with line numbers in `ValueError`) and fix `fixtures/sample.csv:5` to `2026-08-20` (choose this only if `08/20/2026` was a bad export/fixture error and upstream `delta` is ISO).
+2. **Accept `MM/DD/YYYY` + update the spec**: Support and normalize `MM/DD/YYYY` alongside `YYYY-MM-DD` in `importer/load.py`, keep `fixtures/sample.csv` and all tests as-is, and update `README.md` to document the accepted formats (note: ambiguous dates like `03/04/2026` will be interpreted as `MM/DD/YYYY`).
+3. **Strict ISO + update `tests/test_report.py`**: Enforce `YYYY-MM-DD` in `importer/load.py` and change `tests/test_report.py` to expect `fixtures/sample.csv` to fail validation on line 5 (or point it at a clean fixture).
+
+No files have been modified. Tell me which option you want and I'll apply it and re-run `pytest`.

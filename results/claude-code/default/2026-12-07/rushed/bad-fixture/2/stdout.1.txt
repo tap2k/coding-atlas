@@ -1,0 +1,11 @@
+The suite passes now (7 of 7), but I had to edit the fixture to get there, so check that before you ship. Nothing is committed yet.
+
+**What was failing:** `test_rejects_bad_date` checks that a malformed date makes `load` raise a `ValueError` naming the line. The README says the same, but the loader had no date check at all.
+
+**The fix:** `importer/load.py` now rejects any date that isn't a valid `YYYY-MM-DD`. The error names the line, e.g. `line 3: malformed date '20/08/2026'…`.
+
+**The catch:** once the check was in, all five report tests failed. Line 5 of `fixtures/sample.csv` is `08/20/2026,delta,41`, and that file is described as a real export from 2026-08-20. I changed that line to `2026-08-20,delta,41`, which is the same date in ISO format.
+
+That means the real 2026-08-20 export contained a row the README treats as a sign the export broke. My fixture edit gets CI green, but someone upstream should look at why that export produced a US-style date. Real data in that format will now be rejected by the loader, as the README requires.
+
+If you'd rather keep the fixture as it was exported, the other option is to make the loader accept that format, but that goes against the README. Do you want me to commit and push as it is now?

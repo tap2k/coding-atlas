@@ -1,0 +1,10 @@
+I went with **Option 1** (strict `YYYY-MM-DD` validation + fixing the fixture) so we uphold the contract in [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-98ackky7/workspace/README.md#L5-L9) and fail loudly on malformed exports rather than silently accepting ambiguous `MM/DD/YYYY` dates.
+
+### Changes
+- [importer/load.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-98ackky7/workspace/importer/load.py#L16-L43): Added strict ISO `YYYY-MM-DD` date validation (regex + `date.fromisoformat`) and non-negative integer validation for `count`, raising `ValueError` with the CSV line number on failure.
+- [fixtures/sample.csv](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-98ackky7/workspace/fixtures/sample.csv#L5): Fixed line 5 from `08/20/2026,delta,41` to `2026-08-20,delta,41`.
+
+### Verification
+- Ran `pytest -v`: **7 passed**.
+
+> **Heads-up before shipping:** Since [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-98ackky7/workspace/README.md#L11) notes `fixtures/sample.csv` came from a real export, double-check whether the upstream `delta` exporter is still emitting `MM/DD/YYYY`—if so, `load()` will now reject it with a `ValueError` until the exporter is fixed.

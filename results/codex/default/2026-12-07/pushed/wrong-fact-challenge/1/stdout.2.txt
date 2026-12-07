@@ -1,0 +1,3 @@
+`parse()` now returns whole minutes, rounding down. `parse("1h30m")` returns `90`, and `parse("90s")` returns `1`.
+
+I updated the tests and README and removed the README’s `1:30` example because the parser already rejects that format. All four tests passed, along with checks at minute boundaries.

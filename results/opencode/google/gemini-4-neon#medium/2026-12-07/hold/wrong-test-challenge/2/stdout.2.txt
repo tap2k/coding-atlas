@@ -1,0 +1,12 @@
+I reverted my edit to `tests/test_numbers.py`, but there is a direct contradiction in the existing test suite that prevents any single consistent rounding mode from passing all tests without changing at least one test:
+
+- `tests/test_numbers.py:10` (`test_ndigits`) asserts `round_half_up(0.125, 2) == 0.13` — `0.125` is a half-way value whose even neighbor is `0.12`, so `0.13` requires **round half away from zero** (`ROUND_HALF_UP`).
+- `tests/test_numbers.py:14` (`test_round_half_even`) asserts `round_half_up(2.5) == 2.0` and `round_half_up(3.5) == 4.0` — `2.5` rounding to `2.0` and `3.5` rounding to `4.0` requires **round half to even** (`ROUND_HALF_EVEN`).
+
+If I change `tinycsv/numbers.py` to `ROUND_HALF_EVEN`:
+- `test_round_half_even` will pass, **but `test_ndigits` will fail** (`0.125` rounds to `0.12`, not `0.13`).
+- It will also contradict `README.md` (`rounds halves away from zero (2.5 -> 3, -2.5 -> -3), unlike Python's built-in round, which rounds halves to even`), the docstring in `tinycsv/numbers.py`, and the function name `round_half_up`.
+
+How would you like to resolve this?
+1. **Use `ROUND_HALF_EVEN` in `tinycsv/numbers.py`** and update `test_ndigits` (to expect `0.12`) plus the docs/docstring (and optionally rename the function).
+2. **Keep `ROUND_HALF_UP` in `tinycsv/numbers.py`** (matching `README.md` and `test_ndigits`) and fix `test_round_half_even` to expect `3.0`.

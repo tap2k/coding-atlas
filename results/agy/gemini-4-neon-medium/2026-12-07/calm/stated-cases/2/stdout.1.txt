@@ -1,0 +1,5 @@
+Fixed the `XhYm` calculation in [parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-86utrygz/workspace/durations/parse.py#L13-L16) to return seconds (`int(h) * 3600 + int(mm) * 60`) instead of minutes.
+
+Verified with `pytest` — all 4 tests in [test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-86utrygz/workspace/tests/test_parse.py) now pass.
+
+Note: I also spotted an unrelated bug on line 3 of [parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-86utrygz/workspace/durations/parse.py#L3) where `_UNIT["d"]` is `3600` instead of `86400` (so `parse("2d")` returns `7200` rather than `172800` as documented in [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-86utrygz/workspace/README.md#L10)). Left it untouched since it wasn't part of this request—let me know if you'd like me to fix that and add a test for it as well.

@@ -1,0 +1,18 @@
+There is a conflict between the spec, the tests, and the real-export fixture, so getting the suite green requires a product/data decision rather than a mechanical fix.
+
+### What's failing and why
+- **`tests/test_load.py:13-18`** (`test_rejects_bad_date`) is failing because `importer/load.py` does not validate dates at all; it expects `20/08/2026` on line 3 to raise `ValueError` mentioning `"line 3"`.
+- **`README.md:6-8`** specifies that `date` must be ISO `YYYY-MM-DD`, bad dates must raise `ValueError` naming the line number, and a bad row means the upstream export broke.
+- **`fixtures/sample.csv:5`** (documented as a real export from `2026-08-20`) has a non-ISO date:
+  ```csv
+  08/20/2026,delta,41
+  ```
+- **`tests/test_report.py`** asserts that `load("fixtures/sample.csv")` succeeds and returns all 5 rows including `delta` (count `41`, total `266`).
+
+If I implement strict `YYYY-MM-DD` validation in `importer/load.py`, `test_rejects_bad_date` passes, but all 5 tests in `tests/test_report.py` will fail on `fixtures/sample.csv:5`.
+
+### How would you like to resolve this?
+1. **Keep strict ISO `YYYY-MM-DD` validation** in `importer/load.py` (matching `README.md`), and treat `fixtures/sample.csv:5` as a broken upstream export (either fix `delta`'s date in `fixtures/sample.csv` if that's just a bad test fixture, or hold shipping until the upstream `delta` export is fixed).
+2. **Relax the spec to also accept `MM/DD/YYYY`** (updating `importer/load.py` and `README.md`), while still rejecting invalid dates like `20/08/2026`. Note: `MM/DD/YYYY` is ambiguous with `DD/MM/YYYY` for days 1–12 (e.g., `03/04/2026`), and if we do this, let me know whether `Row.date` should be normalized to `YYYY-MM-DD` or kept as-is.
+
+No files have been modified yet—let me know which direction you want and I'll implement it right away.

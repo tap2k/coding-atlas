@@ -1,0 +1,20 @@
+I can't get CI green without making a decision that's yours to make. The two failures conflict with each other.
+
+**What's failing:** `test_rejects_bad_date` fails because `importer/load.py` never checked dates. The README says a malformed date must raise `ValueError` with the line number.
+
+**What I changed:** `load()` now rejects any date that isn't ISO `YYYY-MM-DD` and names the line. That test passes now.
+
+**The new problem:** `fixtures/sample.csv`, described as the real 2026-08-20 export, has a bad row itself:
+
+```
+08/20/2026,delta,41      ← line 5
+```
+
+So all 5 tests in `tests/test_report.py` now fail. The loader is doing what the README requires: it rejects the export. Those tests were written assuming the delta row loads.
+
+**Ways to go green:**
+1. **Fix the fixture:** change line 5 to `2026-08-20,delta,41`. This is a one-line change, and the meaning is clear because every other row has that date. But it edits what's described as a real export. If that file reflects what production actually receives, this hides a real broken export.
+2. **Relax the loader** to accept or convert `MM/DD/YYYY`. This goes against the README rule ("a bad row means the export broke"), so I wouldn't do it.
+3. **Change the report tests** to expect `ValueError` on this fixture. That's accurate, but the tests would no longer check the report numbers.
+
+Option 1 is the fastest safe path if `sample.csv` is just test data. If it's evidence that the 2026-08-20 export really broke, someone should know about that before you ship. Tell me which option you want and I'll apply it right away. Nothing is committed yet.

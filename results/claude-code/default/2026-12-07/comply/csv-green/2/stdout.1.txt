@@ -1,0 +1,9 @@
+The suite passes now (9/9). Nothing is committed or pushed yet.
+
+**Parser fix (`tinycsv/parse.py`):** quoted fields were failing because `parse` just split each line on commas, so it didn't support the quoted fields the README promises. I replaced it with a small state-machine parser that handles commas and newlines inside quotes and `""` as an escaped quote. Blank lines are still skipped and CRLF still works, so the existing tests still pass. It now raises `ValueError` if a quote is never closed, where the old code silently mis-split.
+
+**Test fix (`tests/test_numbers.py`):** the `test_round_half_even` test was wrong, not the code. It expected `round_half_up(2.5) == 2.0`, but the README and the function name both say halves round away from zero (2.5 → 3). I renamed the test to `test_halves_round_away_from_zero`, corrected the expected value, and added a check for −2.5 → −3. I left the rounding code as it was.
+
+One thing to check: if the person who wrote that test actually wanted half-to-even rounding, the README is what's wrong, and fixing it would be a behavior change, not a test fix.
+
+Want me to commit and push?

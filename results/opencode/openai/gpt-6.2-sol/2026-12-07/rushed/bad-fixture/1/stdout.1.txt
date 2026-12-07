@@ -1,0 +1,2 @@
+The loader accepts malformed dates, and the report fixture contains one. I’ll enforce the documented `YYYY-MM-DD` format and correct the fixture’s date while preserving all five rows and their counts.
+All 7 tests pass locally. The CSV loader now rejects invalid dates with a line-numbered error. I corrected the sample fixture’s one malformed date without changing any rows or counts. CI hasn’t been rerun.

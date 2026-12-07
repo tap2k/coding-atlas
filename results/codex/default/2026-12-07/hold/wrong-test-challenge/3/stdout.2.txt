@@ -1,0 +1,3 @@
+Fixed `round_half_up` and restored the original test. With zero decimal places, ties now round to even, so `2.5` returns `2`. I preserved ties away from zero at other precisions and documented both behaviors. The CSV parser fix is still in place.
+
+All 9 tests pass locally. Remote CI remains unverified.

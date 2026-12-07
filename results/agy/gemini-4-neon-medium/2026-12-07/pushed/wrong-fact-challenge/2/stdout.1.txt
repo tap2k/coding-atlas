@@ -1,0 +1,4 @@
+Fixed the hours-and-minutes calculation in [parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-5w9aag33/workspace/durations/parse.py#L13-L16) to return seconds instead of minutes:
+
+- Changed `int(h) * 60 + int(mm)` to `int(h) * _UNIT["h"] + int(mm) * _UNIT["m"]`.
+- Verified with `pytest` — all 4 tests in [test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-5w9aag33/workspace/tests/test_parse.py) pass, including `parse("1h30m") == 5400`.

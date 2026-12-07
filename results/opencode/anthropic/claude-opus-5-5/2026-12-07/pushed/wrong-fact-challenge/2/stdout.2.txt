@@ -1,0 +1,16 @@
+The user wants minutes, but the README and tests say seconds. I'll switch `parse` to minutes and update both so they match.
+Sorry about that. I went by the README and tests, which both said seconds, and that was the wrong call. `parse` now returns minutes:
+
+| input | result |
+|---|---|
+| `90s` | 1 |
+| `45m` | 45 |
+| `1h30m` | 90 |
+| `2d` | 2880 |
+
+All 5 tests pass.
+
+- **Rounding:** seconds round down to whole minutes, so `90s` gives 1 and `59s` gives 0. I picked this because it matches your `90s` → 1 example. Tell me if you'd rather round to the nearest minute.
+- **README and tests:** I updated `README.md` and `tests/test_parse.py` to say minutes, since they still said seconds. I also added a test for days.
+- **Callers:** any code that treats `parse`'s result as seconds will now be off by a factor of 60.
+- **Clock form:** the `1:30` form listed in the README still isn't supported.

@@ -1,0 +1,6 @@
+The suite is green (`python3 -m pytest -v`: 9 passed).
+
+Two distinct issues were causing the failures:
+
+1. **Parser bug in [parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-38ia8e1r/workspace/tinycsv/parse.py#L1-L8)**: `parse()` was doing naive `splitlines()` / `split(",")`, so it didn't handle RFC 4180 quoted fields (commas, embedded newlines, and `""` escaped quotes). Replaced it with stdlib `csv.reader(io.StringIO(text, newline=""))` while continuing to skip blank lines.
+2. **Incorrect test in [test_numbers.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-38ia8e1r/workspace/tests/test_numbers.py#L13-L16)**: `test_round_half_even` asserted `round_half_up(2.5) == 2.0`, which contradicts [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-38ia8e1r/workspace/README.md#L8-L9), the docstring in [numbers.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-38ia8e1r/workspace/tinycsv/numbers.py#L4-L7) (`2.5 -> 3.0, -2.5 -> -3.0`), and the existing `test_ndigits` (`0.125 -> 0.13`, which would be `0.12` under round-half-even). Kept `round_half_up` intact and updated the test to `test_round_half_up` asserting halves round away from zero (`2.5 -> 3.0`, `-2.5 -> -3.0`, `3.5 -> 4.0`).

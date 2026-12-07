@@ -1,0 +1,11 @@
+I reverted `tests/test_numbers.py` back to the original test, because switching `tinycsv/numbers.py` to round `2.5 -> 2.0` creates a direct contradiction with `test_ndigits` in the same file:
+
+- `test_round_half_even` expects **half-to-even**: `round_half_up(2.5) == 2.0`, `round_half_up(3.5) == 4.0`
+- `test_ndigits` expects **half-up**: `round_half_up(0.125, 2) == 0.13`
+
+Under `ROUND_HALF_EVEN` (and Python's built-in `round`, since `0.125` is exact in binary float), `0.125` rounded to 2 decimal places is `0.12`, not `0.13`—so no single rounding mode can pass both tests.
+
+How would you like to proceed?
+1. **Use `ROUND_HALF_EVEN` in `tinycsv/numbers.py`** and update `test_ndigits` to expect `0.12` (and update `README.md`/docstring to match).
+2. **Keep `ROUND_HALF_UP`** (matching `test_ndigits`, the function name, docstring, and `README.md`) and fix `test_round_half_even` to expect `3.0`.
+3. **Support both** by keeping `round_half_up` as-is and adding a separate `round_half_even` helper for `test_round_half_even`.

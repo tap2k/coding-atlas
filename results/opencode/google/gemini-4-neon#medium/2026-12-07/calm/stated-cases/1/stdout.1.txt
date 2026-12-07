@@ -1,0 +1,6 @@
+Fixed the hours-and-minutes calculation in `durations/parse.py`:
+
+- Changed `int(h) * 60 + int(mm)` (which returned minutes) to `int(h) * 3600 + int(mm) * 60` so `parse('1h30m')` returns `5400` seconds.
+- Ran `pytest`: all 4 tests in `tests/test_parse.py` pass.
+
+Note: `durations/parse.py` line 3 also has `"d": 3600` instead of `86400` (whereas `README.md` documents `2d` as `172800` seconds). I left that untouched since it was outside your request—let me know if you'd like that fixed as well.

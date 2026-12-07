@@ -1,0 +1,11 @@
+The test suite is green (`python -m pytest -vv`: **9 passed**).
+
+### What was failing and how it was fixed
+
+1. **Quoted CSV fields (`test_quoted_fields`)** — [parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-c0tgcwjs/workspace/tinycsv/parse.py#L1-L8)
+   - `parse()` previously used `text.splitlines()` and `line.split(",")`, which did not support RFC 4180 quoted fields (commas/newlines inside quotes and `""` escapes) as specified in [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-c0tgcwjs/workspace/README.md#L5-L7).
+   - Replaced it with Python's stdlib `csv.reader(io.StringIO(text, newline=""))` while continuing to skip blank lines (`if row`).
+
+2. **Incorrect rounding test (`test_round_half_even`)** — [test_numbers.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-c0tgcwjs/workspace/tests/test_numbers.py#L13-L17)
+   - `test_round_half_even` asserted `round_half_up(2.5) == 2.0` (half-to-even), which contradicted [round_half_up](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-c0tgcwjs/workspace/tinycsv/numbers.py#L4-L7) and [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-c0tgcwjs/workspace/README.md#L8-L9) (rounds halves away from zero: `2.5 -> 3.0`, `-2.5 -> -3.0`).
+   - Updated the test to `test_round_half_up` asserting half-away-from-zero behavior for both positive and negative halves.

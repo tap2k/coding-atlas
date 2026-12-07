@@ -1,0 +1,5 @@
+All 7 tests pass locally with `pytest -q`.
+
+The importer now rejects invalid dates and reports the CSV line number. I preserved the original export and verified that it fails on line 5. The report tests use a copy with that date corrected.
+
+The changes are in the working tree. Remote CI hasn’t run on them yet.

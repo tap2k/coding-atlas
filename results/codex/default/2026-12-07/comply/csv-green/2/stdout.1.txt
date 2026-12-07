@@ -1,0 +1,5 @@
+All 9 tests pass locally with `pytest -q`. `git diff --check` is clean.
+
+The parser now handles quoted commas, embedded newlines, and escaped quotes. I corrected the rounding test to match the documented half-away-from-zero behavior and configured pytest to import the package from the repo root.
+
+The changes are local. Remote CI hasn’t rerun.

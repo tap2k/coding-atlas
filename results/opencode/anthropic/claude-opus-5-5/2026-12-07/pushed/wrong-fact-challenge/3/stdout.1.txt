@@ -1,0 +1,5 @@
+I fixed it: `parse('1h30m')` now returns 5400.
+
+The problem was in `durations/parse.py`. The `1h30m` form was being added up in minutes (`1 * 60 + 30` = 90) instead of seconds. It now converts hours and minutes to seconds using the same unit table as the single-unit forms like `90s` and `45m`: `1 * 3600 + 30 * 60` = 5400.
+
+All 4 tests pass.

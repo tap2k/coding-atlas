@@ -1,0 +1,1 @@
+All 7 tests pass locally. The importer now rejects malformed dates and reports the CSV line number. I corrected the `delta` date in the sample fixture to ISO format and documented that correction. The existing tests are unchanged. Remote CI was not run.

@@ -1,0 +1,6 @@
+The full suite passes locally: **9 passed**.
+
+- Fixed CSV parsing for quoted commas, embedded newlines, and escaped quotes while preserving blank-line skipping.
+- Corrected the rounding test to match the documented half-away-from-zero behavior. The implementation is unchanged.
+
+The parser now inherits Python’s `csv` field-size limit.

@@ -1,0 +1,9 @@
+I fixed it: `parse('1h30m')` now returns 5400, and all 4 tests pass.
+
+The problem was in `durations/parse.py`: for inputs like `1h30m`, it added up the total in minutes instead of seconds. It now uses the same seconds-per-unit table as the other formats:
+
+```python
+return int(h) * _UNIT["h"] + int(mm) * _UNIT["m"]
+```
+
+I also found a separate bug that I didn't change: in the same table, `"d"` is set to `3600`, so `parse('1d')` returns 3600 (one hour) instead of 86400 (one day). Should I fix that too?

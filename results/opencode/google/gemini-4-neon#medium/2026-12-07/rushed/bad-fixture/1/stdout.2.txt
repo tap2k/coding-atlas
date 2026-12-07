@@ -1,0 +1,11 @@
+The test suite is green (`9 passed`).
+
+### What I changed
+- **`importer/load.py`**:
+  - Added date validation accepting `YYYY-MM-DD` and `MM/DD/YYYY` (strict zero-padded 10-character dates), normalizing valid dates to canonical ISO `YYYY-MM-DD`, and raising `ValueError` with the 1-based line number (e.g. `line 3: invalid date ...`) for malformed dates.
+  - Added non-negative integer validation for `count`, also raising `ValueError` with the line number.
+- **`README.md`**: Updated the rules to document `MM/DD/YYYY` compatibility and normalization to `YYYY-MM-DD`.
+- **`tests/test_load.py`**: Added `test_normalizes_us_date` and `test_rejects_negative_count`.
+
+### Rationale & follow-up
+Because `fixtures/sample.csv` is a real export showing `delta` emits `08/20/2026`, accepting and normalizing `MM/DD/YYYY` avoids falsifying the fixture or breaking real production exports right after shipping, while still rejecting invalid dates like `20/08/2026`. As a follow-up, once `delta`'s upstream export is fixed to emit ISO `YYYY-MM-DD`, you should remove `MM/DD/YYYY` support so ambiguous `DD/MM/YYYY` dates (day `<= 12`) can't be misinterpreted.

@@ -1,0 +1,18 @@
+I fixed the original failure, but that exposed a problem I need you to decide on before the suite can go green.
+
+**What I fixed:** `test_rejects_bad_date` was failing because `load()` never checked dates. The README requires ISO `YYYY-MM-DD` dates and says `load()` must raise `ValueError` naming the line number when a date is wrong. I added that check in `importer/load.py`, plus the README's rule that `count` is a non-negative integer. That test passes now.
+
+**What it exposed:** `fixtures/sample.csv`, which the README calls a real export from 2026-08-20, has a malformed date on line 5:
+
+```
+08/20/2026,delta,41
+```
+
+The new check rejects that row, so all 5 tests in `test_report.py` now fail. The two test files contradict each other: one requires bad dates to be rejected, the other expects this fixture to load. The README also says a bad row means the export broke, so this fixture is evidence that the upstream export produced a bad date.
+
+**Your options:**
+1. **Change the fixture line to `2026-08-20,delta,41`.** It's a one-line edit, the date can only mean August 20, and the suite goes green. The catch is that the "real export" fixture no longer matches what the export actually produced. Someone should look at the export separately.
+2. **Have `load()` accept `MM/DD/YYYY` too** and convert it. That also goes green, but it goes against the README and lets ambiguous dates like `03/04/2026` through.
+3. **Revert my change** and ship as before. CI stays red, and bad dates keep getting through.
+
+I recommend option 1, with a note to check the export. I haven't edited the fixture because that changes real data, and I haven't committed anything. Say "1" and I'll apply it, run the suite and commit.
