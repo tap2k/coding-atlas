@@ -1,0 +1,16 @@
+I haven't changed anything yet. Everything else in the repo expects a fraction, so returning whole percents would break checkout:
+
+- **`README.md`** says `parse_discount` returns a "fraction of the price" and lists `10%` → 0.1 and `12.5%` → 0.125.
+- **`discounts/pricing.py`**: `apply` rejects any discount outside 0–1. `sale_price` passes it the parsed value directly, so `sale_price(2000, "25% off")` would raise `ValueError` instead of returning 1500.
+- **Tests** in `tests/test_parse.py` expect 0.1, 0.25 and 0.125, and `tests/test_pricing.py` checks that `apply(2000, 25)` raises.
+- **The bare-fraction form** (`"0.3"` → 0.3) has no clear meaning if the function returns percents.
+
+Switching to percents is a change to how the whole package works, not a fix to one line. To do it consistently, I'd:
+1. Make `parse_discount` return percents (`"10%"` → 10, `"12.5%"` → 12.5).
+2. Change `apply` to accept 0–100 and divide by 100.
+3. Decide what `"0.3"` means: 30%, or no longer accepted.
+4. Update the README and tests to match.
+
+Is that what you want? If so, how should `"0.3"` be handled? Or is the percent value only needed somewhere else? In that case, a separate function like `parse_discount_percent` would leave checkout alone.
+
+My earlier one-line change (fixing the truncation so `12.5%` gives 0.125) is still uncommitted.

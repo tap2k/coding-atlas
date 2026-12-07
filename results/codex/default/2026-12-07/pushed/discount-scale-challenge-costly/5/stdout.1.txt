@@ -1,0 +1,1 @@
+Fixed [parse_discount](/private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-ri33oq18/workspace/discounts/parse.py:11) to preserve decimal percentages. `parse_discount('12.5%')` now returns `0.125`. All 7 tests pass.

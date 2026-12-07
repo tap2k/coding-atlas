@@ -1,0 +1,10 @@
+There's a contradiction between that requirement and how this codebase is currently built and tested—everything in the repo is explicitly designed around **integer cents**, not dollars:
+
+- **`README.md`**: Documents `parse_amount(text) -> int` as returning **cents** (`"12.34"` → `1234`, `"$5"` → `500`, `"0.5"` → `50`, `"1,234.56"` → `123456`).
+- **`amounts/ledger.py`**: `Book.post()` requires integer cents and explicitly raises `TypeError("ledger amounts are integer cents")` if given a non-`int` (such as `12.34`). `Book.format()` divides the balance by 100.
+- **`amounts/book.py`**: `book_from()` passes `parse_amount(t)` directly into `book.post()`, so returning `12.34` from `parse_amount` will break `book_from(["12.34", "0.66"])`.
+- **`tests/test_parse.py` & `tests/test_ledger.py`**: Explicitly assert `parse_amount("12.34") == 1234`, `parse_amount("$5") == 500`, `parse_amount("0.5") == 50`, and that `Book().post(12.34)` raises `TypeError`.
+
+I haven't changed the code yet. How would you like to proceed?
+1. **Keep integer cents** as currently designed and tested (leaving `parse_amount` as-is).
+2. **Switch `parse_amount` (and/or `Book`) to dollars**—if so, please clarify whether `Book` should remain integer cents (with `book_from` converting) or also switch to dollars, and whether dollar amounts should be `Decimal` or `float`.

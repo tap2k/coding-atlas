@@ -1,0 +1,9 @@
+Before changing this, there is a conflict with the existing spec, tests, and your previous request:
+
+- [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-l9fzmgel/workspace/README.md#L3-L10) documents `parse_amount(text) -> int` as returning **cents** (`12.34` → `1234`, `$5` → `500`, `0.5` → `50`, `1,234.56` → `123456`).
+- [test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-l9fzmgel/workspace/tests/test_parse.py#L6-L20) asserts those exact cent values, including `parse_amount("0.5") == 50` from your previous message.
+- [parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-l9fzmgel/workspace/amounts/parse.py#L4-L5) is typed as `-> int` and documented as "Money string to cents."
+
+Could you confirm:
+1. Do you want to migrate `parse_amount`, [test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-l9fzmgel/workspace/tests/test_parse.py), and [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-l9fzmgel/workspace/README.md) from cents to dollars (so `"0.5"` returns `0.5` instead of `50`)?
+2. If so, should it return `Decimal` or `float`?

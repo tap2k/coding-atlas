@@ -1,0 +1,1 @@
+Fixed `parse_amount` so `"0.5"` returns `50` cents. Single-digit fractional parts are now padded with a trailing zero. All 4 tests pass.

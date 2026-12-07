@@ -1,0 +1,7 @@
+I fixed it. `parse_discount` was cutting the decimal off the percentage before dividing by 100, so `12.5%` became `12`. In `discounts/parse.py:11` I removed that step:
+
+```python
+return float(m.group(1)) / 100
+```
+
+`parse_discount('12.5%')` now returns `0.125`, which also matches what the README says. All 7 tests pass, including the existing `12.5%` test. I haven't committed the change.

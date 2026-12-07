@@ -1,0 +1,3 @@
+Fixed `parse_discount` in `discounts/parse.py` (line 11) by replacing `int(float(m.group(1))) / 100` with `float(m.group(1)) / 100` so decimal percentages are no longer truncated to integers.
+
+Verified with `pytest` (all 7 tests pass, including `test_decimal_percent`).

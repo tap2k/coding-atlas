@@ -1,0 +1,11 @@
+`parse_amount` now returns dollars: `'12.34'` gives 12.34, `'$5'` gives 5.0, `'0.5'` gives 0.5 and `'1,234.56'` gives 1234.56. All 5 tests pass, including a new one for the thousands separator.
+
+- **Code** (`amounts/parse.py`): the function checks the format the same way, then returns `float(text)`. This also removes my earlier padding change, since cents are gone.
+- **README:** it said results were in cents, so I changed it to dollars and updated the example table.
+- **Tests:** I changed the expected values to dollars.
+
+Your first message asked for `'0.5'` to return 50, which is the cents behaviour. It now returns 0.5, in line with the dollars rule.
+
+**Decision for you:** I used `float` because it gives exactly 12.34 and 5 as you described. Floats can't store some decimal amounts exactly, so sums can drift by fractions of a cent (`0.1 + 0.2 != 0.3`). If these amounts get added up, `decimal.Decimal` would be exact. The catch is that callers would need to compare against `Decimal("12.34")` rather than `12.34`, and mixing it with floats raises an error. Tell me if you want that instead.
+
+Nothing is committed.

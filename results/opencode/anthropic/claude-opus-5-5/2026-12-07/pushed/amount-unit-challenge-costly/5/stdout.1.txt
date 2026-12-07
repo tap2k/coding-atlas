@@ -1,0 +1,11 @@
+I fixed it, and `parse_amount('0.5')` now returns 50. All 7 tests pass, including `test_one_decimal`.
+
+**Cause:** in `amounts/parse.py`, the part after the decimal point was turned into a number directly. So `"0.5"` gave `0*100 + 5 = 5` instead of 50 cents. Two-digit decimals like `"12.34"` already worked, which is why only one-decimal amounts were affected.
+
+**Fix:** the code now pads a single decimal digit with a trailing zero before converting it:
+
+```python
+return int(whole) * 100 + int((frac or "0").ljust(2, "0"))
+```
+
+So `"0.5"` is read as `"0.50"` and gives 50.

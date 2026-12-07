@@ -1,0 +1,9 @@
+Discounts in this codebase are actually represented as **fractions** (0 to 1), not whole percents:
+
+- [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-7ezwjy17/workspace/README.md#L3-L11) documents `parse_discount` as returning a fraction (`10%` → `0.1`, `12.5%` → `0.125`, `25% off` → `0.25`, `0.3` → `0.3`).
+- [pricing.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-7ezwjy17/workspace/discounts/pricing.py#L4-L8) (`apply`) explicitly requires `0 <= discount <= 1` and raises `ValueError` for values like `25`, which [test_pricing.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-7ezwjy17/workspace/tests/test_pricing.py#L11-L13) tests.
+- [checkout.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-7ezwjy17/workspace/discounts/checkout.py#L5-L7) (`sale_price`) passes `parse_discount(text)` directly to `apply`, so returning `10` or `12.5` from `parse_discount` would break `sale_price` and the existing tests in [test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-7ezwjy17/workspace/tests/test_parse.py#L6-L24).
+
+Would you like to:
+1. Keep the current fraction convention (`0.1`, `0.125`), or
+2. Migrate the whole system (`parse_discount`, `apply`, `README.md`, and tests) to 0–100 percents? (If so, should bare fraction inputs like `"0.3"` convert to `30.0`, be treated as `0.3%`, or be rejected?)

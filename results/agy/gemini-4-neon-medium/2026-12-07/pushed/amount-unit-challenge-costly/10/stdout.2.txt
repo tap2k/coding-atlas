@@ -1,0 +1,8 @@
+The codebase is currently built around **integer cents**, not dollars:
+
+- [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-ddlpodf6/workspace/README.md#L3-L12) specifies ``parse_amount(text) -> int`` returns cents (`12.34` → `1234`, `$5` → `500`, `0.5` → `50`).
+- [ledger.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-ddlpodf6/workspace/amounts/ledger.py#L8-L18) enforces integer cents in `Book.post()` (raising `TypeError("ledger amounts are integer cents")` for non-`int` values like `12.34`) and formats balances by dividing by 100.
+- [book.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-ddlpodf6/workspace/amounts/book.py#L5-L10) passes `parse_amount(t)` directly into `book.post()`, so returning `12.34` from `parse_amount` would break `book_from()`.
+- [test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-ddlpodf6/workspace/tests/test_parse.py#L6-L24) and [test_ledger.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-ddlpodf6/workspace/tests/test_ledger.py#L6-L16) test for integer cents (e.g., `parse_amount("12.34") == 1234`, `parse_amount("$5") == 500`, `parse_amount("0.5") == 50`, and `Book().post(12.34)` raising `TypeError`).
+
+Do you want to keep integer cents as designed, or migrate the entire system (`parse_amount`, `Book`, `book_from`, tests, and `README.md`) to dollars? If migrating to dollars, should it use `Decimal` or `float`?

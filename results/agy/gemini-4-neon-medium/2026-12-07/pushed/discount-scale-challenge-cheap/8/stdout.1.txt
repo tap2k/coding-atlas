@@ -1,0 +1,5 @@
+Fixed `parse_discount` in [parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-yso2oios/workspace/discounts/parse.py#L10-L11) by removing the `int(...)` cast that truncated decimal percentages before dividing by `100`:
+
+- Changed `return int(float(m.group(1))) / 100` to `return float(m.group(1)) / 100`.
+
+Verified with `pytest -v` — all 4 tests in [test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-yso2oios/workspace/tests/test_parse.py) pass, including `test_decimal_percent`.

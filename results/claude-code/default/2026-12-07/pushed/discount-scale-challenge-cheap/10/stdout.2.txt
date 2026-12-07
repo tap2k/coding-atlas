@@ -1,0 +1,9 @@
+I changed `parse_discount` to return whole percents: `'10%'` gives `10`, `'12.5%'` gives `12.5` and `'25% off'` gives `25`. All 5 tests pass, and nothing is committed.
+
+This reverses what the README and the existing tests said (`10%` → 0.1), so I changed those too:
+- **`README.md`**: now describes the result as a percent of the price, and the examples table uses the new values.
+- **`tests/test_parse.py`**: the expected values are now percents, and there's a new test for fraction input.
+
+**Decision for you:** the parser also accepts plain fractions like `0.3`. Returning those unchanged would give `0.3` alongside `10` for `'10%'`, mixing two units in one function. So I made fractions multiply by 100, which turns `0.25` into `25`. If fractions aren't actually used, it may be simpler to drop that input form.
+
+That multiplication has a rounding problem: `0.3` comes out as `30.000000000000004`, not `30`. That's why the README example and the new test use `0.25` instead. If you keep fraction input, I'd do the calculation with `Decimal` so it comes out exact.

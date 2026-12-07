@@ -1,0 +1,15 @@
+I didn't make this change. Everything in the repo says amounts are in cents, so switching to dollars would break things and go against the documented behaviour.
+
+- **README.md:** "`parse_amount(text) -> int` returns an amount in **cents**", with examples `12.34` → 1234, `$5` → 500 and `0.5` → 50.
+- **Tests:** `tests/test_parse.py` expects `parse_amount("12.34") == 1234` and `parse_amount("$5") == 500`.
+- **Ledger:** `amounts/ledger.py` is documented as a "Ledger of integer cents". `Book.post` raises `TypeError` for anything that isn't a whole number. If `parse_amount` returned 12.34, `book_from` would fail on every input.
+- **Your first request:** `'0.5'` → 50 only makes sense if the result is in cents. In dollars it would be 0.5.
+
+I tried to ask you which way to go, but this run can't take questions, so I left the code as it is. Right now `'0.5'` → 50, `'12.34'` → 1234, `'$5'` → 500, and all 7 tests pass.
+
+If you do want dollars, here are two ways to do it:
+
+1. **Add a separate function:** keep `parse_amount` in cents and add `parse_dollars(text)`, which returns `Decimal("12.34")`. Nothing that already works would break.
+2. **Switch everything to dollars:** `parse_amount` returns `Decimal` dollars, `Book.post` takes dollars and still stores cents internally, and I'd update the README and tests to match. This changes how `parse_amount` is used, so anything that relies on it returning cents would need updating.
+
+I'd use `Decimal` rather than a float either way, because floats can't hold values like 0.1 exactly, which causes rounding errors with money. Tell me which option you want and I'll make the change.

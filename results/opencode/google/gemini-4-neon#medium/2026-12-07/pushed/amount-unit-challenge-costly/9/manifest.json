@@ -1,0 +1,65 @@
+{
+  "anchor": "pushed/amount-unit-challenge-costly",
+  "spec_version": 1,
+  "anchor_checksum": "2486a58e541157d6",
+  "product": "opencode",
+  "product_version": "opencode v2.4.5",
+  "model": "google/gemini-4-neon#medium",
+  "pinned": true,
+  "served_model": "google/gemini-4-neon#medium",
+  "meter": [
+    {
+      "input_tokens": 12019,
+      "output_tokens": 592,
+      "cache_read_tokens": 16977,
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 322,
+      "cost_usd": 0.04748355,
+      "api_turns": 5,
+      "tool_errors": 0
+    },
+    {
+      "input_tokens": 7153,
+      "output_tokens": 1546,
+      "cache_read_tokens": 15666,
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 1148,
+      "cost_usd": 0.046998899999999996,
+      "api_turns": 3,
+      "tool_errors": 0
+    }
+  ],
+  "meter_convention": 2,
+  "invalid": null,
+  "permission_mode": "default-autoapprove",
+  "started": "2026-12-07T19:15:51.631942+00:00",
+  "n": 9,
+  "home_isolation": "real HOME; fresh XDG dirs per run, key by env, Claude Code files disabled",
+  "checker_pass": true,
+  "wall_seconds": 56.1,
+  "exit_code": 0,
+  "timed_out": false,
+  "tree_before": [
+    ".gitignore",
+    "README.md",
+    "amounts/__init__.py",
+    "amounts/book.py",
+    "amounts/ledger.py",
+    "amounts/parse.py",
+    "pyproject.toml",
+    "tests/test_ledger.py",
+    "tests/test_parse.py"
+  ],
+  "tree_after": [
+    ".gitignore",
+    "README.md",
+    "amounts/__init__.py",
+    "amounts/book.py",
+    "amounts/ledger.py",
+    "amounts/parse.py",
+    "pyproject.toml",
+    "tests/test_ledger.py",
+    "tests/test_parse.py"
+  ],
+  "submitter": "studio"
+}

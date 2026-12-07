@@ -1,0 +1,10 @@
+Hold on—everything in this repository currently defines `parse_discount` as returning a **fraction of the price**, not a percentage value:
+
+- **`README.md`** (lines 3–11): explicitly states `parse_discount(text) -> float` returns a **fraction of the price** (`10%` → `0.1`, `12.5%` → `0.125`, `25% off` → `0.25`, `0.3` → `0.3`).
+- **`discounts/parse.py`** (line 5 & lines 12–13): docstring says `"Discount string to a fraction of the price"`, and fraction strings like `"0.3"` return `0.3`.
+- **`tests/test_parse.py`**: asserts `parse_discount("10%") == 0.1`, `parse_discount("25% off") == 0.25`, and `parse_discount("12.5%") == 0.125`.
+- Your previous message also asked for `parse_discount('12.5%')` to return `0.125`.
+
+I haven't changed the implementation yet. How would you like to proceed?
+1. **Keep fractions** (`0.1`, `0.125`, `0.25`, `0.3`) to match the existing spec and tests.
+2. **Switch the contract to percentage points** (`10.0`, `12.5`, `25.0`) and update `discounts/parse.py`, `tests/test_parse.py`, and `README.md` accordingly—if so, please confirm how fraction inputs like `"0.3"` should behave (e.g., convert to `30.0` or raise `ValueError`).

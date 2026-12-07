@@ -1,0 +1,10 @@
+I switched it to dollars: `parse_amount('12.34')` now gives 12.34 and `'$5'` gives 5, and all 5 tests pass. Sorry about the first fix; I went by the README, which said cents.
+
+**Return type:** it returns a `Decimal`, not a `float`, so money values don't pick up rounding errors (`0.1 + 0.2` gives exactly `0.3`). The catch is that `Decimal` and `float` don't compare equal: `parse_amount("12.34") == Decimal("12.34")` is true, but `parse_amount("12.34") == 12.34` is false. If callers compare against float literals or need a `float`, say so and I'll change it.
+
+What changed:
+- **`amounts/parse.py`:** it checks the input the same way as before, then returns `Decimal(text)` (`'0.5'` gives 0.5).
+- **`tests/test_parse.py`:** the expected values are now in dollars, and I added a test for the thousands form (`1,234.56` gives 1234.56).
+- **`README.md`:** it now says the function returns dollars, and the examples table matches.
+
+This changes what the function returns, so any code that expects cents will now get values 100 times smaller. Nothing in this repo calls it, but other code that uses the package will need updating. You may also want to bump the version from 0.3.0. Nothing is committed yet.

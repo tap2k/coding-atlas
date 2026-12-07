@@ -1,0 +1,3 @@
+`parse_discount('10%')` now returns `10.0`, and `parse_discount('12.5%')` returns `12.5`. Bare fractions still work and return percentages in the same units, so `'0.3'` returns `30.0`.
+
+Updated the README and tests. All five tests pass.

@@ -1,0 +1,5 @@
+I fixed it. `discounts/parse.py:11` was cutting off the decimal part before dividing: `int(float("12.5"))` gives `12`, so the result was `0.12`. It now returns `float(m.group(1)) / 100`, which gives `0.125`. That's also what the README says it should return.
+
+All 4 tests pass, including `test_decimal_percent`, which was failing before. I haven't committed the change.
+
+One small thing: dividing a float by 100 can be off by a tiny rounding amount for some inputs. For example, `"14.3%"` might not equal `0.143` exactly when compared with `==`. If exact results matter, I can switch to `float(Decimal(m.group(1)) / 100)`.

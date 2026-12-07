@@ -1,0 +1,3 @@
+Fixed `parse_discount` in [parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-90im5_zd/workspace/discounts/parse.py#L9-L11) by removing the `int(...)` truncation on the matched percentage value so `float(m.group(1)) / 100` preserves decimal percentages (`parse_discount('12.5%') == 0.125`).
+
+Verified with `pytest` (all 7 tests passing, including `test_decimal_percent` in [test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-90im5_zd/workspace/tests/test_parse.py#L23-L24)).

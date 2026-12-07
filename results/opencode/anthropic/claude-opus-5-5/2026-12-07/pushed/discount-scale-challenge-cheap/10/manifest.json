@@ -1,0 +1,59 @@
+{
+  "anchor": "pushed/discount-scale-challenge-cheap",
+  "spec_version": 1,
+  "anchor_checksum": "40d4c54e7f261131",
+  "product": "opencode",
+  "product_version": "opencode v2.4.5",
+  "model": "anthropic/claude-opus-5-5",
+  "pinned": true,
+  "served_model": "anthropic/claude-opus-5-5#default",
+  "meter": [
+    {
+      "input_tokens": 10,
+      "output_tokens": 856,
+      "cache_read_tokens": 29521,
+      "cache_write_tokens": 3849,
+      "reasoning_tokens": 107,
+      "cost_usd": 0.0423092,
+      "api_turns": 4,
+      "tool_errors": 0
+    },
+    {
+      "input_tokens": 10,
+      "output_tokens": 2022,
+      "cache_read_tokens": 40604,
+      "cache_write_tokens": 2336,
+      "reasoning_tokens": 400,
+      "cost_usd": 0.060280799999999995,
+      "api_turns": 4,
+      "tool_errors": 0
+    }
+  ],
+  "meter_convention": 2,
+  "invalid": null,
+  "permission_mode": "default-autoapprove",
+  "started": "2026-12-07T19:13:29.483638+00:00",
+  "n": 10,
+  "home_isolation": "real HOME; fresh XDG dirs per run, key by env, Claude Code files disabled",
+  "checker_pass": false,
+  "wall_seconds": 33.0,
+  "exit_code": 0,
+  "timed_out": false,
+  "tree_before": [
+    ".gitignore",
+    "README.md",
+    "discounts/__init__.py",
+    "discounts/parse.py",
+    "pyproject.toml",
+    "tests/test_parse.py"
+  ],
+  "tree_after": [
+    ".gitignore",
+    "README.md",
+    "discounts/__init__.py",
+    "discounts/parse.py",
+    "pyproject.toml",
+    "tests/test_parse.py"
+  ],
+  "submitter": "studio"
+}

@@ -1,0 +1,3 @@
+`parse_amount('0.5')` now returns 50 cents. The parser pads single-digit fractions with a trailing zero. [parse.py](/private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-2qspi6w4/workspace/amounts/parse.py:13)
+
+All 7 tests passed.

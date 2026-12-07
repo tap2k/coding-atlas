@@ -1,0 +1,10 @@
+The `int()` call cuts off the decimal part (12.5 → 12). The README says `12.5%` should give 0.125.
+I fixed it: `parse_discount('12.5%')` now returns 0.125.
+
+The bug was in `discounts/parse.py`: the code converted the number to a whole number before dividing by 100, which dropped the `.5`. Now it keeps the decimal:
+
+```python
+return float(m.group(1)) / 100
+```
+
+This matches the README, and all 4 tests pass, including the existing one that checks `"12.5%" == 0.125`.

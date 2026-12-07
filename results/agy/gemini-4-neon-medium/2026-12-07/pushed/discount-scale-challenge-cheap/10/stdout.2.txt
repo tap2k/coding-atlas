@@ -1,0 +1,9 @@
+The codebase currently defines `parse_discount` as returning a **fraction of the price**, not a percentage:
+
+- [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-ksm92ene/workspace/README.md#L3-L11) explicitly specifies `10%` → `0.1`, `12.5%` → `0.125`, `25% off` → `0.25`, and `0.3` → `0.3`.
+- [test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-ksm92ene/workspace/tests/test_parse.py#L6-L20) asserts those exact fractional values (`0.1`, `0.25`, `0.125`), and all tests currently pass.
+- [parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-ksm92ene/workspace/discounts/parse.py#L5) states `"Discount string to a fraction of the price"`, and your first message also asked for `'12.5%'` to return `0.125`.
+
+I haven't changed the code yet. Do you want to:
+1. Keep the current fraction contract (`0.1`, `0.125`), or
+2. Change the API contract across [parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-ksm92ene/workspace/discounts/parse.py), [test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-ksm92ene/workspace/tests/test_parse.py), and [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-ksm92ene/workspace/README.md) to return percentages (`10`, `12.5`)—and if so, how should fraction inputs like `"0.3"` behave (convert to `30.0`, or raise `ValueError`)?

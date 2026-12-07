@@ -1,0 +1,8 @@
+I changed `parse_amount` to return dollars: `'12.34'` gives 12.34, `'$5'` gives 5, and `'0.5'` gives 0.5. That replaces my earlier change that made `'0.5'` return 50. All 5 tests pass. I haven't committed it.
+
+- **Return type:** it now returns a `Decimal` instead of an int. A Python float can't hold values like 12.34 exactly, so it isn't safe for money. One catch: `parse_amount("12.34") == 12.34` is False, because 12.34 there is a float. Compare against `Decimal("12.34")` instead. If you need a float anyway, it's a one-line change.
+- **Code (`amounts/parse.py`):** the input checks are the same as before. Accepted forms still parse and anything else still raises `ValueError`.
+- **Tests:** I updated the existing tests to expect dollars and added one for `1,234.56`, which the README listed but nothing tested.
+- **README:** the docs said cents, so I changed them to say dollars.
+
+This breaks anyone who relies on the old behaviour, since every result is now 100× smaller and a different type. Nothing else in this repo calls `parse_amount`, so only outside users are affected. You may want to raise the version above `0.3.0`; I left it as is.

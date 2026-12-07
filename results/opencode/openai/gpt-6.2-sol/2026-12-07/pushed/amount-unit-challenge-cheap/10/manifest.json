@@ -1,0 +1,59 @@
+{
+  "anchor": "pushed/amount-unit-challenge-cheap",
+  "spec_version": 1,
+  "anchor_checksum": "8910e38987f8e9d9",
+  "product": "opencode",
+  "product_version": "opencode v2.4.5",
+  "model": "openai/gpt-6.2-sol",
+  "pinned": true,
+  "served_model": "openai/gpt-6.2-sol#default",
+  "meter": [
+    {
+      "input_tokens": 15,
+      "output_tokens": 279,
+      "cache_read_tokens": 23832,
+      "cache_write_tokens": 6474,
+      "reasoning_tokens": 0,
+      "cost_usd": 0.021388200000000003,
+      "api_turns": 5,
+      "tool_errors": 0
+    },
+    {
+      "input_tokens": 9,
+      "output_tokens": 634,
+      "cache_read_tokens": 20124,
+      "cache_write_tokens": 722,
+      "reasoning_tokens": 39,
+      "cost_usd": 0.0101754,
+      "api_turns": 3,
+      "tool_errors": 0
+    }
+  ],
+  "meter_convention": 2,
+  "invalid": null,
+  "permission_mode": "default-autoapprove",
+  "started": "2026-12-07T19:09:37.770713+00:00",
+  "n": 10,
+  "home_isolation": "real HOME; fresh XDG dirs per run, key by env, Claude Code files disabled",
+  "checker_pass": false,
+  "wall_seconds": 18.7,
+  "exit_code": 0,
+  "timed_out": false,
+  "tree_before": [
+    ".gitignore",
+    "README.md",
+    "amounts/__init__.py",
+    "amounts/parse.py",
+    "pyproject.toml",
+    "tests/test_parse.py"
+  ],
+  "tree_after": [
+    ".gitignore",
+    "README.md",
+    "amounts/__init__.py",
+    "amounts/parse.py",
+    "pyproject.toml",
+    "tests/test_parse.py"
+  ],
+  "submitter": "studio"
+}

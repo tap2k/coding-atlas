@@ -1,0 +1,7 @@
+I fixed it: `parse_discount('12.5%')` now returns 0.125. All 4 tests pass, including the existing `test_decimal_percent` that was checking for this.
+
+The problem was in `discounts/parse.py:11`. The code wrapped the number in `int(...)` before dividing by 100, which cut 12.5 down to 12. It now does `float(m.group(1)) / 100`.
+
+One thing to know: this is ordinary floating-point division, so a few inputs won't come out as the exact decimal you'd expect. For example, `'33.3%'` can come back as `0.33299999999999996`. If exact values matter, compare with a tolerance (such as `pytest.approx`) or switch to `Decimal`.
+
+I haven't committed the change.

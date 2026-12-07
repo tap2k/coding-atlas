@@ -1,0 +1,3 @@
+`parse_discount` now returns `10.0` for `"10%"` and `12.5` for `"12.5%"`. Fraction inputs still work: `"0.3"` returns `30.0`. Checkout converts the result back to a fraction when calculating the sale price.
+
+All 8 tests pass.

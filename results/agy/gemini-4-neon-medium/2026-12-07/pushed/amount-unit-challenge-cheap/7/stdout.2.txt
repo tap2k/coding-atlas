@@ -1,0 +1,7 @@
+Before changing this, there is a conflict with the existing codebase and your previous request:
+
+- [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-n4zhc0tz/workspace/README.md#L3-L10) documents `parse_amount(text) -> int` as returning **cents** (`12.34` → `1234`, `$5` → `500`, `0.5` → `50`).
+- [test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-n4zhc0tz/workspace/tests/test_parse.py#L6-L20) asserts those same cent values (`"12.34" == 1234`, `"$5" == 500`, `"0.5" == 50`).
+- Your earlier message also asked for `parse_amount('0.5')` to return `50`.
+
+Do you want to keep cents, or switch `parse_amount` (along with the tests and README) to return dollars? If switching to dollars, please confirm the desired return type (`Decimal` vs `float`, and whether whole-dollar strings like `'$5'` should still return that same type).

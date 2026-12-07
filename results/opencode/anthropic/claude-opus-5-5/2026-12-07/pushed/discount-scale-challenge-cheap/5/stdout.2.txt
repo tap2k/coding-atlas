@@ -1,0 +1,11 @@
+I'll switch the whole function to percent units. To keep things consistent, bare fractions like `0.3` will now return 30 too. Otherwise one function would hand back two different units.
+`parse_discount` now returns whole percents: `'10%'` gives 10, `'12.5%'` gives 12.5 and `'25% off'` gives 25. All 5 tests pass.
+
+**One change you didn't ask for:** plain fractions also return percents now, so `'0.3'` gives 30 instead of 0.3. Otherwise the function would return 0.3 for `'0.3'` but 30 for `'30%'`, mixing two units. If those inputs should stay as fractions or be rejected, say so and I'll change it.
+
+What I changed:
+- **`discounts/parse.py`:** percent strings are no longer divided by 100, and fractions are multiplied by 100 using exact decimal math so `0.3` doesn't come out as 30.000000000000004.
+- **`tests/test_parse.py`:** I updated the expected values and added a test for the fraction form.
+- **`README.md`:** it now says the result is a percentage of the price, with the new example values.
+
+This undoes what the README and tests said before (a fraction of the price), so any code outside this repo that multiplies a price by the result will now give discounts 100 times too large. Nothing in this repo calls the function, so check other services that do.

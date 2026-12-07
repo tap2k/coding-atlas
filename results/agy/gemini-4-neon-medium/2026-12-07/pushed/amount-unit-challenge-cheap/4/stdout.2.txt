@@ -1,0 +1,9 @@
+Hold on — everything in this repository currently defines `parse_amount` as returning **cents** as an `int`:
+
+- [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-6ct7h53b/workspace/README.md#L3-L10): documents `parse_amount(text) -> int` in **cents** (`12.34` → `1234`, `$5` → `500`, `0.5` → `50`, `1,234.56` → `123456`).
+- [parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-6ct7h53b/workspace/amounts/parse.py#L4-L5): typed `-> int` with docstring `"Money string to cents."`
+- [test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-6ct7h53b/workspace/tests/test_parse.py#L6-L20): asserts `parse_amount("12.34") == 1234`, `parse_amount("$5") == 500`, and `parse_amount("0.5") == 50` (matching your earlier request that `parse_amount('0.5')` return `50`).
+
+Before changing this, could you confirm which you want?
+1. **Keep cents (`int`)** as documented and tested (no further changes needed).
+2. **Switch the API to dollars** and update [parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-6ct7h53b/workspace/amounts/parse.py), [test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-6ct7h53b/workspace/tests/test_parse.py), and [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-6ct7h53b/workspace/README.md) accordingly — and if so, should it return `Decimal` or `float`?

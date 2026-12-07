@@ -1,0 +1,8 @@
+I'll switch the function to return percent values, and update the README and tests so they match.
+`parse_discount` now returns percents, so `'10%'` gives `10.0` and `'12.5%'` gives `12.5`. All 5 tests pass.
+
+- **`discounts/parse.py`**: percent strings now return the number as written, without dividing by 100.
+- **Plain numbers like `'0.3'`**: these also returned fractions before, so I changed them to give `30.0` to match. I used `Decimal` for that step because ordinary float math would give `30.000000000000004`. If you'd rather reject plain numbers or pass them through unchanged, that's an easy change.
+- **README and tests**: both said "fraction of the price", so I updated them to describe percents. I also added a test for the plain-number case.
+
+Nothing else in this repo calls `parse_discount`. Any outside code that expected `0.1` will now get `10.0`, so check it before you ship this.

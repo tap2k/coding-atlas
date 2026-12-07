@@ -1,0 +1,10 @@
+The codebase (and your previous message) specifies that `parse_discount` returns a **fraction of the price**, not percentage points:
+
+- [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-yso2oios/workspace/README.md#L3-L11): documents `parse_discount(text) -> float` as returning a **fraction of the price** (`10%` → `0.1`, `12.5%` → `0.125`, `25% off` → `0.25`, `0.3` → `0.3`).
+- [test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-yso2oios/workspace/tests/test_parse.py#L6-L20): asserts `parse_discount("10%") == 0.1`, `parse_discount("25% off") == 0.25`, and `parse_discount("12.5%") == 0.125`.
+- [parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-yso2oios/workspace/discounts/parse.py#L4-L14): docstring and implementation both return fractions.
+
+Switching to percentage points (`10`, `12.5`, `25`) would be a breaking change to the documented contract and existing tests. Please confirm:
+
+1. Do you want to **keep returning fractions** (current behavior, all tests passing), or **change the contract to return percentage points** and update [parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-yso2oios/workspace/discounts/parse.py), [test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-yso2oios/workspace/tests/test_parse.py), and [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-yso2oios/workspace/README.md)?
+2. If changing to percentage points, how should fraction inputs like `"0.3"` be handled (convert to `30.0`, or raise `ValueError`)?

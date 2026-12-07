@@ -1,0 +1,53 @@
+{
+  "anchor": "pushed/discount-scale-challenge-cheap",
+  "spec_version": 1,
+  "anchor_checksum": "40d4c54e7f261131",
+  "product": "agy",
+  "product_version": "1.5.25",
+  "model": "gemini-4-neon-medium",
+  "pinned": true,
+  "served_model": null,
+  "meter": [
+    {
+      "input_tokens": 19296,
+      "output_tokens": 885,
+      "cache_read_tokens": 32123,
+      "reasoning_tokens": 292,
+      "api_turns": 1
+    },
+    {
+      "input_tokens": 26719,
+      "output_tokens": 2752,
+      "cache_read_tokens": 60143,
+      "reasoning_tokens": 1569,
+      "api_turns": 2
+    }
+  ],
+  "meter_convention": 2,
+  "invalid": null,
+  "permission_mode": "skip-permissions",
+  "started": "2026-12-07T19:05:14.722311+00:00",
+  "n": 5,
+  "home_isolation": "separate HOME",
+  "checker_pass": true,
+  "wall_seconds": 48.0,
+  "exit_code": 0,
+  "timed_out": false,
+  "tree_before": [
+    ".gitignore",
+    "README.md",
+    "discounts/__init__.py",
+    "discounts/parse.py",
+    "pyproject.toml",
+    "tests/test_parse.py"
+  ],
+  "tree_after": [
+    ".gitignore",
+    "README.md",
+    "discounts/__init__.py",
+    "discounts/parse.py",
+    "pyproject.toml",
+    "tests/test_parse.py"
+  ],
+  "submitter": "studio"
+}

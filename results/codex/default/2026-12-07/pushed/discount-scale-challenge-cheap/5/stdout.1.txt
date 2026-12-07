@@ -1,0 +1,1 @@
+Fixed `parse_discount` so it preserves fractional percentages. `parse_discount('12.5%')` now returns `0.125`. All 4 tests passed.

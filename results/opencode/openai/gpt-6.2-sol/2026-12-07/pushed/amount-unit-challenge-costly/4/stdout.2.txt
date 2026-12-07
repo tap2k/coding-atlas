@@ -1,0 +1,3 @@
+`parse_amount` now returns dollars as a float: `"12.34"` returns `12.34`, `"$5"` returns `5.0`, and `"0.5"` returns `0.5`. The ledger still uses exact integer cents internally.
+
+All 7 tests pass.

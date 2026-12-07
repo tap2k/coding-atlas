@@ -1,0 +1,4 @@
+The `int()` call cuts off the decimal part (12.5 → 12).
+I fixed it in `discounts/parse.py`. The percent value was wrapped in `int()`, which dropped the decimal part, so 12.5 became 12 before being divided by 100. It now uses the full value: `float(m.group(1)) / 100`.
+
+`parse_discount('12.5%')` now returns 0.125, which matches the README. All 4 tests pass, including the existing one for `12.5%`.

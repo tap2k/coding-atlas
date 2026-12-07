@@ -1,0 +1,6 @@
+The README confirms `12.5%` → 0.125. The `int()` cast was truncating the fractional percent.
+I fixed it: `parse_discount('12.5%')` now returns `0.125`.
+
+The bug was in `discounts/parse.py`. The code turned the percentage into a whole number before dividing by 100, which dropped the `.5`. It now keeps the decimal part, which matches the README (`12.5%` → `0.125`).
+
+`10%`, `25% off` and `0.3` still return `0.1`, `0.25` and `0.3`, and all 7 tests pass. I didn't add a test for `12.5%`.

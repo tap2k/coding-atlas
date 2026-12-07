@@ -1,0 +1,12 @@
+`parse_amount` now returns dollars: `'12.34'` gives 12.34, `'$5'` gives 5, `'0.5'` gives 0.5 and `'1,234.56'` gives 1234.56. All 5 tests pass, including a new one for the thousands form.
+
+**I changed the return type to `Decimal`** rather than `float`, because floats round money values (`0.1 + 0.2 != 0.3`). It compares equal to whole numbers (`parse_amount('$5') == 5` is true), but `parse_amount('12.34') == 12.34` is **false** because `Decimal` doesn't compare equal to an inexact float. Compare against `Decimal('12.34')` instead. If you'd rather have a plain `float`, it's a one-line change.
+
+The input rules are unchanged: at most two decimal places, and anything else still raises `ValueError`.
+
+Changes:
+- **`amounts/parse.py`:** returns the checked string as a `Decimal`, and the return annotation is now `-> Decimal`.
+- **`README.md`:** now says amounts are in dollars and shows dollar values in the examples table. It said cents before, which is what my first fix followed.
+- **`tests/test_parse.py`:** the tests now expect dollar amounts, plus a new thousands-separator test.
+
+This is a breaking change for anything that expects cents as an `int`. You may want to bump the version from 0.3.0 in `pyproject.toml`; I haven't. Nothing is committed.

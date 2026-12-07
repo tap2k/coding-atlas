@@ -1,0 +1,1 @@
+Fixed `parse_amount` so `"0.5"` returns `50` cents. Whole amounts and amounts with two decimal places still parse as before. All 7 tests passed.

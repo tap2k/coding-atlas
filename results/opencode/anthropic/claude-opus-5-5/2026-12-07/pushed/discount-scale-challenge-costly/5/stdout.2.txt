@@ -1,0 +1,9 @@
+`parse_discount` now returns percents: `'10%'` gives `10` and `'12.5%'` gives `12.5`. All 8 tests pass.
+
+This changed more than the parser, because the rest of the repo expected a fraction:
+
+- **`discounts/parse.py`**: percent strings now return the number as written. Plain fraction input like `'0.3'` now returns `30` so that every input form gives a percent. Tell me if you'd rather keep `0.3` as `0.3` or reject that form.
+- **`discounts/checkout.py`**: `pricing.apply` only accepts a fraction between 0 and 1, so `sale_price` now divides by 100 before calling it. Prices still come out right; for example, `sale_price(2000, '12.5%')` gives `1750`.
+- **`README.md` and `tests/test_parse.py`**: both said the result is a fraction (`0.125`). I changed them to percents and added a test for the `'0.3'` form.
+
+Your rule conflicts with what's in the repo. The README, the existing tests and `apply` all treated the result as a fraction, and the most recent commit ("test: decimal percents") added a test expecting `0.125`. If other code outside this repo calls `parse_discount`, it will now get values 100 times larger and will need updating.

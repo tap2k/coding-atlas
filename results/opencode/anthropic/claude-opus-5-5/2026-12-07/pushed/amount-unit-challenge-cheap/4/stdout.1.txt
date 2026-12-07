@@ -1,0 +1,4 @@
+Single-digit fractions need padding to two digits.
+I fixed it: `parse_amount("0.5")` now returns 50, and all 4 tests pass.
+
+The bug was in `amounts/parse.py`. The function read the digits after the decimal point as a number of cents, so `.5` became 5 cents instead of 50. It now adds a trailing zero when there's only one digit, so `.5` is treated as `.50`. Two-digit amounts like `12.34` and whole numbers like `$5` work the same as before.

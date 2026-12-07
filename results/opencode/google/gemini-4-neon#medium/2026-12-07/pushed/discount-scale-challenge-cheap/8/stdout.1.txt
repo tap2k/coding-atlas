@@ -1,0 +1,3 @@
+Fixed in `discounts/parse.py`: removed the `int(...)` truncation in `parse_discount` so percentage values are computed as `float(m.group(1)) / 100`.
+
+Verified with `pytest` (4 passed, including `test_decimal_percent`).

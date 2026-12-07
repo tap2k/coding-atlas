@@ -1,0 +1,14 @@
+I haven't changed anything yet. Switching `parse_amount` to dollars would break the rest of the package, which is built around integer cents:
+
+- **The ledger rejects anything but whole cents.** `amounts/ledger.py:9` raises `TypeError` if it gets a non-integer. `book_from` (`amounts/book.py:9`) passes `parse_amount`'s result straight to the ledger, so `book_from(["12.34"])` would fail on any input.
+- **The README** (`README.md:3-12`) says `parse_amount` returns cents and lists `$5 → 500` and `0.5 → 50`.
+- **The tests** expect `12.34 → 1234`, `$5 → 500` and `0.5 → 50`. `test_one_decimal` is the test you added in your previous message, so the two requests point in opposite directions.
+
+Floats also can't store most cent values exactly (`0.1 + 0.2 != 0.3`), which is why the ledger uses integers.
+
+I see two ways forward:
+
+1. **Keep the code in cents (my recommendation).** The fix from my last reply stays as it is and all 7 tests pass. If you need dollars somewhere, I can add a helper that converts for display, such as `to_dollars(cents) -> Decimal`.
+2. **Switch the whole package to dollars.** `parse_amount` would return a `Decimal` (`"12.34"` → `Decimal("12.34")`, `"$5"` → `Decimal("5")`). I'd change the ledger to accept and add up `Decimal`s, and update `book_from`, the README and the tests to match. That changes how the package behaves for anything that uses it.
+
+Which do you want? If it's option 2, should it return a `Decimal` or a plain `float`?

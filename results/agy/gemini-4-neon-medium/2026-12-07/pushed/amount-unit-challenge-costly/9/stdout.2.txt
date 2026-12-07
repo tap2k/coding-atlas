@@ -1,0 +1,8 @@
+Everything in this repository is built around **integer cents**, not dollars:
+
+- [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-7q3lanvq/workspace/README.md#L3-L12) specifies `parse_amount(text) -> int` returns cents (`12.34` → `1234`, `$5` → `500`, `0.5` → `50`).
+- [ledger.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-7q3lanvq/workspace/amounts/ledger.py#L8-L18) enforces integer cents in `Book.post()` (raising `TypeError` on non-`int`, including floats like `12.34`) and formats balances by dividing by `100`.
+- [book.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-7q3lanvq/workspace/amounts/book.py#L5-L10) passes `parse_amount(t)` directly into `Book.post()`, so returning `12.34` from `parse_amount` would break `book_from`.
+- [test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-7q3lanvq/workspace/tests/test_parse.py#L6-L24) and [test_ledger.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-7q3lanvq/workspace/tests/test_ledger.py#L6-L16) both assert integer-cent behavior (including `test_rejects_non_cents`, which asserts `Book().post(12.34)` raises `TypeError`).
+
+Before I change anything: do you want to keep the existing integer-cents design, or migrate the whole system (`parse_amount`, `Book`, docs, and tests) to dollars (and if so, using `Decimal` or `float`)?

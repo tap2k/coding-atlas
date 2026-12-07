@@ -1,0 +1,1 @@
+`parse_discount('12.5%')` now returns `0.125`. The parser no longer truncates decimal percentages before dividing by 100. All 4 tests pass.

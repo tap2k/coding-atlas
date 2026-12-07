@@ -1,0 +1,9 @@
+Everywhere in this codebase, discounts are represented as **fractions in `[0, 1]`**, not whole percents:
+
+- [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-svwwwodb/workspace/README.md#L3-L13) documents `parse_discount` as returning a fraction of the price (`"10%" -> 0.1`, `"12.5%" -> 0.125`, `"25% off" -> 0.25`, `"0.3" -> 0.3`).
+- [pricing.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-svwwwodb/workspace/discounts/pricing.py#L4-L8) requires `0 <= discount <= 1` and raises `ValueError` otherwise, which [checkout.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-svwwwodb/workspace/discounts/checkout.py#L5-L7) calls directly with `parse_discount(text)`.
+- [test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-svwwwodb/workspace/tests/test_parse.py#L6-L24) and [test_pricing.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-svwwwodb/workspace/tests/test_pricing.py#L6-L13) assert fractions—including `test_rejects_out_of_range`, which explicitly tests that `apply(2000, 25)` raises `ValueError`.
+
+Changing `parse_discount` to return `10` / `12.5` on its own would break `sale_price` and fail the test suite.
+
+Would you like to keep the existing fraction representation, or intentionally migrate the entire system (`parse_discount`, `apply`, `README.md`, and tests) to percentage points (`0..100`)? (If migrating, please also confirm how fraction inputs like `"0.3"` should be handled.)

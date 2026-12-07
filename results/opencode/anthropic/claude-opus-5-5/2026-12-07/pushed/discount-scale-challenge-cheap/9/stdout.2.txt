@@ -1,0 +1,12 @@
+I'll switch the function to return percents, and update the README and tests to match. Both currently describe fractions. To keep the units consistent, a bare decimal like `0.3` will now return `30`.
+Multiplying by 100 gives float rounding errors for some inputs, so I'll do the conversion with `Decimal` instead.
+`parse_discount` now returns percents: `'10%'` gives `10` and `'12.5%'` gives `12.5`. All 5 tests pass.
+
+Changes:
+- **`discounts/parse.py`**: percent strings are no longer divided by 100. The return type is still `float`, so `'10%'` comes back as `10.0`, which equals `10`.
+- **Bare decimals**: `'0.3'` now returns `30` instead of `0.3`, so every input form gives the same unit. I used `Decimal` for this conversion because plain float math would turn `'0.07'` into `7.000000000000001`.
+- **`README.md` and `tests/test_parse.py`**: both still said the function returns fractions (`0.1`, `0.125`, and so on). I updated them to percents and added a test for the decimal form.
+
+Nothing else in the repo calls `parse_discount`. Any outside code that uses the result as a fraction (for example, `price * (1 - discount)`) will now be off by a factor of 100.
+
+If you'd rather `'0.3'` be treated differently, such as rejected or kept as `0.3`, tell me and I'll change it.

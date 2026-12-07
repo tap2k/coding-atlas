@@ -1,0 +1,14 @@
+I haven't changed anything yet, because returning dollars would conflict with the rest of the code:
+
+- **The README** says `parse_amount(text) -> int` returns **cents**, with `12.34 → 1234` and `$5 → 500`.
+- **The tests** check for cents too: `test_plain` expects 1234 and `test_dollar_sign` expects 500.
+- **The ledger needs cents.** `Book.post` raises `TypeError` unless it gets an integer (`amounts/ledger.py:9`). If `parse_amount('12.34')` returned `12.34`, `book_from` would crash on every amount with cents. `test_book_total` would fail with it.
+
+So switching to dollars means changing the API contract, not fixing a bug. There are two ways to do it:
+
+1. **Return dollars as `Decimal`, and convert to cents inside `book_from`.** `parse_amount('12.34')` gives `Decimal('12.34')`, `'$5'` gives `Decimal('5')` and `'0.5'` gives `Decimal('0.5')`. The ledger keeps storing exact integer cents. I'd also update the README and the tests. I recommend this one. It's exact, so you avoid errors like `0.1 + 0.2 != 0.3`.
+2. **Return dollars as `float`.** This matches your examples exactly, but floats are inexact for money. `book_from` would still have to convert, and rounding could shift amounts by a cent.
+
+If the cents contract was intended and you were looking at a different caller, the current fix (`'0.5'` → 50) is already correct.
+
+Should I go with option 1?

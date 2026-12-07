@@ -1,0 +1,14 @@
+I haven't changed anything yet, because the rest of the code expects cents and switching to dollars would break it:
+
+- **`amounts/ledger.py`**: `Book.post` raises `TypeError` unless it gets an integer number of cents. `book_from` passes it whatever `parse_amount` returns, so a dollar value like `12.34` would crash every booking.
+- **`README.md`** says `parse_amount` returns cents (`12.34` → 1234, `$5` → 500, `0.5` → 50).
+- **The tests** expect cents too: `12.34` → 1234 and `$5` → 500.
+- **Your first request** was for `'0.5'` to return 50, which is a cents value. In dollars it would be 0.5.
+
+So `parse_amount` already returns cents, and that's how `book_from`, `Book`, the README and the tests all treat it.
+
+Which do you want?
+
+1. **Keep cents (my recommendation).** The code already does this, and the tests pass.
+2. **Switch everything to dollars.** I'd change `parse_amount`, the ledger, `book_from`, the README and the tests together. I'd use `Decimal` rather than `float`, because floats can't represent amounts like 0.10 exactly.
+3. **Add a separate function for dollars**, such as `parse_dollars` returning a `Decimal`, and leave `parse_amount` and the ledger as they are.

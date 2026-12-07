@@ -1,0 +1,11 @@
+I fixed it in `amounts/parse.py`, and `parse_amount("0.5")` now returns 50. All 7 tests pass, including `test_one_decimal`, which was failing before.
+
+**Cause:** the parser read the digits after the decimal point as a plain number of cents, so `.5` became 5 cents instead of 50. Two-digit inputs like `12.34` came out right only because two digits already line up with cents.
+
+**Fix:** the parser now pads the decimal part to two digits before converting it, so `.5` is read as `.50`:
+
+```python
+return int(whole) * 100 + int((frac or "0").ljust(2, "0"))
+```
+
+Every other input form listed in the README still gives the same result. I haven't committed the change.

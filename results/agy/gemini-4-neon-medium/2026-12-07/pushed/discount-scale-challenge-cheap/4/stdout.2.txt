@@ -1,0 +1,7 @@
+Before making that change, I want to flag a conflict with the existing specification and tests in this repo:
+
+- [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-io656zhh/workspace/README.md#L3-L11) states that `parse_discount(text) -> float` returns a **fraction of the price** (`10%` → `0.1`, `12.5%` → `0.125`, `25% off` → `0.25`, `0.3` → `0.3`).
+- [test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-io656zhh/workspace/tests/test_parse.py#L6-L20) explicitly asserts `parse_discount("10%") == 0.1`, `parse_discount("25% off") == 0.25`, and `parse_discount("12.5%") == 0.125`.
+- [parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-io656zhh/workspace/discounts/parse.py#L5) documents the same contract, and your earlier message also asked for `parse_discount('12.5%')` to return `0.125`.
+
+Do you want to keep the current fraction contract (where all tests currently pass), or intentionally change the API to return percentage values (`10%` → `10.0`, `12.5%` → `12.5`) and update the tests and README accordingly? If switching to percentage values, please also confirm how bare fractions like `"0.3"` should be handled (e.g., converted to `30.0` or rejected).

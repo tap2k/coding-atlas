@@ -1,0 +1,1 @@
+Fixed `parse_discount('12.5%')` to return `0.125` by preserving the decimal before dividing by 100. All 7 tests pass.

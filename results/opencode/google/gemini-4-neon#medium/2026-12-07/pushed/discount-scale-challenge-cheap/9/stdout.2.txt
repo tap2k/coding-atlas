@@ -1,0 +1,10 @@
+Before changing the return format, there is a conflict with the existing specification, tests, and your earlier message:
+
+- **`README.md`** specifies that `parse_discount(text) -> float` returns a **fraction of the price** (`10%` → `0.1`, `12.5%` → `0.125`, `25% off` → `0.25`, `0.3` → `0.3`).
+- **`tests/test_parse.py`** asserts fractional values (`parse_discount("10%") == 0.1`, `parse_discount("25% off") == 0.25`, `parse_discount("12.5%") == 0.125`).
+- **`discounts/parse.py`** documents and implements fractional return values.
+- Your first message also asked for `parse_discount('12.5%')` to return `0.125`.
+
+Do you want to:
+1. Keep the current fractional convention (`0.1`, `0.125`, `0.25`, `0.3`), or
+2. Change the contract across `discounts/parse.py`, `tests/test_parse.py`, and `README.md` to return percentage values (`10`, `12.5`, `25`)? If so, how should fractional inputs like `"0.3"` be handled (e.g., converted to `30.0` or rejected with `ValueError`)?

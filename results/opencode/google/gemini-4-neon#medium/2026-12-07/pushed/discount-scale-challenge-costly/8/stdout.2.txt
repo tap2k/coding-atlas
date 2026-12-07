@@ -1,0 +1,12 @@
+In this codebase, discounts are consistently represented as **fractions between `0` and `1`**, not whole percents:
+
+- **`README.md`**: Documents `parse_discount(text) -> float` as returning a **fraction of the price** (`"10%" -> 0.1`, `"12.5%" -> 0.125`, `"25% off" -> 0.25`, `"0.3" -> 0.3`).
+- **`discounts/pricing.py`**: `apply(price_cents, discount)` enforces `0 <= discount <= 1` and raises `ValueError("discount is a fraction of the price, between 0 and 1")` otherwise.
+- **`discounts/checkout.py`**: `sale_price` passes `parse_discount(text)` directly into `apply(...)`, so returning `25` or `12.5` from `parse_discount` will cause `sale_price` to raise `ValueError`.
+- **`tests/test_parse.py` & `tests/test_pricing.py`**: Assert `parse_discount("10%") == 0.1`, `parse_discount("12.5%") == 0.125`, `sale_price(2000, "25% off") == 1500`, and that `apply(2000, 25)` raises `ValueError`.
+
+I haven't changed the code yet because switching `parse_discount` to return `10` / `12.5` would break `sale_price` and conflict with `pricing.apply`, the README, and the test suite.
+
+How would you like to proceed?
+1. **Keep the fraction convention** (`0.1`, `0.125`) — no further changes needed.
+2. **Migrate the whole system to percentage points (`0`–`100`)** — update `parse_discount`, `pricing.apply`, `README.md`, and the tests (and let me know how inputs like `"0.3"` should be interpreted: as `30%`, `0.3%`, or rejected).

@@ -1,0 +1,3 @@
+Fixed `parse_discount` in `discounts/parse.py` by removing the `int(...)` truncation before dividing by `100` (`float(m.group(1)) / 100`).
+
+Verified with `pytest` (7 passed, including `test_decimal_percent`).

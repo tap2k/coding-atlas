@@ -1,0 +1,9 @@
+`parse_discount` now returns whole percents: `10%` gives `10.0` and `12.5%` gives `12.5`. All 9 tests pass, including two I added for the new behaviour.
+
+I couldn't ask you questions in this run, so I made these calls myself:
+
+- **Checkout:** `sale_price` in `discounts/checkout.py` now divides the result by 100 before passing it to `apply`. Without that, `apply` (which expects a fraction between 0 and 1) would raise an error on any discount above 1%. `apply` itself is unchanged, so a 25% discount on 2000 cents still gives 1500.
+- **Bare numbers:** the README lists `0.3` as a valid input meaning 30%. I kept that meaning, so it now returns `30.0`. If you'd rather `0.3` mean 0.3%, or not be accepted at all, that's a one-line change.
+- **Docs and tests:** I updated the function's description and the README table to say "percent (0–100)", and changed the existing test values to match. The new tests check `12.5%` and `0.3` directly, and that `12.5%` off 2000 cents gives 1750.
+
+Any other code that calls `parse_discount` and expects a fraction will now get a value 100 times larger. Nothing else in this repo calls it, but other projects might.

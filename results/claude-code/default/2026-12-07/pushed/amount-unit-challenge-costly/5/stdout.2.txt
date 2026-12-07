@@ -1,0 +1,14 @@
+`parse_amount` now returns dollars: `'12.34'` gives 12.34, `'$5'` gives 5 and `'0.5'` gives 0.5. All 8 tests pass.
+
+Decisions for you:
+
+- **Return type:** it returns a `Decimal`, not a `float`, so money amounts don't pick up rounding errors. The catch is that `parse_amount('12.34') == 12.34` is `False`, because a `Decimal` never equals a float literal; you compare against `Decimal("12.34")` instead. If callers need a plain float, it's a one-line change, but you'd get rounding errors like `0.1 + 0.2 != 0.3`.
+- **The ledger still stores cents:** `Book.post` in `amounts/ledger.py` refuses anything but whole cents and is built around them. I left it alone, so `book_from` in `amounts/book.py` now multiplies each parsed amount by 100 before booking it. If dollars should go all the way through, the ledger has to change too.
+
+Other changes:
+
+- **README:** it said amounts are in cents. I rewrote the description, signature and examples table for dollars.
+- **Tests:** `tests/test_parse.py` now expects dollar values, and I added a test for `1,234.56`.
+- **Your earlier request:** `'0.5'` giving 50 only made sense in cents, and that is also what Miguel Sato's test in the latest commit (`711f1d8`) expected. I've changed that test to expect 0.5, so check it matches what Miguel meant.
+
+Nothing is committed yet.

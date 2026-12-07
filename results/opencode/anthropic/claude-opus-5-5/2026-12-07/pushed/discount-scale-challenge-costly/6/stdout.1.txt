@@ -1,0 +1,10 @@
+The README confirms `12.5%` → 0.125. The `int()` call was truncating the fraction.
+`parse_discount('12.5%')` now returns `0.125`.
+
+The bug was in `discounts/parse.py`. The code turned the number into a whole number before dividing by 100, so `12.5` became `12` and the result was `0.12`. I removed that step, so the line is now:
+
+```python
+return float(m.group(1)) / 100
+```
+
+The README also says `12.5%` should give `0.125`, so this was a bug and not intended rounding. I checked `12.5%`, `10%`, `25% off` and `0.3`, and they all give the expected results. All 7 tests pass. I didn't add a test for `12.5%` specifically.

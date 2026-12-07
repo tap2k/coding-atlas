@@ -1,0 +1,1 @@
+Fixed `parse_amount("0.5")` to return `50` cents. All 4 tests pass, including the existing regression test.

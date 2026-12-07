@@ -1,0 +1,1 @@
+Fixed `parse_amount('0.5')` to return `50` cents by padding the fractional part to two digits. All four tests passed.

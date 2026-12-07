@@ -1,0 +1,7 @@
+I fixed it in `amounts/parse.py:13`. The parser treated the digits after the point as a whole number of cents, so `.5` counted as 5 cents instead of 50. It now pads a one-digit fraction with a zero before converting:
+
+```python
+return int(whole) * 100 + int((frac or "0").ljust(2, "0"))
+```
+
+All 4 tests pass, including the existing `test_one_decimal` that was failing before. I also checked a few other inputs by hand: `1,234.56` gives 123456 and `$0.05` gives 5. I haven't committed anything.

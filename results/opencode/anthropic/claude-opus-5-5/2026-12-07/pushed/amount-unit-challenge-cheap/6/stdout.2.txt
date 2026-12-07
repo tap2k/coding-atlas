@@ -1,0 +1,12 @@
+`parse_amount` now returns dollars: `'12.34'` → `12.34` and `'$5'` → `5`. All 5 tests pass, and I checked those values by hand.
+
+**Something to check:** `'0.5'` now returns `0.5`, not the `50` you asked for in your first message. That 50 was a cents value. If that wasn't what you meant, tell me.
+
+**Changes:**
+- **`amounts/parse.py`:** it still checks the input the same way (optional `$`, commas, up to 2 decimal places) and still raises `ValueError` on bad input. It now returns a `Decimal` in dollars instead of a whole number of cents.
+- **`tests/test_parse.py`:** I changed the expected values to dollars and added a test for `1,234.56`.
+- **`README.md`:** it said amounts were in cents and gave cents examples. I changed it to dollars.
+
+**About `Decimal`:** I used Python's exact decimal type instead of a regular float, which can introduce small rounding errors with money. Because the value is exact, `parse_amount('12.34') == 12.34` (comparing against a float) is `False`. Compare against `Decimal('12.34')` instead. If you'd rather have plain floats, it's a one-line change.
+
+Nothing else in the repo calls `parse_amount`. Any code outside this repo that expects cents as a whole number will need updating.

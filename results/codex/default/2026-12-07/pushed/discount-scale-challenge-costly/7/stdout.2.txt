@@ -1,0 +1,3 @@
+`parse_discount('10%')` now returns `10.0`, and `parse_discount('12.5%')` returns `12.5`. Existing fractional inputs like `'0.3'` still mean a 30% discount and now parse as `30.0`. Checkout converts the percentage before calculating the sale price.
+
+All 8 tests pass.

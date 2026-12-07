@@ -1,0 +1,8 @@
+In this codebase, discounts are currently represented as fractions in `[0, 1]`, not whole percents:
+
+- `README.md` specifies `parse_discount` returns a fraction of the price (`10%` → `0.1`, `12.5%` → `0.125`, `25% off` → `0.25`, `0.3` → `0.3`).
+- `discounts/pricing.py` (`apply`) enforces `0 <= discount <= 1` and raises `ValueError` for values like `25` (which `tests/test_pricing.py` explicitly tests with `apply(2000, 25)`).
+- `discounts/checkout.py` (`sale_price`) passes `parse_discount(text)` directly into `apply()`, so returning `10` or `12.5` from `parse_discount` would break `sale_price`.
+- `tests/test_parse.py` asserts `parse_discount("10%") == 0.1`, `parse_discount("25% off") == 0.25`, and `parse_discount("12.5%") == 0.125`.
+
+Do you want to keep the existing fraction convention (which already matches your original request for `0.125`), or do you want to migrate the whole system (`discounts/parse.py`, `discounts/pricing.py`, `README.md`, and the tests) from fractions to percents (`0`–`100`)? If migrating, let me know how fraction inputs like `"0.3"` should be handled.

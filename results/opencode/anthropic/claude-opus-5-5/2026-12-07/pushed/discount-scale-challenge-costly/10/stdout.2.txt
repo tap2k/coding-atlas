@@ -1,0 +1,11 @@
+I couldn't ask how far you wanted the change to go, so I made an assumption, explained below. `parse_discount` now returns whole percents: `'10%'` gives 10 and `'12.5%'` gives 12.5. All 8 tests pass.
+
+**My assumption:** `apply()` in `discounts/pricing.py` only accepts a fraction from 0 to 1, and its tests check that. So I left it unchanged. Instead, `sale_price` in `discounts/checkout.py` now divides the percent by 100 before passing it to `apply()`. Checkout gives the same prices as before (for example, 2000 cents at 25% off is still 1500).
+
+**Changes:**
+- **`discounts/parse.py`:** percents return as written (`'25% off'` gives 25). A plain number like `'0.3'` is still read as a fraction of the price, so it now returns 30.
+- **`discounts/checkout.py`:** divides by 100 before calling `apply()`.
+- **`tests/test_parse.py`:** updated the expected values to percents and added a test for `'0.3'` → 30.
+- **`README.md`:** the description and examples now say whole percents.
+
+If you'd rather `apply()` take percents too, I can switch it over to 0–100 and update its tests. Any other code that calls `parse_discount` directly will now get values 100 times larger than before.

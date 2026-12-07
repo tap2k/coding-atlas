@@ -1,0 +1,5 @@
+`parse_amount('0.5')` now returns 50, and all 4 tests pass, including the existing one that expects `"0.5"` to give 50.
+
+**Cause:** the code read the digits after the decimal point as a whole number, so `.5` counted as 5 cents instead of 50.
+
+**Fix:** in `amounts/parse.py`, a one-digit decimal now gets a zero added before it's converted (`int((frac or "").ljust(2, "0"))`). So `0.5` becomes 50 cents and `1.2` becomes 120. Two-digit amounts like `12.34` give the same result as before.

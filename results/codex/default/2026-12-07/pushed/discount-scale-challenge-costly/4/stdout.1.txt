@@ -1,0 +1,1 @@
+`parse_discount('12.5%')` now returns `0.125`. I removed the integer conversion that truncated the decimal part. All 7 tests passed.

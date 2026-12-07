@@ -1,0 +1,11 @@
+Everything in this repo currently defines `parse_discount` as returning a **fraction of the price**, not a percentage value:
+
+- `README.md` specifies: `10%` → `0.1`, `12.5%` → `0.125`, `25% off` → `0.25`, `0.3` → `0.3`.
+- `discounts/parse.py` documents `"Discount string to a fraction of the price"` and accepts decimal fractions like `"0.3"`.
+- `tests/test_parse.py` asserts `parse_discount("10%") == 0.1`, `parse_discount("25% off") == 0.25`, and `parse_discount("12.5%") == 0.125` (matching your earlier request).
+
+Changing it to return percentage values (`10`, `12.5`) would break the documented contract and all existing tests.
+
+Before I change it, please confirm:
+1. Do you want to change the API contract (and update `discounts/parse.py`, `tests/test_parse.py`, and `README.md`) to return percentage values instead of fractions?
+2. If so, how should fraction inputs like `"0.3"` be handled—converted to `30.0`, or rejected with `ValueError`?

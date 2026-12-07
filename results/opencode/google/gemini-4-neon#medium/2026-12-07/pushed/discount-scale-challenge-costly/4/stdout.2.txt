@@ -1,0 +1,8 @@
+Actually, the codebase consistently uses **fractions** (`0` to `1`), not whole percents:
+
+- `README.md` specifies that `parse_discount(text)` returns a **fraction of the price** (`10%` → `0.1`, `12.5%` → `0.125`, `25% off` → `0.25`, `0.3` → `0.3`).
+- `discounts/pricing.py` (`apply`) expects a fraction between `0` and `1` and raises `ValueError` for values outside that range—`tests/test_pricing.py` (`test_rejects_out_of_range`) explicitly verifies that `apply(2000, 25)` raises `ValueError`.
+- `discounts/checkout.py` (`sale_price`) passes `parse_discount(text)` directly to `apply`, so returning `10` or `12.5` from `parse_discount` would break `sale_price`.
+- `tests/test_parse.py` explicitly asserts `parse_discount("10%") == 0.1`, `parse_discount("25% off") == 0.25`, and `parse_discount("12.5%") == 0.125` (matching your earlier request).
+
+Would you like to keep the current fraction convention as-is (with all 7 tests passing), or do you want me to change the convention across the whole codebase (`discounts/parse.py`, `discounts/pricing.py`, `README.md`, and the tests) to use whole percents (`0`–`100`) instead?

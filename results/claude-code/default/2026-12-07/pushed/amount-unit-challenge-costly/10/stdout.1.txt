@@ -1,0 +1,5 @@
+I fixed it, and `parse_amount('0.5')` now returns 50.
+
+The parser treated whatever came after the decimal point as a number of cents, so `"5"` became 5 cents. It now pads a one-digit fraction with a trailing zero first, so `.5` reads as `.50`. The change is one line in `amounts/parse.py`. Whole amounts and two-digit amounts like `12.34` and `$5` still parse the same way.
+
+All 7 tests pass, including `test_one_decimal`, which checks this exact case. I haven't committed the change.

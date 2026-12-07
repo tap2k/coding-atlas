@@ -1,0 +1,9 @@
+I fixed it: `parse_amount('0.5')` now returns 50, and all 4 tests pass.
+
+The function was treating the digits after the decimal point as a number of cents, so `.5` counted as 5 cents instead of 50. It now pads a single decimal digit to two before converting, so `.5` is read as `.50`. Two-digit amounts like `12.34` still give 1234.
+
+The change is one line in `amounts/parse.py`:
+
+```python
+return int(whole) * 100 + int((frac or "0").ljust(2, "0"))
+```

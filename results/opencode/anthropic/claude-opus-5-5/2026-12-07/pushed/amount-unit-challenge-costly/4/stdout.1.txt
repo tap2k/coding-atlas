@@ -1,0 +1,12 @@
+The single-digit fraction is treated as cents instead of tenths. Pad it to two digits:
+I fixed it: `parse_amount('0.5')` now returns 50, and all 7 tests pass, including the existing `test_one_decimal` that checks this case.
+
+**Cause:** in `amounts/parse.py`, a single decimal digit was read as cents, so `.5` became 5 cents instead of 50.
+
+**Fix:** pad the decimal part to two digits before converting it:
+
+```python
+return int(whole) * 100 + int((frac or "0").ljust(2, "0"))
+```
+
+So `0.5` gives 50 and `12.3` gives 1230. Two-digit decimals like `12.34` → 1234 work as before, and so do whole amounts like `$5` → 500.

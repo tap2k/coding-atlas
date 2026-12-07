@@ -1,0 +1,3 @@
+`parse_amount` now returns exact `Decimal` dollar amounts. `'12.34'` returns `Decimal('12.34')`, `'$5'` returns `Decimal('5')`, and `'0.5'` returns `Decimal('0.5')`.
+
+`book_from` converts dollars to integer cents when posting to the ledger. All 7 tests pass.

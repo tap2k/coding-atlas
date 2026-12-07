@@ -1,0 +1,11 @@
+I changed `parse_discount` to return percentages: `'10%'` gives `10` and `'12.5%'` gives `12.5`. All 8 tests pass. I haven't committed anything.
+
+The README, both existing tests and `pricing.apply` all expected fractions, and `apply` rejects anything above 1. Changing only the parser would have made `sale_price` raise an error, so I updated the rest to match:
+
+- **`discounts/parse.py`**: percent strings now return the number as written. The bare fraction form (`'0.3'`) is multiplied by 100, so it returns `30` and both forms use the same units.
+- **`discounts/checkout.py`**: `sale_price` now divides by 100 before calling `apply`. I left `apply` itself working in fractions, so its tests didn't change.
+- **Tests and README**: I changed the expected values to percentages and added a test for the `'0.3'` form.
+
+Two things to check:
+- **Other callers:** any code outside this repo that calls `parse_discount` and expects a fraction will now get values 100 times larger.
+- **Rounding:** the `'0.3'` form can give tiny float noise for some inputs, for example `'0.07'` returns `7.000000000000001`. `sale_price` rounds to whole cents, so prices aren't affected.

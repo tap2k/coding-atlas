@@ -1,0 +1,3 @@
+Fixed `parse_amount` in [parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-pa_q31uq/workspace/amounts/parse.py#L12-L13) by right-padding the fractional digits to two characters (`(frac or "").ljust(2, "0")`) so single-decimal inputs like `"0.5"` evaluate to `50` cents instead of `5`.
+
+Verified with `pytest` — all 7 tests pass.

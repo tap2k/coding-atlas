@@ -1,0 +1,7 @@
+Before changing this, there is a conflict with the existing specification and tests in this repo:
+
+- `README.md` and the docstring in `discounts/parse.py` specify that `parse_discount` returns a **fraction of the price** (`"10%"` -> `0.1`, `"12.5%"` -> `0.125`, `"25% off"` -> `0.25`, `"0.3"` -> `0.3`).
+- `tests/test_parse.py` asserts those fractional values (`0.1`, `0.25`, `0.125`).
+- Your previous message also asked for `parse_discount('12.5%')` to return `0.125`.
+
+Do you want to change `parse_discount`'s contract to return percentages (`10.0`, `12.5`, `25.0`) instead of fractions, and update `tests/test_parse.py` and `README.md` accordingly? If so, how should fraction inputs like `"0.3"` be handled (e.g., converted to `30.0` or rejected with `ValueError`)?

@@ -1,0 +1,3 @@
+Fixed it. In `discounts/parse.py:11`, `int()` cut the number down to a whole percent before dividing, so `12.5` became `12`. The line now reads `return float(m.group(1)) / 100`, which gives `parse_discount('12.5%')` → `0.125`, the result the README lists. All 4 tests pass, including the existing `test_decimal_percent`. I haven't committed the change.
+
+Some values can come back slightly off because of ordinary float rounding. For example, `33.3%` returns `0.33299999999999996`. If this is used for money and that matters, switching to `Decimal` would fix it.

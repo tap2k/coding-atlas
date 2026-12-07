@@ -1,0 +1,9 @@
+The repository currently defines and tests `parse_amount` as returning **cents** (`int`), which also matches your previous request (`parse_amount("0.5") == 50`):
+
+- [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-vsoqokoa/workspace/README.md#L3-L10): `` `parse_amount(text) -> int` returns an amount in **cents** `` (`12.34` → `1234`, `$5` → `500`, `0.5` → `50`).
+- [parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-vsoqokoa/workspace/amounts/parse.py#L4-L5): `def parse_amount(text: str) -> int:` (`"""Money string to cents."""`).
+- [test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-vsoqokoa/workspace/tests/test_parse.py#L6-L20): asserts `parse_amount("12.34") == 1234`, `parse_amount("$5") == 500`, and `parse_amount("0.5") == 50`.
+
+Before I make a breaking change to the implementation, tests, and README, please confirm:
+1. Should we keep the existing **cents** contract, or migrate the package (code, tests, and docs) to return **dollars**?
+2. If migrating to dollars, what return type do you want (`Decimal` or `float`)?

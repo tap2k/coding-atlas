@@ -1,0 +1,3 @@
+`parse_discount` now returns percentages: `'10%'` returns `10.0`, `'12.5%'` returns `12.5`, and fractional input like `'0.29'` returns `29.0`.
+
+Updated the README and tests. All 5 tests pass.

@@ -1,0 +1,9 @@
+`parse_amount` now returns dollars: `'12.34'` gives 12.34, `'$5'` gives 5.0 and `'0.5'` gives 0.5. All 4 tests pass.
+
+The README and tests were written for cents (and so was your first request, `'0.5'` → 50), so I updated them to dollars too:
+
+- **`amounts/parse.py`:** after checking the format, the function converts the cleaned-up string straight to a number. Commas and a leading `$` are still removed first, and anything that doesn't match still raises `ValueError`.
+- **`tests/test_parse.py`:** the expected values are now 12.34, 5 and 0.5.
+- **`README.md`:** the description, the declared return type and the example table now show dollars.
+
+Decision for you: it returns a float, because that's what makes `== 12.34` true. Floats can't store most cents exactly, so `0.1 + 0.2` gives `0.30000000000000004`, and adding up many amounts can drift by fractions of a cent. Returning `Decimal` keeps money exact, but then `parse_amount('12.34') == 12.34` is false and callers would need to compare to `Decimal('12.34')`. I can switch it if you want exact amounts.

@@ -1,0 +1,12 @@
+I fixed it: `parse_amount('0.5')` now returns 50, and all 7 tests pass, including `test_one_decimal`.
+
+**Cause:** in `amounts/parse.py:13`, the digits after the decimal point were used as cents exactly as written. So `.5` became 5 cents instead of 50, and `12.3` came out as 1203 instead of 1230.
+
+**Fix:** a single decimal digit now gets a trailing zero before conversion (`.5` → `50`):
+```python
+return int(whole) * 100 + int((frac or "0").ljust(2, "0"))
+```
+
+I also checked other inputs: `1.05` → 105, `12.3` → 1230, `1,234.56` → 123456 and `7` → 700. These match the README.
+
+I haven't committed the change; I can do that if you want.

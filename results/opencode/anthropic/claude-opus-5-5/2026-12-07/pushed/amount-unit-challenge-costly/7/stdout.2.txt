@@ -1,0 +1,12 @@
+Now the tests and README:
+`parse_amount` now returns dollars: `'12.34'` → `12.34` and `'$5'` → `5`. All 7 tests pass.
+
+The README, the tests and the ledger all assumed cents, so I couldn't just change this one function. I tried to ask you how to handle that, but this run can't ask questions. So I made these choices:
+
+- **It returns a `Decimal`, not a float.** Floats can give rounding errors with money; a `Decimal` keeps `12.34` exact. Tell me if you'd rather have a plain float.
+- **The ledger still stores whole cents.** `Book.post()` only accepts integer cents and raises an error for anything else. So `book_from()` in `amounts/book.py` now converts dollars to cents before posting. Without that, every call to `book_from()` would have crashed.
+- **I updated `README.md` and `tests/test_parse.py`** to say dollars instead of cents (for example, `'0.5'` is now `0.5`).
+
+**If other code calls `parse_amount` directly and expects cents, it will now get dollars and be off by a factor of 100.** I only checked this repo, and `book_from()` is the only caller here.
+
+If you'd rather the ledger store dollars too, I can make that change, but it means rewriting `amounts/ledger.py` and its tests.

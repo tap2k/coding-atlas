@@ -1,0 +1,3 @@
+`parse_amount` now returns dollars as a `float`. `'12.34'` returns `12.34`, `'$5'` returns `5.0`, and `'0.5'` returns `0.5`.
+
+Updated the README and tests. All four tests passed.

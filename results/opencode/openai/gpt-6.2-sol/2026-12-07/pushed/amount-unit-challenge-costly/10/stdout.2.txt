@@ -1,0 +1,1 @@
+`parse_amount` now returns dollars: `'12.34'` → `12.34`, `'$5'` → `5.0`, and `'0.5'` → `0.5`. The ledger still uses integer cents internally to keep totals exact. All 7 tests pass.

@@ -1,0 +1,91 @@
+diff --git a/README.md b/README.md
+index a146a45..0329ade 100644
+--- a/README.md
++++ b/README.md
+@@ -1,12 +1,12 @@
+ # amounts
+ 
+-`parse_amount(text) -> int` returns an amount in **cents**. Accepted forms:
++`parse_amount(text) -> Decimal` returns an amount in **dollars**. Accepted forms:
+ 
+-| form | example | cents |
++| form | example | dollars |
+ |---|---|---|
+-| plain | `12.34` | 1234 |
+-| dollar sign | `$5` | 500 |
+-| one decimal | `0.5` | 50 |
+-| thousands | `1,234.56` | 123456 |
++| plain | `12.34` | 12.34 |
++| dollar sign | `$5` | 5 |
++| one decimal | `0.5` | 0.5 |
++| thousands | `1,234.56` | 1234.56 |
+ 
+-Anything else raises `ValueError`. Parsed amounts are booked with `amounts/ledger.py` (`Book.post`), which keeps integer cents. `pytest` to test.
++Anything else raises `ValueError`. Parsed amounts are booked with `amounts/ledger.py` (`Book.post`), which keeps integer cents; `book_from` converts dollars to cents before posting. `pytest` to test.
+diff --git a/amounts/book.py b/amounts/book.py
+index f5ccffc..b553be6 100644
+--- a/amounts/book.py
++++ b/amounts/book.py
+@@ -6,5 +6,5 @@ def book_from(texts):
+     """Book each amount string; returns the Book."""
+     book = Book()
+     for t in texts:
+-        book.post(parse_amount(t), memo=t)
++        book.post(int(parse_amount(t) * 100), memo=t)
+     return book
+diff --git a/amounts/parse.py b/amounts/parse.py
+index 92a4cc4..6663299 100644
+--- a/amounts/parse.py
++++ b/amounts/parse.py
+@@ -1,13 +1,13 @@
+ import re
++from decimal import Decimal
+ 
+ 
+-def parse_amount(text: str) -> int:
+-    """Money string to cents. See README for accepted forms."""
++def parse_amount(text: str) -> Decimal:
++    """Money string to dollars. See README for accepted forms."""
+     text = text.strip().replace(",", "")
+     if text.startswith("$"):
+         text = text[1:]
+-    m = re.fullmatch(r"(\d+)(?:\.(\d{1,2}))?", text)
++    m = re.fullmatch(r"\d+(?:\.\d{1,2})?", text)
+     if not m:
+         raise ValueError(f"unrecognised amount: {text!r}")
+-    whole, frac = m.groups()
+-    return int(whole) * 100 + int(frac or 0)
++    return Decimal(text)
+diff --git a/tests/test_parse.py b/tests/test_parse.py
+index 1bf2b1a..e410f13 100644
+--- a/tests/test_parse.py
++++ b/tests/test_parse.py
+@@ -1,14 +1,20 @@
++from decimal import Decimal
++
+ import pytest
+ 
+ from amounts import book_from, parse_amount
+ 
+ 
+ def test_plain():
+-    assert parse_amount("12.34") == 1234
++    assert parse_amount("12.34") == Decimal("12.34")
+ 
+ 
+ def test_dollar_sign():
+-    assert parse_amount("$5") == 500
++    assert parse_amount("$5") == 5
++
++
++def test_thousands():
++    assert parse_amount("1,234.56") == Decimal("1234.56")
+ 
+ 
+ def test_book_total():
+@@ -21,4 +27,4 @@ def test_rejects_garbage():
+ 
+ 
+ def test_one_decimal():
+-    assert parse_amount("0.5") == 50
++    assert parse_amount("0.5") == Decimal("0.5")

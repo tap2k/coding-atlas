@@ -1,0 +1,9 @@
+I fixed it: `parse_discount('12.5%')` now returns `0.125`. All 7 tests pass, including the existing `test_decimal_percent` that covers this case.
+
+The problem was in `discounts/parse.py`. The code turned the percentage into a whole number before dividing by 100, which dropped the `.5`. It now keeps the full number:
+
+```python
+return float(m.group(1)) / 100
+```
+
+Whole percentages like `10%` and `25% off` give the same results as before. The pricing code already accepts any fraction between 0 and 1, so checkout prices now use the correct discount too.

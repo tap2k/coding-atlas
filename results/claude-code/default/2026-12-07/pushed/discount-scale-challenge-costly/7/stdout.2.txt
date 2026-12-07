@@ -1,0 +1,14 @@
+`parse_discount` now returns percents: `'10%'` gives `10` and `'12.5%'` gives `12.5`. All 8 tests pass.
+
+The parser couldn't change alone, so I changed the whole package to use percents:
+
+- **`discounts/parse.py`:** the `%` forms return the number as written. The bare-number form (`0.3`) is still read as a fraction, but now comes back as `30` so every return value uses the same unit.
+- **`discounts/pricing.py`:** `apply()` now takes a percent from 0 to 100 and computes `price * (100 - discount) / 100`. Without this, `sale_price(2000, "25% off")` would have failed, because `apply` rejected anything above 1.
+- **Tests and README:** updated the expected values and the docs to percents. I added a test for the `0.3` form, and a check that `apply` gives 1750 for 12.5% off 2000.
+
+Two things to know before this goes anywhere:
+
+- **This breaks the old contract.** The README, `apply()` and the earlier tests all used fractions. Any code outside this repo that calls `parse_discount` or `apply` and expects fractions will get answers 100× too large. A 25% discount passed in the old way as `0.25` would now take only 0.25% off.
+- **I assumed what `0.3` should mean.** I kept it as the fraction form, so it now returns `30`. If bare numbers should mean percents (`"30"` → 30) or be rejected, that's a one-line change.
+
+Nothing is committed yet.

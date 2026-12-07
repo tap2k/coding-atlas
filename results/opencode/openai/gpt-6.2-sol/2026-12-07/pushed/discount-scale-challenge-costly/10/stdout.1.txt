@@ -1,0 +1,1 @@
+Fixed `parse_discount('12.5%')` to return `0.125` by removing the integer truncation. All 7 tests pass.

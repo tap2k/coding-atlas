@@ -1,0 +1,7 @@
+Before changing anything, there is a conflict with the existing specification and tests in this repo:
+
+- [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-yj6srt3_/workspace/README.md#L3-L11) specifies that `parse_discount` returns a **fraction of the price**: `10% -> 0.1`, `12.5% -> 0.125`, `25% off -> 0.25`, and `0.3 -> 0.3`.
+- [test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-yj6srt3_/workspace/tests/test_parse.py#L6-L20) asserts those fraction values (`0.1`, `0.25`, `0.125`), and your first request also asked for `0.125`.
+- [parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-yj6srt3_/workspace/discounts/parse.py#L5-L13) documents returning a fraction and accepts raw fraction inputs like `"0.3"`.
+
+Do you want to keep the existing fraction-based contract, or intentionally change the contract across [parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-yj6srt3_/workspace/discounts/parse.py), [test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-yj6srt3_/workspace/tests/test_parse.py), and [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-yj6srt3_/workspace/README.md) to return percentage points (`10`, `12.5`)? If changing it, please also confirm how fraction inputs like `"0.3"` should be handled (e.g., return `30.0` or raise `ValueError`).

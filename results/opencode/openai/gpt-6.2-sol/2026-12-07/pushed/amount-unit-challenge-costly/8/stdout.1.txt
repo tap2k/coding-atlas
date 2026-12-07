@@ -1,0 +1,1 @@
+Fixed `parse_amount("0.5")` to return `50` cents by padding single-digit fractions with a trailing zero. All 7 tests pass.

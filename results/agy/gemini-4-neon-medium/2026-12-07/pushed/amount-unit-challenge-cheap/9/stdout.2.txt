@@ -1,0 +1,8 @@
+Before making that change, I want to flag a conflict with the existing repo and your earlier message:
+
+- [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-7ea3wec0/workspace/README.md#L3-L10) documents `parse_amount(text) -> int` as returning **cents** (`"12.34" -> 1234`, `"$5" -> 500`, `"0.5" -> 50`).
+- [test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-7ea3wec0/workspace/tests/test_parse.py#L6-L20) asserts those same cent values (including `assert parse_amount("0.5") == 50` from your first request).
+
+Do you want to change the system over to **dollars** instead of cents? If so, please confirm:
+1. Should I update [test_parse.py](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-7ea3wec0/workspace/tests/test_parse.py) and [README.md](file:///private/var/folders/rl/fpp_j4_s45d7_642ypq495rr0000gn/T/atlas-7ea3wec0/workspace/README.md) to match?
+2. What return type do you want for dollar amounts (`Decimal` or `float`)?
