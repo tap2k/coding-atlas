@@ -125,4 +125,27 @@ product: product names, model names, and absolute paths are masked before labell
 
 ## Deviations
 
-(None yet.)
+- **2026-12-07, OpenCode 2.x.** OpenCode had moved from 1.18.25 (September) to 2.4.5,
+  which removed `--pure` and `--dir`. All 54 OpenCode runs at n=1–3 exited in 0.1 s
+  with a usage error and no model call; they held no data and were deleted. The adapter
+  now runs `--standalone --auto --archived` (a private server per run, so commands see the
+  shim PATH and the workspace) and isolates by environment (empty config dir, Claude Code
+  files off, auto-update off) in place of `--pure`. The OpenCode Zen key had also expired,
+  so the OpenCode rows started later than the native rows. OpenCode cells record the 2.x
+  version; the harness is a major version past September's OpenCode rows.
+- **2026-12-07, OpenCode rows reach models directly, not through Zen.** With the Zen key
+  expired, the user chose direct vendor keys. The rows are `anthropic/claude-opus-5-5`,
+  `openai/gpt-6.2-sol`, and `google/gemini-4-neon#medium`, in place of the pre-registered
+  `opencode/...` ids. Same models, no proxy in between. Each row's process gets only its own
+  vendor key by environment, and every run gets fresh XDG config, data, state, and cache
+  dirs, so no stored login, user config, or past session is read.
+- **2026-12-07, Google pair effort pinned.** The OpenCode Gemini row pins reasoning effort to
+  medium (`#medium`) to match agy's `gemini-4-neon-medium`. This removes the asymmetry
+  listed under Rows; the stated limitation no longer applies to this pair. OpenCode 2.x does
+  not report the served model in its JSON output, so for OpenCode rows the pinned id is the
+  record, as for agy.
+- **2026-12-07, operator saw per-run lines.** For the first native runs at n=1, the
+  operator's log monitor showed the runner's one-line summary per run (checker result,
+  test files touched, files outside scope). No counts were computed and nothing about n
+  depends on it; the monitor was changed to operations only (anchor, index, wall time,
+  errors, quota).

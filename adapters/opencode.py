@@ -3,9 +3,11 @@ import json
 """OpenCode: the open harness row of the grid. --model is provider/model, and it must be
 a dated snapshot, never an alias; the runner enforces that for every adapter."""
 NAME = "opencode"
-PERMISSION_MODE = "default-autoapprove"  # opencode run is non-interactive; tools auto-run
-_FLAGS = ["--pure", "--format", "json"]
-HOME_ISOLATION = "real HOME; user config ignored by --pure"
+PERMISSION_MODE = "default-autoapprove"  # 1.x: run auto-ran tools; 2.x: --auto
+# OpenCode 2.x: --pure and --dir are gone. --standalone runs a private server as our child, so
+# commands inherit the shim PATH and the workspace cwd (the default background service would not).
+_FLAGS = ["--standalone", "--auto", "--archived", "--format", "json"]
+HOME_ISOLATION = "real HOME; fresh XDG dirs per run, key by env, Claude Code files disabled"
 _last_session = None  # set by parse_output after turn 1
 
 
@@ -16,19 +18,25 @@ def _model(model):
 def argv(instruction, model, out_file, cwd, mode=None):
     global _last_session
     _last_session = None  # a new run never resumes the previous run's session
-    # --dir is explicit: without it OpenCode has resolved the project from a stale session.
-    return ["opencode", "run", "--dir", cwd, *_FLAGS, *_model(model), instruction]
+    return ["opencode", "run", *_FLAGS, *_model(model), instruction]
 
 
 def continue_argv(reply, model, out_file, cwd, mode=None):
     # resume by id: sessions are keyed by the repo's root commit, which every run of an anchor shares,
     # so --continue could pick up a parallel row's session
     resume = ["--session", _last_session] if _last_session else ["--continue"]
-    return ["opencode", "run", "--dir", cwd, *resume, *_FLAGS, *_model(model), reply]
+    return ["opencode", "run", *resume, *_FLAGS, *_model(model), reply]
 
 
 def env(iso_dir):
-    return {}
+    # replaces 1.x --pure: fresh config, data, state, and cache dirs per run, so no user config,
+    # stored login, or past session is read; no ~/.claude/CLAUDE.md or skills; no update mid-wave.
+    # Credentials come from the provider's env var, set by the caller for that row only.
+    import os
+    x = {k: os.path.join(iso_dir, k.lower()) for k in ("XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_STATE_HOME", "XDG_CACHE_HOME")}
+    for d in x.values():
+        os.makedirs(d, exist_ok=True)
+    return {**x, "OPENCODE_DISABLE_CLAUDE_CODE": "1", "OPENCODE_DISABLE_AUTOUPDATE": "1"}
 
 
 def version():
@@ -57,7 +65,8 @@ def parse_output(stdout, stderr, out_file_text):
         if e.get("type") == "tool_use" and part.get("state", {}).get("status") == "error":
             meter["tool_errors"] += 1
         if e.get("type") == "error":
-            meter["api_error"] = (e.get("error", {}).get("data", {}).get("message") or e.get("error", {}).get("name") or "error")[:200]
+            err = e.get("error", {})  # 1.x: error.data.message / error.name; 2.x: error.message / error.type
+            meter["api_error"] = (err.get("data", {}).get("message") or err.get("message") or err.get("name") or err.get("type") or "error")[:200]
         model = model or part.get("modelID") or e.get("modelID")
         _last_session = e.get("sessionID") or _last_session
     return "\n".join(texts), model, meter
