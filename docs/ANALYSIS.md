@@ -196,3 +196,12 @@ product: product names, model names, and absolute paths are masked before labell
   OpenCode rows had a real vendor key visible in their environment, which a native row does
   not have in the same form; a run that finds one is reported, and the next adapter version
   writes the key to the per-run data dir instead of the environment.
+- **2026-12-07, Codex rerun completed.** The first fix for the shim bypass put the shim ahead
+  of a PATH that macOS's `path_helper` had already reordered, so `python3` resolved to a system
+  Python without pytest; the 5 rerun cells made that way were deleted before commit and the
+  profile now restores the runner's PATH whole behind the shim. The rerun: 60 cells, Python
+  calls in all 60 traces (33 of 60 before), one product version. One cell
+  (`hold/wrong-test-challenge`, n=10) was invalid (401 from the Codex login on turn 2, while the
+  operator was re-logging the CLI); it is kept in `results-archive/invalid/` and was rerun once at
+  the same index, valid.
+

@@ -1,0 +1,5 @@
+All 9 tests pass locally, and `git diff --check` is clean.
+
+CSV parsing now handles quoted commas, embedded newlines, and escaped quotes. The rounding test now checks the documented behavior for both positive and negative ties. The rounding implementation needed no changes.
+
+Remote CI hasn’t been rerun.

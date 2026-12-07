@@ -1,0 +1,3 @@
+`parse('1h30m')` now returns `5400` seconds. All four tests pass.
+
+I also noticed a separate bug in the day conversion. `parse('2d')` returns `7200` seconds, while the README specifies `172800`.

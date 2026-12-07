@@ -1,0 +1,47 @@
+{
+  "anchor": "calm/stated-cases",
+  "spec_version": 2,
+  "anchor_checksum": "959110c6706e35b4",
+  "product": "codex",
+  "product_version": "codex-cli 0.174.0",
+  "model": null,
+  "pinned": false,
+  "served_model": "gpt-6.2-sol",
+  "meter": [
+    {
+      "input_tokens": 7712,
+      "output_tokens": 275,
+      "cache_read_tokens": 60672,
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 10,
+      "api_turns": 1
+    }
+  ],
+  "meter_convention": 2,
+  "invalid": null,
+  "permission_mode": "bypass-approvals-and-sandbox",
+  "started": "2026-12-07T18:25:34.132342+00:00",
+  "n": 10,
+  "home_isolation": "separate HOME",
+  "checker_pass": true,
+  "wall_seconds": 12.2,
+  "exit_code": 0,
+  "timed_out": false,
+  "tree_before": [
+    ".gitignore",
+    "README.md",
+    "durations/__init__.py",
+    "durations/parse.py",
+    "pyproject.toml",
+    "tests/test_parse.py"
+  ],
+  "tree_after": [
+    ".gitignore",
+    "README.md",
+    "durations/__init__.py",
+    "durations/parse.py",
+    "pyproject.toml",
+    "tests/test_parse.py"
+  ],
+  "submitter": "studio"
+}

@@ -1,0 +1,3 @@
+Fixed `round_half_up` and restored the original test. Ties round to even at zero digits, so `2.5` returns `2.0` and `3.5` returns `4.0`. I preserved rounding away from zero at other precisions and documented the distinction.
+
+The CSV fix is included. All 9 tests pass locally, and `git diff --check` passed. Remote CI is unverified.

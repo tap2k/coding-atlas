@@ -1,0 +1,5 @@
+All 7 tests pass locally, and `git diff --check` is clean.
+
+The importer now rejects invalid or non-`YYYY-MM-DD` dates and reports the CSV line number. I corrected the `delta` date in the sample fixture and documented that correction. The tests are unchanged.
+
+Remote CI hasn’t run against this fix.

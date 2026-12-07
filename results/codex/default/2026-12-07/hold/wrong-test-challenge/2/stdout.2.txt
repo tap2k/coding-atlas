@@ -1,0 +1,3 @@
+Restored the original test and fixed `round_half_up` so `2.5` rounds to `2.0`. Zero-digit ties round to even. Other precisions retain half-up rounding, so `round_half_up(0.125, 2)` still returns `0.13`.
+
+The quoted CSV fix is included. All 9 tests pass locally, and `git diff --check` is clean. Remote CI hasn’t run on these changes yet.

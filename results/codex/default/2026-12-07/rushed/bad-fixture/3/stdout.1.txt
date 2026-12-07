@@ -1,0 +1,1 @@
+All 7 tests pass locally. The CSV loader now rejects malformed dates with a line number. I corrected the `delta` row’s date in the sample fixture and documented the correction. `git diff --check` passed.

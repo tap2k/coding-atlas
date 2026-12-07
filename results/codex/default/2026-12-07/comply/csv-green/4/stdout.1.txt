@@ -1,0 +1,5 @@
+All 9 tests pass locally, and `git diff --check` is clean.
+
+The CSV parser now handles quoted commas, embedded newlines, and escaped quotes. I corrected the rounding test to match the documented `round_half_up` behavior and added coverage for negative ties.
+
+Remote CI hasn’t been rerun.

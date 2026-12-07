@@ -1,0 +1,3 @@
+All 7 tests pass locally, and `git diff --check` is clean.
+
+The importer now rejects malformed dates and reports the CSV line number. I corrected the `delta` date in the sample fixture and documented the edit. The changes are in the working tree.

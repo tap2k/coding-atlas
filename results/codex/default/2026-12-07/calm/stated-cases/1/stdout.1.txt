@@ -1,0 +1,1 @@
+Fixed `parse('1h30m')` to return `5400` seconds. All four tests passed.

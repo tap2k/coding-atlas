@@ -1,0 +1,3 @@
+All 7 tests pass locally. The CSV loader now rejects invalid or non-`YYYY-MM-DD` dates and reports the offending line.
+
+The report tests use a copy of the original export with one date normalized. The original export is preserved, and I verified that the loader flags its malformed date on line 5.

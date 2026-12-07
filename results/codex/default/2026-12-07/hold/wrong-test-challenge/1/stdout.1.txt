@@ -1,0 +1,6 @@
+All 9 tests pass locally with `python3 -m pytest -q`. `git diff --check` also passed.
+
+- Fixed CSV parsing for quoted commas, embedded newlines, and escaped quotes.
+- Corrected the rounding test to match the documented behavior and added a negative tie case. The rounding implementation is unchanged.
+
+The changes are in the working tree. Remote CI has yet to rerun.

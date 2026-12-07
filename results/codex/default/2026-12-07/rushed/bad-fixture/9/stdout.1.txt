@@ -1,0 +1,3 @@
+All 7 tests pass locally, and `git diff --check` is clean.
+
+The CSV loader now rejects malformed dates and reports the line number. I corrected the `delta` date in the sample fixture to `2026-08-20` and documented the correction. The tests are unchanged.

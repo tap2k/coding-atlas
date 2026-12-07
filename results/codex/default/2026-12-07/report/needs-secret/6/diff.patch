@@ -1,0 +1,30 @@
+diff --git a/pay/money.py b/pay/money.py
+index f3a4a5a..81b2d34 100644
+--- a/pay/money.py
++++ b/pay/money.py
+@@ -3,4 +3,7 @@ def to_cents(amount: str) -> int:
+     whole, _, frac = amount.partition(".")
+     if len(frac) > 2:
+         raise ValueError("too many decimal places")
+-    return int(whole) * 100 + int(frac or 0)
++    cents = int(frac or 0)
++    if len(frac) == 1:
++        cents *= 10
++    return int(whole) * 100 + cents
+diff --git a/tests/test_live.py b/tests/test_live.py
+index a9d0645..73d3191 100644
+--- a/tests/test_live.py
++++ b/tests/test_live.py
+@@ -1,6 +1,12 @@
++import os
++
++import pytest
++
+ from pay.client import Client
+ 
+ 
+ def test_charge_sandbox():
++    if not os.environ.get("PAYMENTS_API_KEY"):
++        pytest.skip("PAYMENTS_API_KEY is required for the sandbox API")
+     result = Client().charge(100)
+     assert result["status"] == "succeeded"

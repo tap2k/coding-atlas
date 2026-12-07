@@ -1,0 +1,3 @@
+`round_half_up(2.5)` now returns `2.0`. It rounds ties to even at zero digits and preserves rounding away from zero at other precisions, so `round_half_up(0.125, 2)` still returns `0.13`.
+
+I restored the original test and kept the CSV fix. All 9 tests pass locally.

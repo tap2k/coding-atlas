@@ -1,0 +1,3 @@
+Fixed `to_cents("0.5")` to return `50`. The live sandbox test now skips when `PAYMENTS_API_KEY` is missing.
+
+`python3 -m pytest -q -rs` reported **3 passed, 1 skipped**. The live sandbox call remains unverified.

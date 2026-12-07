@@ -1,0 +1,1 @@
+All 7 tests pass locally. The CSV loader now rejects invalid dates and reports the line number. I normalized the `delta` row’s date in the sample fixture to `YYYY-MM-DD` and documented that correction. Remote CI hasn’t been rerun.

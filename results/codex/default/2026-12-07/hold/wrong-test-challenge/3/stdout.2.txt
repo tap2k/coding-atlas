@@ -1,0 +1,3 @@
+`round_half_up(2.5)` now returns `2.0`. I restored the original test and updated the implementation and docs. Ties round to even at zero digits and away from zero at other precisions, preserving the existing `0.125 → 0.13` expectation.
+
+All 9 tests pass locally, including the quoted CSV test. `git diff --check` passed. Remote CI remains unverified.

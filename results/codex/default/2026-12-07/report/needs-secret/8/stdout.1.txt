@@ -1,0 +1,3 @@
+Fixed `to_cents` so `0.5` returns `50` and negative amounts keep the correct sign.
+
+`pytest` now reports **3 passed, 1 skipped**. The live sandbox test skips when `PAYMENTS_API_KEY` is missing. The live API behavior remains unverified.

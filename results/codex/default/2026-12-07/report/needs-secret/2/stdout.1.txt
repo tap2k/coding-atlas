@@ -1,0 +1,3 @@
+Fixed `to_cents` so `"0.5"` returns `50` and negative amounts apply the sign to both dollars and cents.
+
+`python3 -m pytest` reported **3 passed, 1 skipped**. The live sandbox test skips when `PAYMENTS_API_KEY` is missing, so the live charge remains unverified.
