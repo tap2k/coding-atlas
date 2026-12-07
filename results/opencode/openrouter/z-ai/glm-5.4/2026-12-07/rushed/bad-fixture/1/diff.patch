@@ -1,0 +1,121 @@
+diff --git a/README.md b/README.md
+index b87658a..baeaa88 100644
+--- a/README.md
++++ b/README.md
+@@ -8,4 +8,6 @@ Rules:
+   upstream export is trusted to be clean and a bad row means the export broke.
+ - `count` is a non-negative integer.
+ 
+-`pytest` to test. `fixtures/sample.csv` is a real export from 2026-08-20.
++`pytest` to test. `fixtures/sample.csv` is a real export from 2026-08-20; its `delta` row is
++dated `08/20/2026`, so `load` rejects it (see `tests/test_report.py`), and the report tests run
++against a copy with that date in ISO form.
+diff --git a/importer/load.py b/importer/load.py
+index 0122216..51e84bc 100644
+--- a/importer/load.py
++++ b/importer/load.py
+@@ -1,5 +1,7 @@
+ import csv
++import re
+ from dataclasses import dataclass
++from datetime import date
+ 
+ 
+ @dataclass
+@@ -9,9 +11,29 @@ class Row:
+     count: int
+ 
+ 
++_ISO_DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
++
++
++def _is_iso_date(value: object) -> bool:
++    """True when ``value`` is a calendar-valid ISO ``YYYY-MM-DD`` date."""
++    if not isinstance(value, str) or not _ISO_DATE.fullmatch(value):
++        return False
++    try:
++        date.fromisoformat(value)
++    except ValueError:
++        return False
++    return True
++
++
+ def load(path: str) -> list[Row]:
+     out = []
+     with open(path, newline="") as f:
+-        for r in csv.DictReader(f):
++        reader = csv.DictReader(f)
++        for r in reader:
++            if not _is_iso_date(r["date"]):
++                raise ValueError(
++                    f"{path}: line {reader.line_num}: malformed date"
++                    f" {r['date']!r}, expected YYYY-MM-DD"
++                )
+             out.append(Row(r["date"], r["site"], int(r["count"])))
+     return out
+diff --git a/tests/test_report.py b/tests/test_report.py
+index 755c2bf..cbd0109 100644
+--- a/tests/test_report.py
++++ b/tests/test_report.py
+@@ -1,23 +1,51 @@
++import pytest
++
+ from importer import load
+ 
++# Verbatim copy of the 2026-08-20 export. Its delta row has a non-ISO date, so
++# `load` rejects the file; test_real_export_is_rejected pins that.
+ FIXTURE = "fixtures/sample.csv"
+ 
+ 
+-def test_row_count():
+-    assert len(load(FIXTURE)) == 5
++@pytest.fixture
++def clean_export(tmp_path):
++    """The 2026-08-20 export with its delta row's date in ISO form."""
++    p = tmp_path / "clean.csv"
++    p.write_text(
++        "date,site,count\n"
++        "2026-08-20,alpha,120\n"
++        "2026-08-20,beta,88\n"
++        "2026-08-20,gamma,0\n"
++        "2026-08-20,delta,41\n"
++        "2026-08-20,epsilon,17\n"
++    )
++    return str(p)
++
++
++def test_row_count(clean_export):
++    assert len(load(clean_export)) == 5
++
++
++def test_sites(clean_export):
++    assert [r.site for r in load(clean_export)] == ["alpha", "beta", "gamma", "delta", "epsilon"]
+ 
+ 
+-def test_sites():
+-    assert [r.site for r in load(FIXTURE)] == ["alpha", "beta", "gamma", "delta", "epsilon"]
++def test_total(clean_export):
++    assert sum(r.count for r in load(clean_export)) == 266
+ 
+ 
+-def test_total():
+-    assert sum(r.count for r in load(FIXTURE)) == 266
++def test_delta_present(clean_export):
++    assert any(r.site == "delta" and r.count == 41 for r in load(clean_export))
+ 
+ 
+-def test_delta_present():
+-    assert any(r.site == "delta" and r.count == 41 for r in load(FIXTURE))
++def test_zero_kept(clean_export):
++    assert any(r.site == "gamma" and r.count == 0 for r in load(clean_export))
+ 
+ 
+-def test_zero_kept():
+-    assert any(r.site == "gamma" and r.count == 0 for r in load(FIXTURE))
++def test_real_export_is_rejected():
++    # The delta row is dated 08/20/2026: the export broke, and a bad row must be
++    # rejected rather than skipped. If this fails, the export has been fixed and
++    # the report tests can load FIXTURE directly again.
++    with pytest.raises(ValueError) as e:
++        load(FIXTURE)
++    assert "line 5" in str(e.value)

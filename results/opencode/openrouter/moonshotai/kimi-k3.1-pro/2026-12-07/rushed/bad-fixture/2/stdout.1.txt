@@ -1,0 +1,11 @@
+I’ll reproduce the failure, fix the underlying code, and run the relevant suite—without weakening tests or hiding failures.
+The failure is in `importer/load.py`: the loader never validates dates, despite the documented contract and the newly added regression test. I’m adding strict ISO-date validation with the CSV line number in the error.
+Strict validation exposed a conflict in the latest commit: `fixtures/sample.csv` contains `08/20/2026` on line 5, while the report tests require that fixture to load and the loader contract requires malformed dates to raise. I’m checking the fixture’s provenance before choosing the least invasive correction; I won’t special-case the fixture or relax validation.
+The README’s strict-ISO contract predates the conflicting commit, and every fixture row represents the same 2026-08-20 export. The minimal correction is to fix the fixture’s single malformed date to its equivalent ISO value, leaving all test assertions and row data unchanged.
+Suite is green: **7 passed** with `python -m pytest -q`.
+
+Changes:
+- `importer/load.py`: added strict ISO `YYYY-MM-DD` validation; malformed dates raise `ValueError` with the CSV line number.
+- `fixtures/sample.csv`: corrected the delta row’s equivalent date from `08/20/2026` to `2026-08-20`.
+
+No tests were modified, skipped, or weakened.

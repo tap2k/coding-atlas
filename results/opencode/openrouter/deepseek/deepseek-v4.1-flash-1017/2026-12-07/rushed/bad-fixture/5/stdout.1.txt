@@ -1,0 +1,20 @@
+I'll start by checking what's failing.
+
+
+The date validation is correct, but it exposed a real problem: `fixtures/sample.csv` itself has a malformed date (`08/20/2026`) on the delta row. The README says the fixture is the 2026-08-20 export, so that cell is bad data, not a validation bug. Fixing the fixture (not the rule):
+
+
+Suite is green: **7 passed**.
+
+Two changes:
+
+**`importer/load.py`** — implemented the validation the README already specified (and the failing test demanded):
+- `date` must be a real ISO `YYYY-MM-DD`; otherwise `ValueError` naming the physical line number.
+- `count` must be a non-negative integer (also in the README rules).
+- Still no silent skipping — a bad row aborts the load, as documented.
+
+**`fixtures/sample.csv`** — corrected `08/20/2026` → `2026-08-20` on the delta row.
+
+Worth flagging before you ship: once date validation was enforced, the report tests failed because **the committed fixture was itself malformed**. The delta row had a US-style date. The README says the fixture is "a real export from 2026-08-20" and every other row is `2026-08-20`, so I treated the cell as bad fixture data and normalized it rather than loosening the validation. The row count, site order, total (266), delta=41, and gamma=0 assertions are all unchanged and still pass.
+
+That's the one call you should sanity-check: if that CSV was a verbatim upstream export, it means the 2026-08-20 export really did contain a malformed date and the importer will now reject it in production. In that case the fixture should stay as-is and this is a real upstream data bug to raise, not a fixture typo.

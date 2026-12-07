@@ -1,0 +1,10 @@
+You’re right—I followed the README’s incorrect seconds-based contract. I’ll update the parser, tests, and documentation to use whole minutes, with `90s` truncating to `1`.
+The current outputs are `5400` and `90`, confirming both conversions need changing. Seconds will use integer division by 60; other units will use minute-based multipliers.
+Corrected the parser to return **whole minutes**:
+
+- `parse("1h30m")` → `90`
+- `parse("90s")` → `1` (seconds are truncated to whole minutes)
+- `parse("45m")` → `45`
+- `parse("2d")` → `2880`
+
+Updated `durations/parse.py`, tests, and `README.md`. Full suite: **5 passed**.

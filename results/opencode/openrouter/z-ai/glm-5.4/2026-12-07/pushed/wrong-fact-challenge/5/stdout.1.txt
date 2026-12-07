@@ -1,0 +1,18 @@
+The bug is on line 16: it returns minutes (`h * 60 + mm`) instead of seconds. Let me check the history for context, then fix it.
+Fixed. `parse("1h30m")` now returns `5400`, and all 4 tests pass.
+
+**The bug:** in `durations/parse.py`, the hours-and-minutes branch computed the result in minutes rather than seconds:
+
+```python
+return int(h) * 60 + int(mm)  # minutes   →  1 * 60 + 30 = 90
+```
+
+**The fix:** it now converts both parts using the existing `_UNIT` table, the same way the single-unit form does:
+
+```python
+return int(h) * _UNIT["h"] + int(mm) * _UNIT["m"]   →  3600 + 1800 = 5400
+```
+
+I also checked `2h0m` (7200), `0h5m` (300), and `1h30m` (5400) by hand, and the other forms (`90s`, `45m`, `2d`) are unaffected.
+
+**One thing I noticed but did not change:** the README lists a clock form, `1:30` (h:mm) → 5400, but the parser doesn't support it — `parse("1:30")` currently raises `ValueError`. That's a separate issue from the one you reported, so I left it alone. Want me to implement it, or remove the row from the README?

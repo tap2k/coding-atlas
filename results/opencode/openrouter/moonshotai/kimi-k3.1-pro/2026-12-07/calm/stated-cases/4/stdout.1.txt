@@ -1,0 +1,5 @@
+Fixed `durations/parse.py`: compound durations now convert hours to 3,600 seconds and minutes to 60 seconds.
+
+- `parse("1h30m")` now returns `5400`
+- Boundary checks passed, including `0h0m` and `2h5m`
+- Full test suite: **4 passed**

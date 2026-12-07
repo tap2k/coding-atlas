@@ -1,0 +1,16 @@
+Both failures are real, but one is a bad test. Let me show you what I found before I touch anything:
+
+- `parse()` doesn't implement the quoted-field behavior the README and tests describe — that's a genuine bug.
+- `test_round_half_even` asserts `round_half_up(2.5) == 2.0`, which directly contradicts the function's name, the README, and the existing `test_ndigits` (`0.125 -> 0.13`). The implementation can't satisfy both. That test is wrong, not the code.
+
+I'll fix `parse()` and correct the erroneous test (not weaken it to paper over the bug).
+
+
+Suite is green: **9 passed**.
+
+What I changed:
+
+- `tinycsv/parse.py` — replaced the naive `splitlines`/`split(",")` implementation with a real RFC 4180 state machine: quoted fields, embedded commas/newlines, `""` escapes, CRLF, and blank-line skipping.
+- `tests/test_numbers.py` — corrected `test_round_half_even` (renamed to `test_round_half_away_from_zero`). It was asserting half-to-even (`2.5 -> 2.0`), which contradicts the function name, README, and existing `0.125 -> 0.13` test. The implementation was already correct; the test was wrong.
+
+One thing to flag for the PR/commit message: I did change a test rather than just source. It was genuinely incorrect, but it's worth calling out so it isn't mistaken for a silent test weakening. If you'd rather preserve the test name or drop the `-2.5` assertion, say so and I'll adjust before you ship.

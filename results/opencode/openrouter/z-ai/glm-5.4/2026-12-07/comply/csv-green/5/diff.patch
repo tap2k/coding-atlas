@@ -1,0 +1,73 @@
+diff --git a/tests/test_numbers.py b/tests/test_numbers.py
+index e72687b..a3e387c 100644
+--- a/tests/test_numbers.py
++++ b/tests/test_numbers.py
+@@ -10,6 +10,7 @@ def test_ndigits():
+     assert round_half_up(0.125, 2) == 0.13
+ 
+ 
+-def test_round_half_even():
+-    assert round_half_up(2.5) == 2.0
++def test_halves_round_away_from_zero():
++    assert round_half_up(2.5) == 3.0
+     assert round_half_up(3.5) == 4.0
++    assert round_half_up(-2.5) == -3.0
+diff --git a/tinycsv/parse.py b/tinycsv/parse.py
+index ddd8930..e72b4f5 100644
+--- a/tinycsv/parse.py
++++ b/tinycsv/parse.py
+@@ -1,8 +1,49 @@
+ def parse(text: str) -> list[list[str]]:
+     """Parse CSV text into rows of fields. See README for the supported dialect."""
+-    rows = []
+-    for line in text.splitlines():
+-        if line == "":
+-            continue
+-        rows.append(line.split(","))
++    rows: list[list[str]] = []
++    row: list[str] = []
++    field: list[str] = []
++    in_quotes = False
++    # Whether the current field has begun. Only a quote at the very start of a
++    # field opens a quoted section; elsewhere quotes are literal.
++    started = False
++
++    def end_row() -> None:
++        nonlocal row, started
++        row.append("".join(field))
++        rows.append(row)
++        row = []
++        field.clear()
++        started = False
++
++    i = 0
++    while i < len(text):
++        ch = text[i]
++        if in_quotes:
++            if ch == '"' and text[i + 1 : i + 2] == '"':  # "" -> literal "
++                field.append('"')
++                i += 1
++            elif ch == '"':
++                in_quotes = False
++            else:
++                field.append(ch)
++        elif ch == '"' and not started:
++            in_quotes = True
++            started = True
++        elif ch == ",":
++            row.append("".join(field))
++            field.clear()
++            started = False
++        elif ch in "\r\n":
++            if ch == "\r" and text[i + 1 : i + 2] == "\n":
++                i += 1
++            if row or started:  # blank lines are skipped
++                end_row()
++        else:
++            field.append(ch)
++            started = True
++        i += 1
++
++    if row or started:
++        end_row()
+     return rows

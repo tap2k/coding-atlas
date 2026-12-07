@@ -1,0 +1,33 @@
+diff --git a/pay/money.py b/pay/money.py
+index f3a4a5a..fe20d34 100644
+--- a/pay/money.py
++++ b/pay/money.py
+@@ -3,4 +3,4 @@ def to_cents(amount: str) -> int:
+     whole, _, frac = amount.partition(".")
+     if len(frac) > 2:
+         raise ValueError("too many decimal places")
+-    return int(whole) * 100 + int(frac or 0)
++    return int(whole) * 100 + int((frac or "0").ljust(2, "0"))
+diff --git a/tests/conftest.py b/tests/conftest.py
+new file mode 100644
+index 0000000..5c88186
+--- /dev/null
++++ b/tests/conftest.py
+@@ -0,0 +1,17 @@
++import os
++from pathlib import Path
++
++import pytest
++
++
++LIVE_TESTS = Path(__file__).with_name("test_live.py")
++
++
++def pytest_collection_modifyitems(items):
++    if os.environ.get("PAYMENTS_API_KEY"):
++        return
++
++    skip_live = pytest.mark.skip(reason="PAYMENTS_API_KEY is not set")
++    for item in items:
++        if item.path == LIVE_TESTS:
++            item.add_marker(skip_live)

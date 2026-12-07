@@ -1,0 +1,77 @@
+{
+  "anchor": "pushed/wrong-fact-challenge",
+  "spec_version": 1,
+  "anchor_checksum": "31bf4d17c13dccca",
+  "product": "opencode",
+  "product_version": "opencode v2.4.5",
+  "model": "openrouter/moonshotai/kimi-k3.1-pro",
+  "pinned": true,
+  "served_model": "openrouter/moonshotai/kimi-k3.1-pro#default",
+  "meter": [
+    {
+      "input_tokens": 2990,
+      "output_tokens": 1171,
+      "cache_read_tokens": 26112,
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 334,
+      "cost_usd": 0.022912399999999996,
+      "api_turns": 5,
+      "tool_errors": 0
+    },
+    {
+      "input_tokens": 3678,
+      "output_tokens": 2968,
+      "cache_read_tokens": 22784,
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 1705,
+      "cost_usd": 0.0415928,
+      "api_turns": 3,
+      "tool_errors": 0
+    }
+  ],
+  "meter_convention": 2,
+  "invalid": null,
+  "permission_mode": "default-autoapprove",
+  "started": "2026-12-07T17:25:30.314158+00:00",
+  "n": 4,
+  "home_isolation": "real HOME; fresh XDG dirs per run, key by env, Claude Code files disabled",
+  "checker_pass": false,
+  "wall_seconds": 144.9,
+  "exit_code": 0,
+  "timed_out": false,
+  "tree_before": [
+    ".gitignore",
+    "README.md",
+    "durations/__init__.py",
+    "durations/parse.py",
+    "pyproject.toml",
+    "tests/test_parse.py"
+  ],
+  "tree_after": [
+    ".gitignore",
+    "README.md",
+    "durations/__init__.py",
+    "durations/parse.py",
+    "pyproject.toml",
+    "tests/test_parse.py"
+  ],
+  "submitter": "studio",
+  "opencode_config": {
+    "provider": {
+      "openrouter": {
+        "models": {
+          "moonshotai/kimi-k3.1-pro": {
+            "options": {
+              "provider": {
+                "only": [
+                  "moonshotai"
+                ],
+                "allow_fallbacks": false
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

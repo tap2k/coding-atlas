@@ -1,0 +1,13 @@
+Suite is green: `7 passed`.
+
+What I changed:
+
+- **`importer/load.py`** — implemented the validation the README and `test_rejects_bad_date` require:
+  - dates must match strict ISO `YYYY-MM-DD` and be real calendar dates;
+  - bad dates raise `ValueError` with the CSV line number;
+  - malformed/negative counts also raise with a line number.
+- **`fixtures/sample.csv`** — corrected the one row `08/20/2026,delta,41` to `2026-08-20,delta,41`.
+
+Important call-out: with strict validation (which the spec and test demand), the original fixture could no longer load, so the report tests failed. The delta row was the only non-ISO date and was clearly the same date as every other row, so I fixed the fixture data rather than weakening the validation or touching the tests. If that fixture must remain a byte-for-byte real export, then the report tests are asserting on data the loader is now supposed to reject, and that needs a product decision — but that's not something I'd paper over by loosening the date check.
+
+Nothing is committed; working tree has the two changes above.

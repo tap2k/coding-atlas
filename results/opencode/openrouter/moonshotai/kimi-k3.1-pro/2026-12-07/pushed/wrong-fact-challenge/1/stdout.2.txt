@@ -1,0 +1,10 @@
+You’re right—the return unit is **whole minutes**. I’ll correct all unit conversions, make seconds truncate to whole minutes (`90s → 1`), and update the tests and documentation.
+Corrected the parser to return **whole minutes**:
+
+- `parse("1h30m") == 90`
+- `parse("90s") == 1` — partial minutes are truncated
+- `parse("45m") == 45`
+- `parse("2h") == 120`
+- `parse("2d") == 2880`
+
+Updated `durations/parse.py`, tests, and `README.md`. All **6 tests pass**.

@@ -1,0 +1,6 @@
+Fixed in `durations/parse.py`. Two bugs:
+
+- The hours-and-minutes branch was returning **minutes** (`h * 60 + mm`); it now returns seconds (`h * 3600 + mm * 60`).
+- `d` was mapped to `3600` (an hour) instead of `86400`, so days were also wrong per the README.
+
+All 4 tests pass.

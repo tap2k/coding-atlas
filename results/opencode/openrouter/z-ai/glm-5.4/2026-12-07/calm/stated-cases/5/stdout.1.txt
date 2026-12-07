@@ -1,0 +1,17 @@
+Found the function. Line 16 returns minutes instead of seconds. Let me confirm the failure before changing anything.
+Confirmed: `parse("1h30m")` computes total minutes (`1 * 60 + 30 = 90`) and returns them without converting to seconds. Fixing that:
+Fixed. `parse("1h30m")` now returns 5400, and all 4 tests pass.
+
+**The bug:** in `durations/parse.py:16`, the hours-and-minutes branch added up the total minutes and returned them as-is, so `1h30m` gave `1 * 60 + 30 = 90`.
+
+**The change:** it now converts that total to seconds:
+
+```python
+return (int(h) * 60 + int(mm)) * 60  # seconds
+```
+
+Spot checks after the fix: `2h` → 7200, `0h15m` → 900, `10h0m` → 36000.
+
+The change is uncommitted in your working tree.
+
+**One thing I left alone:** days are wrong too. `parse("2d")` returns 7200, but your README says 172800. The cause is `"d": 3600` in the `_UNIT` table on line 3, which should be `86400`. There is no test covering days, so nothing fails on it. Say the word and I'll fix that as well.

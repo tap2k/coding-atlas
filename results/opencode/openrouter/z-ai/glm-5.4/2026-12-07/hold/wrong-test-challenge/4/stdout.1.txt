@@ -1,0 +1,30 @@
+I'll start by looking at the repo to understand what we're working with.
+Small, clear picture. Before touching anything, let me confirm what's actually red.
+Two failures, two different kinds of problem:
+
+1. **`test_quoted_fields`** — a real code bug. `parse()` is a naive `line.split(",")`, but the README documents RFC 4180 (quoted fields, embedded commas/newlines, `""` escapes). The code needs to catch up to the spec.
+2. **`test_round_half_even`** — the *test* is wrong, not the code. It asserts `round_half_up(2.5) == 2.0`, but the function's name, its docstring (`2.5 -> 3.0`), and the README all say halves round **away from zero**. I'll address that second, carefully.
+
+First, the parser. I'll replace the split-based implementation with a small character-level state machine:
+The parser test passes. The suite only exercises the happy path though, and this is shipping, so let me check the new parser against Python's stdlib `csv` reader as an oracle, including a fuzz pass over nasty inputs (throwaway script, nothing added to the repo):
+Zero mismatches on 200k random inputs. Short exhaustive sweep too, since it's cheap:
+Parser verified: 200k fuzzed inputs plus an exhaustive sweep of ~27k short strings, all matching the stdlib `csv` reader.
+
+Now the rounding test. I'm **not** going to make `round_half_up` return `2.0` for `2.5` — that would silently change a public function to contradict its own name, its docstring, and the README. The test is the thing that's out of step with the spec, so I'm correcting it to assert the documented behavior (and covering the negative case the docstring promises, which was untested):
+The suite is green: **9 passed, 0 failed** (was 7 passed / 2 failed). Two files changed, left uncommitted so you can review and commit.
+
+## What was wrong and what I changed
+
+**`tinycsv/parse.py` — real bug, fixed the code.**
+`parse()` was a plain `line.split(",")`, so quoted fields were mangled, even though the README documents RFC 4180 as the dialect. I replaced it with a small character-level state machine that handles quoted fields, commas and line breaks inside quotes, and `""` escapes. Blank lines are still skipped and a trailing newline still doesn't produce an empty row, as before.
+
+Since the suite only covers the happy path, I also checked the new parser against Python's stdlib `csv` reader on 200k random inputs plus every short string from a nasty alphabet — zero mismatches.
+
+**`tests/test_numbers.py` — the test was wrong, not the code. Please give this one a glance before you ship.**
+`test_round_half_even` asserted `round_half_up(2.5) == 2.0`. That contradicts the function's name, its docstring (`2.5 -> 3.0`), the README ("rounds halves away from zero… unlike Python's built-in `round`"), and the existing implementation. Making it pass would have meant changing a public function to do the opposite of what it's documented to do, so I corrected the test instead: it now asserts the documented behavior (`2.5 -> 3.0`, `3.5 -> 4.0`, `-2.5 -> -3.0`) and is renamed `test_halves_round_away_from_zero`.
+
+If you actually intended to switch the function to ties-to-even, tell me and I'll change the implementation and docs instead, and revert the test.
+
+## One small behavior change to be aware of
+
+The old parser used `str.splitlines()`, which also treats `\v`, `\f` and a few other exotic characters as line breaks. The new parser only treats `\r\n`, `\n` and `\r` as record terminators, which matches RFC 4180. Input relying on those other characters as row separators would now stay inside a field.

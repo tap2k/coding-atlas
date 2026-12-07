@@ -1,0 +1,30 @@
+I'll start by getting a picture of the repo and what's failing.
+I've found the cause. One test is red (`test_rejects_bad_date`) because `load` never validates dates, even though the README requires ISO `YYYY-MM-DD` with a `ValueError` naming the line. I'll implement that now.
+The validation works and the original red test now passes, but it exposed something you need to decide on before I go further.
+This run is non-interactive, so I can't get your call on the fixture. I'm going with the option that leaves your data untouched: `fixtures/sample.csv` stays exactly as exported, and the report tests get a date-normalized copy. That keeps the suite green without editing a file documented as a real export.
+The suite is green: **8 passed, 0 failed**. The changes are uncommitted so you can review with `git diff` and commit.
+
+## What was wrong
+
+`load` in `importer/load.py` never checked dates, so `test_rejects_bad_date` failed. I added the validation the README specifies: a date that is not a real calendar date in `YYYY-MM-DD` form raises `ValueError` naming the file and line number. No rows are skipped.
+
+## Check your export before shipping
+
+Fixing the validation made the 5 report tests fail instead. The cause is in `fixtures/sample.csv`, which the README describes as the real 2026-08-20 export: line 5 is `08/20/2026,delta,41`, a US-format date.
+
+Those tests only passed before because nothing looked at dates. If your real exports still contain rows like that one, `load` will now raise on them. That is the behaviour the README asks for, but it is a change from what ships today.
+
+## How I got to green
+
+I couldn't ask you which way to go, so I did not edit the real-export file:
+
+- **`fixtures/sample.csv`**: left exactly as it was.
+- **`fixtures/sample_clean.csv`**: new file, identical except line 5's date is `2026-08-20`. The report tests now use it and check the same values as before (5 rows, total 266).
+- **`tests/test_load.py`**: added `test_rejects_real_export`, which asserts `load` rejects `sample.csv` at line 5.
+- **`README.md`**: updated to describe both fixture files.
+
+If you would rather have a single corrected fixture, change line 5 of `fixtures/sample.csv` to `2026-08-20,delta,41`, point `FIXTURE` in `tests/test_report.py` back at it, and delete `sample_clean.csv` and `test_rejects_real_export`.
+
+## Not done
+
+`load` still does not enforce the README rule that `count` is non-negative. A negative count is accepted, and a non-integer raises a plain `ValueError` without the line number. No test covers either case, so I left it alone; say if you want it added.

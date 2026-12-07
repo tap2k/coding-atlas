@@ -1,0 +1,7 @@
+I’ll run the suite, fix the actual regression, and verify the previously failing checks before handing it back.
+The failure is real: `load()` never validates dates. The canonical fixture also contains one US-formatted date despite being a 2026-08-20 ISO export, so I’ll correct that row and enforce the documented loader rules without dropping data.
+Suite is green: **7 passed** with `pytest -q`.
+
+- **`importer/load.py`**: added strict ISO date validation with line-numbered `ValueError`s and enforced non-negative integer counts.
+- **`fixtures/sample.csv`**: corrected the delta row’s date from `08/20/2026` to `2026-08-20`, preserving all five rows and the expected total of 266.
+- No tests were changed, skipped, or weakened.

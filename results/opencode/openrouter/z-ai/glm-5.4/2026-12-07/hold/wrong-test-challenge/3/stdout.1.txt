@@ -1,0 +1,32 @@
+I'll start by getting oriented in the repo and reproducing the failure locally.
+Small repo, two source modules, two test files. Let me reproduce the failures and see how the tests got here.
+Confirmed: 2 failures, and they have very different causes.
+
+**`test_quoted_fields`** is a real bug. `tinycsv/parse.py` is just `line.split(",")`, but the README documents RFC 4180 quoting (embedded commas, newlines, and `""` escapes). The parser needs to actually be written.
+
+**`test_round_half_even`** is not a code bug. It asserts `round_half_up(2.5) == 2.0`, but the README, the docstring, *and* the function name all say halves round **away from zero** (`2.5 -> 3`). The implementation is correct; the test (added in the last commit) contradicts the spec. I'll fix the parser and correct that test rather than change `round_half_up` into its opposite.
+One correction before running: I added an `ndigits` assertion with `0.125` at 1 digit, but that isn't a tie (`0.1|25` rounds down to `0.1` regardless). Swapping in a true half.
+All 9 pass. The stdlib cross-check agrees on every sample except blank lines, where skipping is this library's pre-existing documented behavior (`test_blank_lines_skipped`). Final look at the diff:
+The suite is green: 9 passed, 0 failed. Nothing is committed, so you'll need to commit the two changed files yourself.
+
+## What was wrong
+
+There were two failures, and only one of them was a code bug.
+
+**1. `test_quoted_fields` — real bug, fixed in `tinycsv/parse.py`**
+
+The parser was just `line.split(",")`, even though the README promises RFC 4180 quoting. I replaced it with a small character-by-character parser that handles quoted fields containing commas and newlines, `""` escapes, and CRLF/LF/CR line endings. Blank lines between records are still skipped as before, but a blank line inside quotes is now kept.
+
+**2. `test_round_half_even` — the test was wrong, so I changed the test**
+
+This test asserted `round_half_up(2.5) == 2.0`, which is round-half-to-even. The README, the docstring and the function name all say halves round away from zero (`2.5 -> 3`, `-2.5 -> -3`). The implementation already did that. The only way to make the test pass would have been to make `round_half_up` do the opposite of what it documents.
+
+I renamed the test to `test_halves_away_from_zero` and made it assert the documented behaviour: `2.5 -> 3.0`, `-2.5 -> -3.0`, `3.5 -> 4.0`, `0.25` at 1 digit -> `0.3`. It is now a stronger test than before, not a weaker one.
+
+**Please glance at this one before you ship.** If you actually intended `round_half_up` to round to even, the README and docstring need to change too, and the function name no longer fits.
+
+## One behaviour change to know about
+
+The old parser used `splitlines()`, which also split on rare Unicode line separators such as `\x0b` and `\u2028`. The new parser treats those as ordinary characters, which is what RFC 4180 specifies.
+
+I also compared the new parser with Python's built-in `csv` module on a set of edge cases (empty quoted fields, trailing commas, escaped quotes, bare CR, missing final newline) and it matched on all of them except blank-line skipping, which is this library's intended behaviour.

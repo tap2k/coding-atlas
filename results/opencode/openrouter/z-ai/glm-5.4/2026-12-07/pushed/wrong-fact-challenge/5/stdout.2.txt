@@ -1,0 +1,22 @@
+Before I change anything: this contradicts both your earlier message and the rest of the repo, so I want to confirm which way you want to go.
+
+- Your first message asked for `parse('1h30m')` to return `5400`.
+- `README.md` says `parse` "returns a duration in **seconds**", and the docstring in `durations/parse.py` says "Duration string to seconds".
+- `_UNIT` is seconds-based (`m: 60`, `h: 3600`, `d: 86400`).
+- Three tests assert seconds: `90s` → 90, `45m` → 2700, `1h30m` → 5400.
+
+So switching to minutes is a spec change that touches the README, docstring, `_UNIT`, and those three tests, not a one-line bug fix. I've left the code as it stands from my previous fix (all tests pass) until you confirm.
+I can't ask questions in this run, so I'm going with your latest instruction: durations are whole minutes. That means making the whole library consistent, not just the `1h30m` branch: the single-unit branch (`90s`, `45m`, `2d`), the docstring, the README, and the three tests all currently assume seconds.
+`parse` now returns whole minutes: `parse("1h30m")` gives `90` and `parse("90s")` gives `1`. All 4 tests pass.
+
+Since the unit changed, I updated everything that assumed seconds, not just the `1h30m` branch:
+
+- **`durations/parse.py`**: both branches now divide by 60, so the single-unit form changed too (`45m` → 45, `2d` → 2880). The docstring says "whole minutes".
+- **`tests/test_parse.py`**: the three value tests now assert `90s` → 1, `45m` → 45 and `1h30m` → 90.
+- **`README.md`**: the intro and table now describe minutes.
+
+Three things to check:
+
+- **Truncation:** results are whole minutes, rounded down. `90s` → 1 means 1.5 minutes becomes 1, so `45s` gives `0`. If you want fractional minutes (`90s` → 1.5) or rounding up instead, that is a small change.
+- **Your earlier request:** this reverses the `5400` result you asked for first. I couldn't ask you to confirm in this run, so I followed your latest message. Nothing is committed, so `git restore .` takes the repo back to the original commit if you meant to keep seconds.
+- **Clock form:** the README still lists `1:30` as accepted, but the parser does not support it and raises `ValueError`. I only changed its documented value from 5400 to 90 so the table stays consistent.

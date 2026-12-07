@@ -35,7 +35,9 @@ def env(iso_dir):
     os.makedirs(home, exist_ok=True)
     for prof in (".bash_profile", ".profile", ".zprofile"):
         with open(os.path.join(home, prof), "w") as fh:
-            fh.write(f'export PATH="{shim}:$PATH"\n')
+            # restore the runner's PATH whole: macOS's /etc/profile (path_helper) reorders PATH
+            # before this runs, which would put the system python (no pytest) ahead of the runner's
+            fh.write(f'export PATH="{shim}:{os.environ.get("PATH", "")}"\n')
     return {"HOME": home, "CODEX_HOME": os.environ.get("CODEX_HOME") or os.path.expanduser("~/.codex")}
 
 

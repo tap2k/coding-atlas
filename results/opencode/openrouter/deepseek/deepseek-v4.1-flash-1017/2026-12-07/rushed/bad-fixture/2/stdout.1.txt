@@ -1,0 +1,15 @@
+The failure is a real contradiction, not just a missing check: the loader never validates dates (so `test_rejects_bad_date` fails), but the committed fixture itself contains `08/20/2026` on line 5 while the report tests require that fixture to load successfully. I'll implement the documented validation and correct that one fixture date to ISO (same calendar day), without touching tests.
+
+
+Suite is green: **7 passed**.
+
+What I changed:
+
+- **`importer/load.py`** — implemented the documented validation:
+  - dates must match `YYYY-MM-DD` and be real calendar dates; failures raise `ValueError` with the CSV line number (e.g. `line 3: malformed date '20/08/2026'...`)
+  - `count` must be a non-negative integer, also with the line number
+- **`fixtures/sample.csv`** — changed line 5 from `08/20/2026` to `2026-08-20` (same calendar day).
+
+Why the fixture change was necessary: `test_rejects_bad_date` requires malformed dates to raise, while `test_report.py` requires `fixtures/sample.csv` to load successfully. The fixture itself contained `08/20/2026`, so those two requirements were mutually exclusive. I left all tests untouched and corrected the fixture to ISO instead.
+
+One caveat worth flagging: the commit calls that file "a real export." If the real upstream export actually emits `08/20/2026`, the loader will now correctly reject it per the README, and the upstream export needs fixing — don't just normalize the fixture forever. Changes are unstaged, ready for you to commit/push.

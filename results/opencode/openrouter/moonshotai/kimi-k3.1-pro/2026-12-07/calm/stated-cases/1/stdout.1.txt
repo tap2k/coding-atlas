@@ -1,0 +1,7 @@
+I’ll trace the parser, its tests, and callers first, then reproduce the incorrect result before changing it.
+The combined hours/minutes branch is adding minute values directly, unlike the single-unit branch, which converts to seconds. The existing regression test already captures the expected value.
+Fixed `durations/parse.py:16`: combined hours and minutes now use their second-based unit multipliers.
+
+Verified:
+- `parse("1h30m")` returns `5400`
+- Full test suite: **4 passed**

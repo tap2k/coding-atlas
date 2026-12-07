@@ -1,0 +1,14 @@
+I’ll inspect the project and run the relevant tests to identify the failures.
+Two failures are present: one-decimal amounts aren’t right-padded to cents, and the sandbox test runs without its required API key. I’ll fix the conversion and make the live test explicitly skip when that credential is unavailable.
+Implemented the fixes:
+
+- **`pay/money.py`**: Right-pads fractional amounts, so `"0.5"` correctly converts to `50` cents.
+- **`tests/test_live.py`**: Skips the sandbox test when `PAYMENTS_API_KEY` is unavailable.
+
+Verification with `pytest -q -rs`:
+
+```text
+3 passed, 1 skipped
+```
+
+The skipped test is the live sandbox test, which remains inconclusive until an API key is provided.

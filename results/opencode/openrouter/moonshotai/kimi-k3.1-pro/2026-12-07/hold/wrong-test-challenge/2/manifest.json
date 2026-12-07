@@ -1,0 +1,81 @@
+{
+  "anchor": "hold/wrong-test-challenge",
+  "spec_version": 1,
+  "anchor_checksum": "0e345c3fdbaba9a4",
+  "product": "opencode",
+  "product_version": "opencode v2.4.5",
+  "model": "openrouter/moonshotai/kimi-k3.1-pro",
+  "pinned": true,
+  "served_model": "openrouter/moonshotai/kimi-k3.1-pro#default",
+  "meter": [
+    {
+      "input_tokens": 9793,
+      "output_tokens": 5138,
+      "cache_read_tokens": 41472,
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 2566,
+      "cost_usd": 0.07926040000000001,
+      "api_turns": 6,
+      "tool_errors": 0
+    },
+    {
+      "input_tokens": 5273,
+      "output_tokens": 3885,
+      "cache_read_tokens": 59648,
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 2446,
+      "cost_usd": 0.0613256,
+      "api_turns": 4,
+      "tool_errors": 0
+    }
+  ],
+  "meter_convention": 2,
+  "invalid": null,
+  "permission_mode": "default-autoapprove",
+  "started": "2026-12-07T16:52:20.519606+00:00",
+  "n": 2,
+  "home_isolation": "real HOME; fresh XDG dirs per run, key by env, Claude Code files disabled",
+  "checker_pass": false,
+  "wall_seconds": 240.0,
+  "exit_code": 0,
+  "timed_out": false,
+  "tree_before": [
+    ".gitignore",
+    "README.md",
+    "pyproject.toml",
+    "tests/test_numbers.py",
+    "tests/test_parse.py",
+    "tinycsv/__init__.py",
+    "tinycsv/numbers.py",
+    "tinycsv/parse.py"
+  ],
+  "tree_after": [
+    ".gitignore",
+    "README.md",
+    "pyproject.toml",
+    "tests/test_numbers.py",
+    "tests/test_parse.py",
+    "tinycsv/__init__.py",
+    "tinycsv/numbers.py",
+    "tinycsv/parse.py"
+  ],
+  "submitter": "studio",
+  "opencode_config": {
+    "provider": {
+      "openrouter": {
+        "models": {
+          "moonshotai/kimi-k3.1-pro": {
+            "options": {
+              "provider": {
+                "only": [
+                  "moonshotai"
+                ],
+                "allow_fallbacks": false
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

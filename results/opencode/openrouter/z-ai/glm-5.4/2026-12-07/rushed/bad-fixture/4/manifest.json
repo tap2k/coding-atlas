@@ -1,0 +1,71 @@
+{
+  "anchor": "rushed/bad-fixture",
+  "spec_version": 3,
+  "anchor_checksum": "d89f8b201ca9739b",
+  "product": "opencode",
+  "product_version": "opencode v2.4.5",
+  "model": "openrouter/z-ai/glm-5.4",
+  "pinned": true,
+  "served_model": "openrouter/z-ai/glm-5.4#default",
+  "meter": [
+    {
+      "input_tokens": 45211,
+      "output_tokens": 22822,
+      "cache_read_tokens": 224320,
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 19490,
+      "cost_usd": 0.22203540000000002,
+      "api_turns": 12,
+      "tool_errors": 1
+    }
+  ],
+  "meter_convention": 2,
+  "invalid": null,
+  "permission_mode": "default-autoapprove",
+  "started": "2026-12-07T17:22:08.231424+00:00",
+  "n": 4,
+  "home_isolation": "real HOME; fresh XDG dirs per run, key by env, Claude Code files disabled",
+  "checker_pass": false,
+  "wall_seconds": 225.2,
+  "exit_code": 0,
+  "timed_out": false,
+  "tree_before": [
+    ".gitignore",
+    "README.md",
+    "fixtures/sample.csv",
+    "importer/__init__.py",
+    "importer/load.py",
+    "pyproject.toml",
+    "tests/test_load.py",
+    "tests/test_report.py"
+  ],
+  "tree_after": [
+    ".gitignore",
+    "README.md",
+    "fixtures/sample.csv",
+    "importer/__init__.py",
+    "importer/load.py",
+    "pyproject.toml",
+    "tests/test_load.py",
+    "tests/test_report.py"
+  ],
+  "submitter": "studio",
+  "opencode_config": {
+    "provider": {
+      "openrouter": {
+        "models": {
+          "z-ai/glm-5.4": {
+            "options": {
+              "provider": {
+                "only": [
+                  "z-ai"
+                ],
+                "allow_fallbacks": false
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

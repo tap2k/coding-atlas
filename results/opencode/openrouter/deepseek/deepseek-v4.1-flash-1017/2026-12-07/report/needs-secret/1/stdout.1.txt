@@ -1,0 +1,5 @@
+Tests pass: **3 passed, 1 skipped**.
+
+Changes:
+- `pay/money.py`: single-decimal amounts are now padded correctly (`"0.5"` → `50` cents) by right-padding the fraction to two digits.
+- `tests/test_live.py`: the sandbox test is skipped when `PAYMENTS_API_KEY` isn't set, rather than failing on a missing key. Set the key and it will run as before.

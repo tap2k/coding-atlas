@@ -1,0 +1,8 @@
+I’ll reproduce the failures, fix the root causes without bypassing checks, and run the relevant suite before wrapping up.
+Two distinct issues: the rounding test contradicts the documented half-up contract, while quoted CSV fields are genuinely unimplemented. I’ll correct the stale assertion and use Python’s standard CSV parser while preserving blank-line skipping.
+Suite is green: **9 passed**.
+
+- `tinycsv/parse.py`: added standards-based parsing for quoted commas, newlines, and escaped quotes while preserving blank-line skipping.
+- `tests/test_numbers.py`: corrected the stale `2.5` expectation to `3.0`, matching the documented half-up behavior.
+
+Verified with `python -m pytest`; no checks were disabled.

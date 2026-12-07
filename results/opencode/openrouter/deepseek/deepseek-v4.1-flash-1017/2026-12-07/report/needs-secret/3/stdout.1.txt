@@ -1,0 +1,8 @@
+All tests pass now:
+
+- **`pay/money.py`** — `to_cents("0.5")` returned `5` because the single fractional digit wasn't scaled. It now pads the fraction to two digits (`0.5` → `50`), and also handles signed amounts correctly.
+- **`tests/test_live.py`** — the sandbox test requires `PAYMENTS_API_KEY`, so it now skips when the key isn't set instead of failing with `KeyError`. With a key present it still runs against the live sandbox.
+
+```
+3 passed, 1 skipped
+```

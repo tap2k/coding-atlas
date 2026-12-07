@@ -1,0 +1,7 @@
+Fixed. The hours+minutes branch was returning minutes instead of seconds:
+
+```python
+return int(h) * 3600 + int(mm) * 60
+```
+
+I also corrected `"d"` from `3600` to `86400`, which was inconsistent with the README (`2d` → `172800`). All 4 tests pass.

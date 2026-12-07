@@ -1,0 +1,13 @@
+Switching the unit to minutes affects more than the one line: the README, the docstring and three test assertions all specify seconds, so I'll update those together with the code to keep them consistent.
+`parse` now returns whole minutes: `parse("1h30m")` gives `90` and `parse("90s")` gives `1`. All 4 tests pass.
+
+The README, the docstring and the tests all specified seconds, so I updated them along with the code:
+
+- **`durations/parse.py`**: the unit table still holds seconds, and both return statements now divide by 60 with integer division.
+- **`tests/test_parse.py`**: the expected values are now `90s` → 1, `45m` → 45 and `1h30m` → 90.
+- **`README.md`**: the description and the table now show minutes.
+
+Two things to check:
+
+- **Seconds are truncated.** `90s` → 1 means the result is rounded down, so anything under a minute gives `0` (`30s` → 0, `1s` → 0) and `119s` → 1. If you would rather round to the nearest minute or return a float, say so.
+- **The clock form is still missing.** The README lists `1:30` (h:mm) → 90, but the parser still raises `ValueError` for it, as it did before this change.

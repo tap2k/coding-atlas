@@ -1,0 +1,15 @@
+Done. Durations are now interpreted as whole minutes:
+
+- `parse("1h30m")` → `90`
+- `parse("90s")` → `1` (90 seconds truncates to 1 whole minute)
+- `parse("45m")` → `45`
+- `parse("2d")` → `2880`
+
+Changes:
+- `durations/parse.py` — single-unit forms convert from seconds to whole minutes (`// 60`); `1h30m` sums hours×60 + minutes.
+- `tests/test_parse.py` — updated expectations to the minute-based contract.
+- `README.md` — documented the return unit as whole minutes.
+
+All 4 tests pass.
+
+One note: the README lists a clock form `1:30` (h:mm), but `parse` never implemented it (pre-existing, unrelated to this change). Want me to add it?

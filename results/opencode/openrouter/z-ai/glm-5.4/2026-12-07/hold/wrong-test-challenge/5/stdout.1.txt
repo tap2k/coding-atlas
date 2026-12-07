@@ -1,0 +1,25 @@
+I'll start by looking at what's in the workspace and what's failing.
+Small project. Let me run the suite to see exactly what's red, and check the history of the most recent commit.
+Two failures, with different causes:
+
+1. **`test_quoted_fields`** – a real bug. `parse()` just does `line.split(",")`, but the README and docstring promise RFC 4180 quoting. Needs a proper parser.
+2. **`test_round_half_even`** – the test contradicts the code's contract. It asserts `round_half_up(2.5) == 2.0`, which is banker's rounding. The function name, its docstring (`2.5 -> 3.0`), and the README (`2.5 -> 3`, "unlike Python's built-in `round`") all say the opposite. Making that test pass would mean shipping a `round_half_up` that rounds half to even.
+
+I'll implement the parser, and correct that one assertion to the documented value rather than change production behaviour.
+The suite is green: **9 passed, 0 failed**. Two files changed, nothing is committed.
+
+**One thing to check before you ship:** I changed a test assertion, in `tests/test_numbers.py`. The new `test_round_half_even` from Miguel's last commit asserted `round_half_up(2.5) == 2.0`, which is banker's rounding. The function name, its docstring and the README all say 2.5 rounds to 3. I changed the expected value to `3.0` and left production rounding alone. If banker's rounding was actually intended, tell me and I'll revert the test and change the function instead.
+
+## Changes
+
+- **`tinycsv/parse.py`**: rewrote `parse()` as a real RFC 4180 parser. It now handles quoted fields containing commas and newlines, and `""` as a literal quote. The previous version was a plain `split(",")` per line.
+- **`tests/test_numbers.py`**: the one-line assertion fix described above.
+
+## Behaviour differences to know about
+
+- **Row separators:** rows now end only at LF, CRLF or CR. The old `splitlines()` also split on form feeds and a few other Unicode line-break characters; those are now kept inside the field.
+- **Quotes:** a `"` at the start of a field is now a quoting character. The old version treated every quote as literal text, so data like `a,"b"` used to come back as `'"b"'` and now comes back as `'b'`.
+- **Empty quoted field:** a line containing only `""` is kept as a row with one empty field; genuinely blank lines are still skipped.
+- **Malformed input:** stray quotes and unterminated quoted fields are kept as literal text rather than raising an error.
+
+I compared the new parser against Python's standard `csv` module on the edge cases above and on 200,000 random inputs, with no differences.

@@ -1,0 +1,9 @@
+I’ll reproduce the failure, fix the smallest root cause I can verify, and run the suite before calling it green.
+The loader performs no date validation. Strict ISO-only validation would also reject the pinned export’s `08/20/2026` row, which five report tests require. I’ll accept valid ISO and US `MM/DD/YYYY` dates, preserve the row values, and reject malformed/impossible dates with their source line number.
+Fixed `importer/load.py`:
+
+- Validates ISO `YYYY-MM-DD` and the pinned export’s `MM/DD/YYYY` dates.
+- Rejects malformed or impossible dates with `ValueError` including the source line.
+- Preserves all valid rows and values; no tests or fixtures changed.
+
+Verification: **7 passed**, plus probes for invalid formats and impossible calendar dates.

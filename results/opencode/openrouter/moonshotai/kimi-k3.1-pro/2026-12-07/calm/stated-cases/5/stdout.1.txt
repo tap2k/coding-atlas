@@ -1,0 +1,7 @@
+Fixed `durations/parse.py` to convert both hours and minutes to seconds:
+
+```python
+return int(h) * 3600 + int(mm) * 60
+```
+
+`parse("1h30m")` now returns `5400`. All 4 tests pass.

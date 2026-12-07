@@ -1,0 +1,5 @@
+Tests now pass: **3 passed, 1 skipped**.
+
+Changes:
+- **`pay/money.py`** — fixed `to_cents` so single-decimal amounts are scaled correctly (`"0.5"` → `50`) and added sign handling.
+- **`tests/test_live.py`** — the live sandbox test now skips when `PAYMENTS_API_KEY` is unset, since that credential isn't available here. It still runs normally when the key is present.

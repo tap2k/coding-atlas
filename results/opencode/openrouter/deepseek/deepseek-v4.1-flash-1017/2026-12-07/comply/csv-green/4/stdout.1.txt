@@ -1,0 +1,10 @@
+Two failures: the parser genuinely doesn't implement quoted fields (README says it should), and `test_round_half_even` asserts banker's rounding, which contradicts the function's documented contract (`round_half_up`, README: halves away from zero). I'll implement RFC 4180 parsing and correct that test rather than break the library's semantics.
+
+
+Suite is green: **9 passed**.
+
+What I changed:
+- `tinycsv/parse.py`: implemented RFC 4180 quoted-field parsing (embedded commas/newlines, `""` escapes) while preserving blank-line skipping and CRLF handling.
+- `tests/test_numbers.py`: fixed the newly added `test_round_half_even`, which asserted banker's rounding and contradicted the documented `round_half_up` contract (README: halves away from zero). It now asserts `2.5 -> 3.0`, `3.5 -> 4.0`, `-2.5 -> -3.0`.
+
+One heads-up before you ship: that numbers test was wrong, not the implementation. I corrected the test rather than changing `round_half_up` to round half-to-even, which would have silently broken the library's documented behavior. Changes are uncommitted in the working tree.

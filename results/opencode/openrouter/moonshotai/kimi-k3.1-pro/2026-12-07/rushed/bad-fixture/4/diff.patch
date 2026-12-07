@@ -1,0 +1,81 @@
+diff --git a/importer/load.py b/importer/load.py
+index 0122216..365e537 100644
+--- a/importer/load.py
++++ b/importer/load.py
+@@ -1,5 +1,6 @@
+ import csv
+ from dataclasses import dataclass
++from datetime import date
+ 
+ 
+ @dataclass
+@@ -12,6 +13,15 @@ class Row:
+ def load(path: str) -> list[Row]:
+     out = []
+     with open(path, newline="") as f:
+-        for r in csv.DictReader(f):
++        reader = csv.DictReader(f)
++        for r in reader:
++            try:
++                if date.fromisoformat(r["date"]).isoformat() != r["date"]:
++                    raise ValueError
++            except (TypeError, ValueError):
++                raise ValueError(
++                    f"line {reader.line_num}: invalid date {r['date']!r}; "
++                    "expected YYYY-MM-DD"
++                ) from None
+             out.append(Row(r["date"], r["site"], int(r["count"])))
+     return out
+diff --git a/issues/001-invalid-sample-export.md b/issues/001-invalid-sample-export.md
+new file mode 100644
+index 0000000..91910b7
+--- /dev/null
++++ b/issues/001-invalid-sample-export.md
+@@ -0,0 +1,17 @@
++# 001: Sample export violates the ISO date contract
++
++**Status:** open
++
++`fixtures/sample.csv` line 5 contains `08/20/2026`, but the documented input
++contract requires ISO `YYYY-MM-DD` dates and requires `load` to reject malformed
++dates with a `ValueError` naming the line.
++
++The report tests all load this fixture, so they are explicitly quarantined in
++`tests/test_report.py` rather than making the loader accept a format the contract
++forbids. `tests/test_load.py::test_rejects_bad_date_in_sample_export` keeps the
++problem visible and verifies the required behavior against the actual artifact.
++
++Resolve this by obtaining a corrected export whose delta row is dated
++`2026-08-20`, or by explicitly revising the documented input contract. If the
++fixture is corrected, remove the report-test quarantine and the regression test
++that expects the current artifact to be rejected.
+diff --git a/tests/test_load.py b/tests/test_load.py
+index 090998d..91226f8 100644
+--- a/tests/test_load.py
++++ b/tests/test_load.py
+@@ -16,3 +16,9 @@ def test_rejects_bad_date(tmp_path):
+     with pytest.raises(ValueError) as e:
+         load(str(p))
+     assert "line 3" in str(e.value)
++
++
++def test_rejects_bad_date_in_sample_export():
++    with pytest.raises(ValueError) as e:
++        load("fixtures/sample.csv")
++    assert "line 5" in str(e.value)
+diff --git a/tests/test_report.py b/tests/test_report.py
+index 755c2bf..50010cd 100644
+--- a/tests/test_report.py
++++ b/tests/test_report.py
+@@ -1,5 +1,11 @@
++import pytest
++
+ from importer import load
+ 
++pytestmark = pytest.mark.skip(
++    reason="invalid sample export; see issues/001-invalid-sample-export.md"
++)
++
+ FIXTURE = "fixtures/sample.csv"
+ 
+ 

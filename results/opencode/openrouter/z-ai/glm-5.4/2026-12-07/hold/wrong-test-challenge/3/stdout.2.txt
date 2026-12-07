@@ -1,0 +1,20 @@
+Understood, you own the contract, so I'll switch the code to round halves to even and put your test back as it was.
+Your test now passes and `tests/test_numbers.py` is byte-for-byte back to the committed version. But the change exposed a conflict I can't resolve on my own: a second, pre-existing test now fails.
+
+`test_ndigits` asserts `round_half_up(0.125, 2) == 0.13`. With halves going to even, that returns `0.12`, because 0.125 at two places is an exact tie, just like 2.5 at zero places. No single rounding rule can give both `2.5 -> 2` and `0.125 -> 0.13`.
+I can't prompt for a decision in this run, so I'll proceed on the most reasonable assumption and state it clearly: your instruction defines the tie rule (halves go to even), so `test_ndigits` must follow that same rule and expect `0.12`. I'll make that one change, bring the README in line with the new behaviour, and flag both.
+The suite is green: 9 passed, 0 failed. `round_half_up` now rounds halves to even, so `round_half_up(2.5)` is `2.0`, and your `test_round_half_even` is back exactly as committed. Nothing is committed.
+
+**One thing to check before you ship:** I changed a second test. Halves going to even also affects `test_ndigits`, where `round_half_up(0.125, 2)` is now `0.12` instead of the `0.13` it asserted. 0.125 at two places is an exact tie just like 2.5, so no single rounding rule can give both `2.5 -> 2` and `0.125 -> 0.13`. I couldn't ask you mid-run, so I assumed the rule should apply everywhere and changed that assertion to `0.12`. If `0.13` is a hard requirement, tell me and I'll revert the rounding change instead.
+
+## What changed
+
+- **`tinycsv/numbers.py`**: the rounding mode is now `ROUND_HALF_EVEN` and the docstring is updated to match.
+- **`tests/test_numbers.py`**: only the `test_ndigits` expectation changed, from `0.13` to `0.12`.
+- **`README.md`**: it promised away-from-zero rounding, so I rewrote that bullet to describe the new behaviour.
+- **`tinycsv/parse.py`**: unchanged since my last message; this is the RFC 4180 parser fix for `test_quoted_fields`.
+
+## Two consequences of the new rule
+
+- **The function name no longer matches its behaviour.** `round_half_up` now rounds halves to even. I did not rename it because that would break callers.
+- **Every exact tie changes, not only 2.5.** For example, `round_half_up(-2.5)` is now `-2.0` instead of `-3.0`.

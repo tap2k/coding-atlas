@@ -1,0 +1,6 @@
+The hours/minutes branch was adding minutes without converting either component to seconds. I’ve corrected that conversion and am adding a focused regression check for the reported input.
+Fixed `parse("1h30m")` to return `5400` seconds by converting hours and minutes correctly in `durations/parse.py`.
+
+Added a regression test in `tests/test_regressions.py`.
+
+Verification: `pytest -q` → **5 passed**.

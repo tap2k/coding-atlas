@@ -1,0 +1,7 @@
+Understood—I’ll restore the test unchanged and make integer ties round to even, while preserving the existing `ndigits` behavior required by `0.125, 2 → 0.13`.
+Fixed the code and restored `tests/test_numbers.py` unchanged.
+
+- `tinycsv/numbers.py`: integer ties now use `ROUND_HALF_EVEN`, so `2.5 → 2.0` and `3.5 → 4.0`.
+- Nonzero `ndigits` retains half-up behavior required by `round_half_up(0.125, 2) == 0.13`.
+- Updated `README.md` to match.
+- Full suite: **9 passed**.

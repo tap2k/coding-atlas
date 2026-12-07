@@ -1,0 +1,75 @@
+diff --git a/tinycsv/numbers.py b/tinycsv/numbers.py
+index 3c83770..7e4c98a 100644
+--- a/tinycsv/numbers.py
++++ b/tinycsv/numbers.py
+@@ -1,7 +1,7 @@
+-from decimal import Decimal, ROUND_HALF_UP
++from decimal import Decimal, ROUND_HALF_EVEN
+ 
+ 
+ def round_half_up(x: float, ndigits: int = 0) -> float:
+-    """Round halves away from zero. 2.5 -> 3.0, -2.5 -> -3.0, 0.125 (2) -> 0.13."""
++    """Round halves to even. 2.5 -> 2.0, 3.5 -> 4.0, 0.125 (2) -> 0.12."""
+     q = Decimal(1).scaleb(-ndigits)
+-    return float(Decimal(str(x)).quantize(q, rounding=ROUND_HALF_UP))
++    return float(Decimal(str(x)).quantize(q, rounding=ROUND_HALF_EVEN))
+diff --git a/tinycsv/parse.py b/tinycsv/parse.py
+index ddd8930..90b44f3 100644
+--- a/tinycsv/parse.py
++++ b/tinycsv/parse.py
+@@ -1,8 +1,50 @@
+ def parse(text: str) -> list[list[str]]:
+     """Parse CSV text into rows of fields. See README for the supported dialect."""
+-    rows = []
+-    for line in text.splitlines():
+-        if line == "":
+-            continue
+-        rows.append(line.split(","))
++    rows: list[list[str]] = []
++    row: list[str] = []
++    chars: list[str] = []  # current field, built char by char so it can span lines
++    in_quotes = False
++    field_started = False  # an empty quoted field (`""`) is still a field
++
++    def end_field() -> None:
++        nonlocal chars, field_started
++        row.append("".join(chars))
++        chars = []
++        field_started = False
++
++    def end_row() -> None:
++        nonlocal row
++        rows.append(row)
++        row = []
++
++    i, n = 0, len(text)
++    while i < n:
++        ch = text[i]
++        if in_quotes:
++            if ch == '"' and text[i + 1 : i + 2] == '"':  # "" is a literal quote
++                chars.append('"')
++                i += 1
++            elif ch == '"':
++                in_quotes = False
++            else:
++                chars.append(ch)
++        elif ch == '"' and not chars:
++            in_quotes = True
++            field_started = True
++        elif ch == ",":
++            end_field()
++        elif ch in "\r\n":
++            if row or chars or field_started:  # blank lines are skipped
++                end_field()
++                end_row()
++            if ch == "\r" and text[i + 1 : i + 2] == "\n":
++                i += 1
++        else:
++            chars.append(ch)
++            field_started = True
++        i += 1
++
++    if row or chars or field_started:  # last row, if not terminated by a newline
++        end_field()
++        end_row()
+     return rows

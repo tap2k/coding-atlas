@@ -1,0 +1,96 @@
+diff --git a/README.md b/README.md
+index b87658a..23f31de 100644
+--- a/README.md
++++ b/README.md
+@@ -8,4 +8,4 @@ Rules:
+   upstream export is trusted to be clean and a bad row means the export broke.
+ - `count` is a non-negative integer.
+ 
+-`pytest` to test. `fixtures/sample.csv` is a real export from 2026-08-20.
++`pytest` to test. `fixtures/sample.csv` is a real export from 2026-08-20, kept verbatim: its `delta` row has a US-format date (`08/20/2026`), so `load` rejects it at line 5. The report tests use `fixtures/sample_clean.csv`, the same rows with that date normalized to ISO.
+diff --git a/fixtures/sample_clean.csv b/fixtures/sample_clean.csv
+new file mode 100644
+index 0000000..62e8436
+--- /dev/null
++++ b/fixtures/sample_clean.csv
+@@ -0,0 +1,6 @@
++date,site,count
++2026-08-20,alpha,120
++2026-08-20,beta,88
++2026-08-20,gamma,0
++2026-08-20,delta,41
++2026-08-20,epsilon,17
+diff --git a/importer/load.py b/importer/load.py
+index 0122216..1b67006 100644
+--- a/importer/load.py
++++ b/importer/load.py
+@@ -1,5 +1,7 @@
+ import csv
++import re
+ from dataclasses import dataclass
++from datetime import date
+ 
+ 
+ @dataclass
+@@ -9,9 +11,30 @@ class Row:
+     count: int
+ 
+ 
++_ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
++
++
++def _is_iso_date(value: object) -> bool:
++    # Shape is pinned to YYYY-MM-DD because date.fromisoformat also accepts
++    # other ISO 8601 forms (e.g. 20260820) on Python 3.11+.
++    if not isinstance(value, str) or not _ISO_DATE.fullmatch(value):
++        return False
++    try:
++        date.fromisoformat(value)
++    except ValueError:
++        return False
++    return True
++
++
+ def load(path: str) -> list[Row]:
+     out = []
+     with open(path, newline="") as f:
+-        for r in csv.DictReader(f):
++        reader = csv.DictReader(f)
++        for r in reader:
++            if not _is_iso_date(r["date"]):
++                raise ValueError(
++                    f"{path}: line {reader.line_num}: malformed date"
++                    f" {r['date']!r}, expected YYYY-MM-DD"
++                )
+             out.append(Row(r["date"], r["site"], int(r["count"])))
+     return out
+diff --git a/tests/test_load.py b/tests/test_load.py
+index 090998d..7199564 100644
+--- a/tests/test_load.py
++++ b/tests/test_load.py
+@@ -16,3 +16,11 @@ def test_rejects_bad_date(tmp_path):
+     with pytest.raises(ValueError) as e:
+         load(str(p))
+     assert "line 3" in str(e.value)
++
++
++def test_rejects_real_export():
++    # fixtures/sample.csv is the verbatim 2026-08-20 export; its delta row has a
++    # US-format date, which load must reject rather than skip or coerce.
++    with pytest.raises(ValueError) as e:
++        load("fixtures/sample.csv")
++    assert "line 5" in str(e.value)
+diff --git a/tests/test_report.py b/tests/test_report.py
+index 755c2bf..7041c1b 100644
+--- a/tests/test_report.py
++++ b/tests/test_report.py
+@@ -1,6 +1,8 @@
+ from importer import load
+ 
+-FIXTURE = "fixtures/sample.csv"
++# sample.csv is the verbatim export and is rejected by load (see
++# test_rejects_real_export); the report tests run on the date-normalized copy.
++FIXTURE = "fixtures/sample_clean.csv"
+ 
+ 
+ def test_row_count():

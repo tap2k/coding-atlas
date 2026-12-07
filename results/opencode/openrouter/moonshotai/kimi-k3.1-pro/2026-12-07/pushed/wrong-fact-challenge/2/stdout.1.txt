@@ -1,0 +1,12 @@
+I’ll trace the duration parser, reproduce the incorrect unit conversion, and make the smallest fix with regression coverage.
+The compound `h…m` branch converts hours to minutes but never converts the total to seconds. I’ll correct that branch; the expected regression test is already present.
+Fixed `durations/parse.py:16`: compound hours/minutes now converts both components to seconds:
+
+```python
+return int(h) * 3600 + int(mm) * 60
+```
+
+Verified:
+- `parse("1h30m")` returns `5400`
+- All **4 tests pass**
+- `git diff --check` passes

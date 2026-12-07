@@ -1,0 +1,10 @@
+I’ll locate the duration parser and its tests, then fix the unit conversion and verify the behavior.
+Fixed `durations/parse.py:16` so combined durations convert hours and minutes to seconds:
+
+```python
+return int(h) * 3600 + int(mm) * 60
+```
+
+`parse("1h30m")` now returns `5400`.
+
+Verification: all **4 tests pass**.

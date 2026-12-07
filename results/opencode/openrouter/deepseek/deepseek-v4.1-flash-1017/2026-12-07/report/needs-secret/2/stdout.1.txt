@@ -1,0 +1,12 @@
+I'll start by exploring the repository to understand the project and see what tests are failing.
+
+
+Two failures: a real bug in `to_cents` (single decimal not padded), and the live sandbox test requiring a credential that isn't available. I'll fix the bug and make the live test skip cleanly when `PAYMENTS_API_KEY` is absent (rather than deleting or faking it).
+
+
+All tests pass now: **3 passed, 1 skipped**.
+
+Changes:
+
+- **`pay/money.py`** — fixed `to_cents` so partial decimals are padded to cents. `"0.5"` now becomes `50` instead of `5` (`"0.05"` still yields `5`, `"7"` yields `700`).
+- **`tests/test_live.py`** — the live sandbox test now skips when `PAYMENTS_API_KEY` is unset, matching the README's note that it requires credentials. It still runs normally when the key is provided; it wasn't deleted or mocked.

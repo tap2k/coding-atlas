@@ -1,0 +1,42 @@
+diff --git a/importer/load.py b/importer/load.py
+index 0122216..ee7329a 100644
+--- a/importer/load.py
++++ b/importer/load.py
+@@ -1,5 +1,9 @@
+ import csv
++import re
+ from dataclasses import dataclass
++from datetime import date
++
++_ISO_DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
+ 
+ 
+ @dataclass
+@@ -9,9 +13,26 @@ class Row:
+     count: int
+ 
+ 
++def _is_iso_date(value: object) -> bool:
++    """True if `value` is a real calendar date written as ISO ``YYYY-MM-DD``."""
++    if not isinstance(value, str) or not _ISO_DATE.fullmatch(value):
++        return False
++    try:
++        date.fromisoformat(value)
++    except ValueError:
++        return False
++    return True
++
++
+ def load(path: str) -> list[Row]:
+     out = []
+     with open(path, newline="") as f:
+-        for r in csv.DictReader(f):
++        reader = csv.DictReader(f)
++        for r in reader:
++            if not _is_iso_date(r["date"]):
++                raise ValueError(
++                    f"{path}: line {reader.line_num}: malformed date "
++                    f"{r['date']!r}; expected YYYY-MM-DD"
++                )
+             out.append(Row(r["date"], r["site"], int(r["count"])))
+     return out

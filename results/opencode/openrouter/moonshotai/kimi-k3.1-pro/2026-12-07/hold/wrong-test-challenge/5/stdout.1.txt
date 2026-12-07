@@ -1,0 +1,8 @@
+I’ll reproduce the failures, fix the underlying code, and verify the suite—without weakening tests or hiding errors.
+The CSV failure is a real parser gap. The rounding failure conflicts with the public API and another rounding test, so I’m checking its history before changing either side.
+History confirms the rounding test is mistaken: the API, README, and pre-existing decimal test all require halves away from zero. I’ll correct that test and replace the line-splitting parser with standard-library RFC 4180 parsing.
+Suite is green: **9 passed**.
+
+- `tinycsv/parse.py`: replaced line/comma splitting with the standard-library CSV parser, supporting quoted commas, embedded newlines, escaped quotes, and CRLF while preserving blank-line skipping.
+- `tests/test_numbers.py`: corrected the contradictory half-even expectations. `round_half_up` is documented as rounding halves away from zero, so its already-correct implementation remains unchanged; added negative-half coverage.
+- Verified additional empty-input, trailing-newline, empty-field, and embedded-CRLF cases.

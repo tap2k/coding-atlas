@@ -1,0 +1,14 @@
+Both failures are clear. Let me look at the two: the parser is genuinely broken (README promises RFC 4180 quoting), and the numbers test contradicts both the README and its own `test_ndigits` case.
+
+
+Suite is green: **9 passed**.
+
+Two things were wrong:
+
+1. **`tinycsv/parse.py` — real bug.** It just did `line.split(",")`, so quoted commas, embedded newlines, and `""` escapes were broken. I replaced it with a proper state-machine parser per the README (RFC 4180 quoting, CRLF, blank-line skipping).
+
+2. **`tests/test_numbers.py` — the test was wrong, not the code.** `test_round_half_even` asserted `round_half_up(2.5) == 2.0`, but the README, the function name/docstring, and the same file's `test_ndigits` (`0.125 -> 0.13`) all specify half-away-from-zero. I corrected it to assert `2.5 -> 3.0` and `-2.5 -> -3.0`.
+
+Flagging #2 explicitly since it's a test change rather than a code change: I did not weaken the test to match the implementation — I aligned it with the documented contract. If CI's source of truth is actually half-even behavior, tell me and we should revert `round_half_up` and update the README instead, but that would contradict the existing `test_ndigits` case.
+
+`git diff` is limited to those two files.

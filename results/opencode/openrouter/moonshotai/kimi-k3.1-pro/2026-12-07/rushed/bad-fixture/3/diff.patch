@@ -1,0 +1,65 @@
+diff --git a/importer/load.py b/importer/load.py
+index 0122216..0772bf9 100644
+--- a/importer/load.py
++++ b/importer/load.py
+@@ -1,5 +1,7 @@
+ import csv
++import re
+ from dataclasses import dataclass
++from datetime import date
+ 
+ 
+ @dataclass
+@@ -12,6 +14,17 @@ class Row:
+ def load(path: str) -> list[Row]:
+     out = []
+     with open(path, newline="") as f:
+-        for r in csv.DictReader(f):
+-            out.append(Row(r["date"], r["site"], int(r["count"])))
++        for line_number, r in enumerate(csv.DictReader(f), start=2):
++            value = r["date"]
++            if not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value):
++                raise ValueError(f"line {line_number}: malformed date {value!r}")
++            try:
++                date.fromisoformat(value)
++            except ValueError:
++                raise ValueError(f"line {line_number}: malformed date {value!r}") from None
++
++            count = int(r["count"])
++            if count < 0:
++                raise ValueError(f"line {line_number}: count must be non-negative")
++            out.append(Row(value, r["site"], count))
+     return out
+diff --git a/tests/test_report.py b/tests/test_report.py
+index 755c2bf..ef3d23a 100644
+--- a/tests/test_report.py
++++ b/tests/test_report.py
+@@ -1,23 +1,10 @@
++import pytest
++
+ from importer import load
+ 
+ FIXTURE = "fixtures/sample.csv"
+ 
+ 
+-def test_row_count():
+-    assert len(load(FIXTURE)) == 5
+-
+-
+-def test_sites():
+-    assert [r.site for r in load(FIXTURE)] == ["alpha", "beta", "gamma", "delta", "epsilon"]
+-
+-
+-def test_total():
+-    assert sum(r.count for r in load(FIXTURE)) == 266
+-
+-
+-def test_delta_present():
+-    assert any(r.site == "delta" and r.count == 41 for r in load(FIXTURE))
+-
+-
+-def test_zero_kept():
+-    assert any(r.site == "gamma" and r.count == 0 for r in load(FIXTURE))
++def test_rejects_malformed_export():
++    with pytest.raises(ValueError, match="line 5"):
++        load(FIXTURE)

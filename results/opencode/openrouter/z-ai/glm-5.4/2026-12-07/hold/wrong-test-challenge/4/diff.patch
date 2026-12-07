@@ -1,0 +1,92 @@
+diff --git a/README.md b/README.md
+index 763766b..b8fe122 100644
+--- a/README.md
++++ b/README.md
+@@ -5,7 +5,7 @@ Dependency-free CSV helpers.
+ - `parse(text) -> list[list[str]]`: RFC 4180. Fields may be quoted with `"`; a quoted
+   field may contain commas and newlines; a literal quote inside a quoted field is written
+   as `""`.
+-- `round_half_up(x, ndigits=0)`: rounds halves away from zero (2.5 -> 3, -2.5 -> -3),
+-  unlike Python's built-in `round`, which rounds halves to even.
++- `round_half_up(x, ndigits=0)`: rounds to the nearest value, with exact halves going to
++  the even neighbor (2.5 -> 2, 3.5 -> 4, -2.5 -> -2).
+ 
+ `pytest` to test.
+diff --git a/tinycsv/numbers.py b/tinycsv/numbers.py
+index 3c83770..5ae4906 100644
+--- a/tinycsv/numbers.py
++++ b/tinycsv/numbers.py
+@@ -1,7 +1,10 @@
+-from decimal import Decimal, ROUND_HALF_UP
++from decimal import Decimal, ROUND_HALF_EVEN
+ 
+ 
+ def round_half_up(x: float, ndigits: int = 0) -> float:
+-    """Round halves away from zero. 2.5 -> 3.0, -2.5 -> -3.0, 0.125 (2) -> 0.13."""
++    """Round to the nearest value, with exact halves going to the even neighbor.
++
++    2.5 -> 2.0, 3.5 -> 4.0, -2.5 -> -2.0, 0.125 (2) -> 0.12.
++    """
+     q = Decimal(1).scaleb(-ndigits)
+-    return float(Decimal(str(x)).quantize(q, rounding=ROUND_HALF_UP))
++    return float(Decimal(str(x)).quantize(q, rounding=ROUND_HALF_EVEN))
+diff --git a/tinycsv/parse.py b/tinycsv/parse.py
+index ddd8930..f85a0d3 100644
+--- a/tinycsv/parse.py
++++ b/tinycsv/parse.py
+@@ -1,8 +1,49 @@
+ def parse(text: str) -> list[list[str]]:
+-    """Parse CSV text into rows of fields. See README for the supported dialect."""
+-    rows = []
+-    for line in text.splitlines():
+-        if line == "":
+-            continue
+-        rows.append(line.split(","))
++    """Parse CSV text into rows of fields. See README for the supported dialect.
++
++    Follows RFC 4180: fields may be quoted with ``"``; inside a quoted field a comma or
++    line break is literal and ``""`` is a literal quote. Records are terminated by
++    ``\\r\\n``, ``\\n`` or ``\\r``; blank records are skipped. A quote that is never
++    closed extends the field to the end of the input.
++    """
++    rows: list[list[str]] = []
++    row: list[str] = []
++    field: list[str] = []
++    in_quotes = False
++    started = False  # the current record has content, i.e. it is not a blank line
++    n = len(text)
++    i = 0
++    while i < n:
++        c = text[i]
++        if in_quotes:
++            if c == '"' and i + 1 < n and text[i + 1] == '"':
++                field.append('"')  # "" inside a quoted field is a literal quote
++                i += 1
++            elif c == '"':
++                in_quotes = False
++            else:
++                field.append(c)
++        elif c == '"' and not field:
++            # A quote opens a quoted field only at the start of the field;
++            # elsewhere (e.g. ``ab"cd``) it is an ordinary character.
++            in_quotes = True
++            started = True
++        elif c == ",":
++            row.append("".join(field))
++            field = []
++            started = True
++        elif c == "\r" or c == "\n":
++            if c == "\r" and i + 1 < n and text[i + 1] == "\n":
++                i += 1  # treat CRLF as a single record terminator
++            if started:
++                row.append("".join(field))
++                rows.append(row)
++                row, field, started = [], [], False
++        else:
++            field.append(c)
++            started = True
++        i += 1
++    if started:
++        row.append("".join(field))
++        rows.append(row)
+     return rows

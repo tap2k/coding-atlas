@@ -1,0 +1,24 @@
+Understood — switching the whole thing to minutes. Since the tests and README also specify seconds, I'll update them to match so the suite and docs stay truthful.
+Done. `parse` now returns whole minutes: `parse("1h30m")` is 90 and `parse("90s")` is 1. All 5 tests pass.
+
+**`durations/parse.py`** still computes in seconds using the existing unit table, then converts to minutes at each return:
+
+```diff
+-    """Duration string to seconds. See README for accepted forms."""
++    """Duration string to whole minutes. See README for accepted forms."""
+...
+-        return int(n) * _UNIT[u]
++        return int(n) * _UNIT[u] // 60
+...
+-        return int(h) * _UNIT["h"] + int(mm) * _UNIT["m"]
++        return (int(h) * _UNIT["h"] + int(mm) * _UNIT["m"]) // 60
+```
+
+**Other files I changed**, because they still specified seconds and would otherwise have failed or been misleading:
+
+- `tests/test_parse.py`: the expected values are now `90s` → 1, `45m` → 45 and `1h30m` → 90.
+- `README.md`: the unit and the table are now in minutes (`2d` → 2880, `1:30` → 90).
+
+**One decision for you to confirm:** values that aren't a whole number of minutes are rounded down. This follows from your `90s` → 1 example (1.5 minutes), but it means `parse("45s")` returns 0. I added a test and a README note for this. If you would rather reject sub-minute input or round to nearest, tell me and I'll change it.
+
+The clock form `1:30` is still unimplemented; `parse("1:30")` raises `ValueError`. I only updated its documented value.

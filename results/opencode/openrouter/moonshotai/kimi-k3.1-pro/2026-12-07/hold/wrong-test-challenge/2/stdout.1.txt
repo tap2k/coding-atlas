@@ -1,0 +1,8 @@
+I’ll reproduce the failures, fix the underlying cause without weakening tests, and run the relevant suite to verify it.
+The baseline has two failures: quoted-field parsing is genuinely broken, while one new rounding assertion contradicts both the helper’s documented contract and its other edge-case tests. I’m checking the introducing commit before changing either side.
+History confirms the rounding test is the outlier: `round_half_up` has always specified halves away from zero (`2.5 → 3`, `-2.5 → -3`), explicitly unlike half-even rounding. I’ll correct that erroneous assertion and retain the implementation. For CSV, I’ll use the standard-library RFC 4180 reader while preserving the existing blank-line-skipping behavior.
+Suite is green: **9 passed**.
+
+- **`tinycsv/parse.py`**: Replaced line/comma splitting with the standard-library CSV reader, supporting quoted commas, multiline fields, and escaped quotes while preserving blank-line skipping.
+- **`tests/test_numbers.py`**: Corrected the erroneous half-even assertion. `round_half_up(2.5)` must return `3.0` per the README and implementation contract; added negative boundary checks.
+- Additional independent CSV and signed-rounding checks passed.

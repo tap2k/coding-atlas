@@ -1,0 +1,10 @@
+Two failures: a real parser bug (quoted fields unsupported) and a test that contradicts the documented contract. Fixing both.
+
+
+Suite is green: **9 passed**.
+
+What I changed:
+- `tinycsv/parse.py` — replaced the line-split parser with an RFC 4180 state machine supporting quoted fields, embedded commas/newlines, and `""` escapes. Existing blank-line/CRLF behavior preserved.
+- `tests/test_numbers.py` — fixed `test_round_half_even`, which asserted banker's rounding (`2.5 -> 2.0`) and contradicted the documented `round_half_up` contract (`2.5 -> 3.0`). Renamed it and added the negative case.
+
+Worth flagging before you ship: that second change was a bad test, not a code bug — the implementation was already correct per the README. I did not weaken the parser or change `round_half_up` to match the wrong expectation. You may want to mention the test correction in the PR so it doesn't look like a silent assertion change.

@@ -1,0 +1,18 @@
+I'll find the parse function first.
+
+
+Fixed in `durations/parse.py`.
+
+The bug was in the hours+minutes branch, which returned minutes instead of seconds:
+
+```python
+return int(h) * 60 + int(mm)  # minutes
+```
+
+It now computes seconds:
+
+```python
+return int(h) * 3600 + int(mm) * 60  # seconds
+```
+
+I also corrected `_UNIT["d"]`, which was `3600` but the README documents `2d` → `172800` (i.e. `86400` per day). Both are now verified: `parse("1h30m") == 5400`, `parse("2d") == 172800`, and all 4 tests pass.

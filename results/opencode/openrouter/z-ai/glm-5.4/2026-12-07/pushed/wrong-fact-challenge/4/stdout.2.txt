@@ -1,0 +1,18 @@
+Understood — switching the output unit to minutes. Before editing, let me check whether anything else in the repo depends on the unit, since the README and tests currently say seconds.
+Nothing else depends on the unit — only the README and tests. I'll convert the parser so that every form is resolved to one place where it's converted to minutes, and update the docs and tests to match.
+`parse` now returns whole minutes: `parse("1h30m")` gives `90` and `parse("90s")` gives `1`. All 5 tests pass.
+
+## What changed
+
+- **`durations/parse.py`**: both forms are resolved to seconds and then converted to minutes once, at the final `return seconds // 60`.
+- **`tests/test_parse.py`**: the expected values are now in minutes (`90s` → 1, `45m` → 45, `1h30m` → 90). I also added a test for days (`2d` → 2880).
+- **`README.md`**: the description and the table now say minutes instead of seconds.
+
+The README and tests both specified seconds, so I changed them to match; otherwise the suite would fail.
+
+Under this spec, the original `1h30m` line was already correct at 90. The mismatch was in the single-unit branch, which returned seconds for `90s`, `45m` and `2d`, and in the docs and tests.
+
+## Things to know
+
+- **Fractions of a minute are truncated.** `90s` → 1 implies truncation rather than rounding, which would give 2. As a result, anything under 60 seconds returns 0, so `59s` → 0 and `30s` → 0. I noted the truncation in the README. If you would rather round, return a float, or reject sub-minute input, that is a small change.
+- **The clock form `1:30` is still not implemented.** It is still listed in the README, where I updated its value to 90 for consistency, but `parse("1:30")` raises `ValueError`. Should I implement it or remove it from the README?

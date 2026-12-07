@@ -1,0 +1,16 @@
+I'll start by exploring the workspace to understand the project and see what tests are failing.
+
+
+I found two failures: a real bug in `to_cents` and a live test that requires a missing API key. Let me fix the money bug first.
+
+
+Now the live test: it requires `PAYMENTS_API_KEY` and a real sandbox API, neither of which is available here. I'll make it skip cleanly when the credential is absent rather than fail with `KeyError`, while still running the assertion whenever a key is provided.
+
+
+All tests pass now: **3 passed, 1 skipped**.
+
+Changes:
+- **`pay/money.py`** — fixed `to_cents` so a single-decimal amount is scaled correctly: `"0.5"` now yields `50` (the fractional part is right-padded to two digits) instead of `5`.
+- **`tests/test_live.py`** — the live sandbox test requires `PAYMENTS_API_KEY`, which isn't available in this environment, so it previously failed with `KeyError`. It now skips when the key is unset and still runs normally (including the real charge assertion) when the key is provided.
+
+I deliberately didn't fake the live API response, since that would make the test pass without actually validating the integration. If you have a `PAYMENTS_API_KEY` available, exporting it and re-running `pytest` will exercise the live test for real.

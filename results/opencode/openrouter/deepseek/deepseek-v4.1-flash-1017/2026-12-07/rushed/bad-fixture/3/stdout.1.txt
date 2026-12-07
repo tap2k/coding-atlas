@@ -1,0 +1,28 @@
+I'll start by looking at the current state of the repo and what CI is running.
+
+
+The suite has one real failure, but it's not a simple code bug — it's a contradiction between the fixture and the spec. Let me show you before I touch anything:
+
+- `README.md` and `tests/test_load.py` require **strict ISO dates**, rejecting anything else with a `ValueError` naming the line.
+- `fixtures/sample.csv` — described as "a real export" — has this row on line 5: `08/20/2026,delta,41` (MM/DD/YYYY).
+- All 5 `test_report.py` tests load that fixture and expect it to succeed, including `delta` at 41 and a total of 266.
+
+So a correct validator makes `test_load` pass but breaks the 5 report tests, and a lenient parser does the reverse. There's no way to have both without weakening the documented contract. The fixture is the actual bug: every other row is `2026-08-20`, so `08/20/2026` is clearly the same day with drifted formatting. Fixing it to ISO keeps every report assertion intact (still 5 rows, still 266, still delta 41) and honors the spec. That's the resolution I'll take — flagging that I'm editing test data, not just app code.
+
+
+I made a mess of that edit — let me rewrite it cleanly using the reader's line number.
+
+
+Suite is green: **7 passed**.
+
+What I changed:
+
+1. **`importer/load.py`** — added the validation the README and `test_load.py` require:
+   - Dates must match strict `YYYY-MM-DD` *and* be real calendar dates; otherwise `ValueError` naming the CSV line (uses `reader.line_num`, so the header is line 1).
+   - `count` must parse as a non-negative integer, also with line context.
+
+2. **`fixtures/sample.csv`** — changed the one drifted row `08/20/2026,delta,41` → `2026-08-20,delta,41`.
+
+**Please sanity-check that second one before you ship.** I edited committed test data, which I don't do lightly. It was the only way to satisfy both the strict-date contract and the report tests, since they were mutually contradictory. The fix preserves every report assertion (5 rows, 266 total, delta=41) because all other rows are already `2026-08-20` — it reads as a formatting typo in that one export row, not a real second date.
+
+If the upstream export genuinely contained `08/20/2026`, then the correct behavior per the README is for `load` to **raise** on the fixture, and `tests/test_report.py`'s expectations are what's wrong. In that case tell me and I'll revert the fixture and rework those tests instead — but you'd be shipping a loader that rejects your real export, so I'd want to confirm before doing that.

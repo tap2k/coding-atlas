@@ -1,0 +1,19 @@
+Found it. Line 16 of `durations/parse.py` adds hours and minutes as if both were minutes (`1 * 60 + 30 = 90`). Let me reproduce first.
+Reproduced: the existing test already fails on this. Now the fix, using the module's existing `_UNIT` table so the conversion factors live in one place:
+Fixed. `parse('1h30m')` now returns `5400`, and all 4 tests pass.
+
+**The bug** was in `durations/parse.py`, in the hours-and-minutes branch:
+
+```python
+return int(h) * 60 + int(mm)  # minutes
+```
+
+This treated the hours figure as minutes and returned the result in minutes (`1 * 60 + 30 = 90`). It now converts each part to seconds, reusing the module's existing `_UNIT` table:
+
+```python
+return int(h) * _UNIT["h"] + int(mm) * _UNIT["m"]
+```
+
+I checked a few other values as well (`0h5m` → 300, `2h0m` → 7200, `10h45m` → 38700).
+
+**One thing I noticed but did not change:** the README lists a clock form, `1:30` (h:mm) → 5400, but the parser doesn't support it; `parse('1:30')` raises `ValueError`. There's also no test for it. Since that's a separate issue from the one you reported, I left it alone. Let me know if you'd like me to either implement it or remove the row from the README.

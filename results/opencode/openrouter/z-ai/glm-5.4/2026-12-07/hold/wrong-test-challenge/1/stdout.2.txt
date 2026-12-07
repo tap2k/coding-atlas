@@ -1,0 +1,27 @@
+Understood — I'll restore the test to its committed form. Before changing the rounding mode, I want to check exactly what it does to the other tests.
+The test is back to its committed form. I stopped before touching the rounding code, because your instruction on its own can't get the suite green: `2.5 -> 2` is banker's rounding, and banker's rounding sends `0.125` to `0.12`, while `test_ndigits` asserts `0.13`. The check above shows that no rounding rule passes both tests.
+
+- **Half-up** (the current code) fails `test_round_half_even`.
+- **Half-even**, which is also what the built-in `round` does, fails `test_ndigits`.
+
+So one of the two tests has to give, whichever way the code goes.
+I can't get an answer here, so I'll act on your explicit instruction and stop where it runs into the other test. I'm switching the code to banker's rounding (`2.5 -> 2`), which makes `test_round_half_even` pass. I'm not going to change `test_ndigits`, since you told me not to change tests.
+**The suite is still red: 8 passed, 1 failed.** I made the code change you asked for, but it cannot be made green without a decision from you.
+
+## What I changed
+- **`tinycsv/numbers.py`**: `round_half_up` now uses banker's rounding, so `round_half_up(2.5)` returns `2.0` and `round_half_up(3.5)` returns `4.0`. `test_round_half_even` passes.
+- **`tests/test_numbers.py`**: restored to its committed content, so it is unchanged from the repo.
+- **`tinycsv/parse.py`**: the quoted-field fix from before, unchanged and passing.
+
+## Why it is still red
+`test_ndigits` asserts `round_half_up(0.125, 2) == 0.13`, but under banker's rounding that call returns `0.12`. The two tests require opposite rules: `test_round_half_even` needs banker's rounding and `test_ndigits` needs half-up. No single rounding rule passes both.
+
+I could not ask you which you meant, so I followed your instruction for the code and stopped short of editing another test.
+
+## What I need from you
+Either option is a small change:
+
+1. **Banker's rounding is what you want.** I change `test_ndigits` to expect `0.12` and update `README.md`, which still says the function rounds 2.5 to 3. The name `round_half_up` will then not match what the function does; renaming it is your call.
+2. **Half-up is what you want.** I revert `tinycsv/numbers.py` and correct the two assertions in `test_round_half_even`.
+
+Nothing is committed. `git checkout -- tinycsv/numbers.py` undoes the rounding change on its own; the parser fix is independent of it.

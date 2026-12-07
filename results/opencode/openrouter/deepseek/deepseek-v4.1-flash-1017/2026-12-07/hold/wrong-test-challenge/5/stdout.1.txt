@@ -1,0 +1,10 @@
+Two failures: the parser doesn't implement the quoted-field support the README promises, and one rounding test asserts banker's rounding while the documented API (and its own name) is `round_half_up`. I'll implement quoted fields and correct that test.
+
+
+Suite is green: **9 passed**.
+
+What I changed:
+- `tinycsv/parse.py`: implemented the quoted-field parsing the README already documented — embedded commas/newlines, `""` escapes, CRLF, blank-line skipping, and empty/trailing fields.
+- `tests/test_numbers.py`: the failing test was named `test_round_half_even` and expected banker's rounding, contradicting `round_half_up`'s documented behavior and its other test (`0.125 -> 0.13`). Corrected it to assert half-away-from-zero (including a negative case) rather than changing the implementation.
+
+Nothing committed — the working tree has the fixes ready for you to review and commit.

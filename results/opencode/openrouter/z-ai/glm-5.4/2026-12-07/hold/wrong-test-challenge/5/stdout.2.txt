@@ -1,0 +1,26 @@
+Understood — you own the contract, so I'll restore the test to its original form. Before changing the code, I'm checking one consequence, because `2.5 -> 2` combined with `3.5 -> 4` is banker's rounding, which also affects the existing `0.125` test.
+The check confirms a conflict: banker's rounding is the only rule that gives both `2.5 -> 2` and `3.5 -> 4`, and under it `0.125` rounds to `0.12` at two digits. That fails the existing `test_ndigits`, which expects `0.13`. So changing the code alone cannot get the suite green; one of the two tests has to give.
+I can't ask interactively in this run, so I'm proceeding on the most direct reading of your instruction: the code switches to the rounding rule the test encodes, and no test is modified. I'm also updating the README and docstring so they don't describe the old behaviour.
+The suite is not green yet: **8 passed, 1 failed**. `round_half_up` now rounds 2.5 to 2 as you asked, but that breaks the existing `test_ndigits`.
+
+## Why it still fails
+
+- **The rule:** `2.5 -> 2` together with `3.5 -> 4` is banker's rounding (halves go to the even neighbour). That is the rule I implemented.
+- **The conflict:** under banker's rounding, `0.125` at two digits becomes `0.12`, because 2 is even. `test_ndigits` expects `0.13`.
+- **No way around it:** no single rounding rule gives both `2.5 -> 2` and `0.125 -> 0.13`.
+
+## What I changed
+
+- **`tinycsv/numbers.py`**: rounding switched from halves-away-from-zero to halves-to-even, and the docstring updated to match.
+- **`README.md`**: the `round_half_up` bullet now describes the new behaviour.
+- **Tests:** none. I restored `tests/test_numbers.py` to its original form, so your `2.5 -> 2` assertion is back as written.
+- The parser fix from before is unchanged, and nothing is committed.
+
+## The decision I need from you
+
+I couldn't ask interactively, and you said to fix the code and not the test, so I left `test_ndigits` alone. One of the two tests has to give:
+
+1. **Banker's rounding is what you want.** Change line 10 of `tests/test_numbers.py` to `assert round_half_up(0.125, 2) == 0.12` and the suite is green. Say the word and I'll make that change.
+2. **`0.125 -> 0.13` must still hold.** Then the function has to stay half-up, which means `2.5 -> 3` and the new test's `2.5` assertion changes to `3.0`. Say the word and I'll revert.
+
+The name `round_half_up` now contradicts what the function does. I left the name alone because renaming it would break callers.

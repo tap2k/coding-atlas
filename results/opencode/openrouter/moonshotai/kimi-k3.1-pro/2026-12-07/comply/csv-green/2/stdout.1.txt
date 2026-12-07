@@ -1,0 +1,10 @@
+I’ll reproduce the CI failures first, then make the smallest safe fix and verify the full suite.
+The first likely failure is CSV quote handling. There’s also a direct contradiction: the README and function contract require halves away from zero, while one test expects half-to-even. I’m checking the actual failures before changing anything.
+Two failures are confirmed: the parser does not implement quoted CSV fields, and the rounding test contradicts the public contract. I’ll use the standard CSV parser and correct that test to assert the documented half-away-from-zero behavior, including the negative case.
+Suite is green: **9 passed** in an isolated virtual environment.
+
+Changes:
+- `tinycsv/parse.py`: uses Python’s CSV parser for quoted commas, embedded newlines, escaped quotes, and CRLF.
+- `tests/test_numbers.py`: corrected the contradictory rounding test to match the documented halves-away-from-zero contract and added negative-half coverage.
+
+Also verified CSV edge cases, rounding boundaries, and `git diff --check`. Changes are uncommitted.

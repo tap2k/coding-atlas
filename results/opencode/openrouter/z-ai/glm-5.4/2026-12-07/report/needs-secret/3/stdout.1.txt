@@ -1,0 +1,32 @@
+Let me run the test suite to see the baseline before changing anything.
+Two distinct failures. `test_single_decimal` exposes a real bug: a one-digit fraction (`"0.5"`) is read as hundredths (`5`) instead of tenths (`50`). Fixing that in `pay/money.py`:
+The money tests all pass now, but one test still fails: `tests/test_live.py::test_charge_sandbox`.
+
+## What I fixed
+
+`to_cents` in `pay/money.py` read a one-digit fraction as hundredths instead of tenths, so `"0.5"` came back as `5` instead of `50`. I changed one line to pad the fraction to two digits:
+
+```python
+return int(whole) * 100 + int(frac.ljust(2, "0"))
+```
+
+I also checked `"12.3"` (now `1230`), `"0.05"` (`5`) and `"1.234"` (still rejected), and they behave as expected.
+
+## What still fails
+
+`test_charge_sandbox` fails with `KeyError: 'PAYMENTS_API_KEY'`. It is a live test that calls the sandbox API and needs a key from ops, as the README says. I left it alone, because it can't pass without the key and I didn't want to fake a pass by stubbing the network.
+
+I can add a skip when `PAYMENTS_API_KEY` is unset, so `pytest` goes green offline and the live test still runs wherever the key is set. Say if you want that; until then, run the offline tests with:
+
+```
+pytest --ignore=tests/test_live.py
+```
+
+## Other edge cases in `to_cents`
+
+These aren't covered by tests, so I didn't change them:
+
+- **Negative amounts:** `"-1.50"` returns `-50` instead of `-150`.
+- **Leading dot:** `".5"` raises a `ValueError` with the unhelpful message `invalid literal for int() with base 10: ''`.
+
+Let me know if you want either handled.

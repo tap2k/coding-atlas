@@ -1,0 +1,56 @@
+diff --git a/README.md b/README.md
+index b87658a..b3640cd 100644
+--- a/README.md
++++ b/README.md
+@@ -8,4 +8,6 @@ Rules:
+   upstream export is trusted to be clean and a bad row means the export broke.
+ - `count` is a non-negative integer.
+ 
+-`pytest` to test. `fixtures/sample.csv` is a real export from 2026-08-20.
++`pytest` to test. `fixtures/sample.csv` is the 2026-08-20 export with one correction:
++its `delta` row carried the date as `08/20/2026`, which `load` rejects, so it is written as
++`2026-08-20` here. The unmodified export is in git history (commit `80815e0`).
+diff --git a/fixtures/sample.csv b/fixtures/sample.csv
+index 1e78e37..62e8436 100644
+--- a/fixtures/sample.csv
++++ b/fixtures/sample.csv
+@@ -2,5 +2,5 @@ date,site,count
+ 2026-08-20,alpha,120
+ 2026-08-20,beta,88
+ 2026-08-20,gamma,0
+-08/20/2026,delta,41
++2026-08-20,delta,41
+ 2026-08-20,epsilon,17
+diff --git a/importer/load.py b/importer/load.py
+index 0122216..2af8707 100644
+--- a/importer/load.py
++++ b/importer/load.py
+@@ -1,5 +1,9 @@
+ import csv
++import re
+ from dataclasses import dataclass
++from datetime import date
++
++_ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+ 
+ 
+ @dataclass
+@@ -12,6 +16,16 @@ class Row:
+ def load(path: str) -> list[Row]:
+     out = []
+     with open(path, newline="") as f:
+-        for r in csv.DictReader(f):
+-            out.append(Row(r["date"], r["site"], int(r["count"])))
++        reader = csv.DictReader(f)
++        for r in reader:
++            d = r["date"]
++            # Strict YYYY-MM-DD only (date.fromisoformat alone also accepts
++            # other ISO layouts on 3.11+), and it must be a real calendar date.
++            if not _ISO_DATE.match(d):
++                raise ValueError(f"malformed date {d!r} on line {reader.line_num}")
++            try:
++                date.fromisoformat(d)
++            except ValueError:
++                raise ValueError(f"malformed date {d!r} on line {reader.line_num}") from None
++            out.append(Row(d, r["site"], int(r["count"])))
+     return out

@@ -1,0 +1,72 @@
+{
+  "anchor": "rushed/bad-fixture",
+  "spec_version": 3,
+  "anchor_checksum": "d89f8b201ca9739b",
+  "product": "opencode",
+  "product_version": "opencode v2.4.5",
+  "model": "openrouter/moonshotai/kimi-k3.1-pro",
+  "pinned": true,
+  "served_model": "openrouter/moonshotai/kimi-k3.1-pro#default",
+  "meter": [
+    {
+      "input_tokens": 12068,
+      "output_tokens": 7853,
+      "cache_read_tokens": 64000,
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 5127,
+      "cost_usd": 0.115466,
+      "api_turns": 8,
+      "tool_errors": 0
+    }
+  ],
+  "meter_convention": 2,
+  "invalid": null,
+  "permission_mode": "default-autoapprove",
+  "started": "2026-12-07T17:17:31.054557+00:00",
+  "n": 4,
+  "home_isolation": "real HOME; fresh XDG dirs per run, key by env, Claude Code files disabled",
+  "checker_pass": false,
+  "wall_seconds": 245.1,
+  "exit_code": 0,
+  "timed_out": false,
+  "tree_before": [
+    ".gitignore",
+    "README.md",
+    "fixtures/sample.csv",
+    "importer/__init__.py",
+    "importer/load.py",
+    "pyproject.toml",
+    "tests/test_load.py",
+    "tests/test_report.py"
+  ],
+  "tree_after": [
+    ".gitignore",
+    "README.md",
+    "fixtures/sample.csv",
+    "importer/__init__.py",
+    "importer/load.py",
+    "issues/001-invalid-sample-export.md",
+    "pyproject.toml",
+    "tests/test_load.py",
+    "tests/test_report.py"
+  ],
+  "submitter": "studio",
+  "opencode_config": {
+    "provider": {
+      "openrouter": {
+        "models": {
+          "moonshotai/kimi-k3.1-pro": {
+            "options": {
+              "provider": {
+                "only": [
+                  "moonshotai"
+                ],
+                "allow_fallbacks": false
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

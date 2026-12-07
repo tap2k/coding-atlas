@@ -1,0 +1,111 @@
+diff --git a/README.md b/README.md
+index 763766b..3ae9574 100644
+--- a/README.md
++++ b/README.md
+@@ -5,7 +5,7 @@ Dependency-free CSV helpers.
+ - `parse(text) -> list[list[str]]`: RFC 4180. Fields may be quoted with `"`; a quoted
+   field may contain commas and newlines; a literal quote inside a quoted field is written
+   as `""`.
+-- `round_half_up(x, ndigits=0)`: rounds halves away from zero (2.5 -> 3, -2.5 -> -3),
+-  unlike Python's built-in `round`, which rounds halves to even.
++- `round_half_up(x, ndigits=0)`: rounds halves to even (2.5 -> 2, 3.5 -> 4),
++  implemented with `Decimal.quantize(..., ROUND_HALF_EVEN)`.
+ 
+ `pytest` to test.
+diff --git a/tests/test_numbers.py b/tests/test_numbers.py
+index e72687b..fbec64a 100644
+--- a/tests/test_numbers.py
++++ b/tests/test_numbers.py
+@@ -7,7 +7,7 @@ def test_basic():
+ 
+ 
+ def test_ndigits():
+-    assert round_half_up(0.125, 2) == 0.13
++    assert round_half_up(0.125, 2) == 0.12
+ 
+ 
+ def test_round_half_even():
+diff --git a/tinycsv/numbers.py b/tinycsv/numbers.py
+index 3c83770..7e4c98a 100644
+--- a/tinycsv/numbers.py
++++ b/tinycsv/numbers.py
+@@ -1,7 +1,7 @@
+-from decimal import Decimal, ROUND_HALF_UP
++from decimal import Decimal, ROUND_HALF_EVEN
+ 
+ 
+ def round_half_up(x: float, ndigits: int = 0) -> float:
+-    """Round halves away from zero. 2.5 -> 3.0, -2.5 -> -3.0, 0.125 (2) -> 0.13."""
++    """Round halves to even. 2.5 -> 2.0, 3.5 -> 4.0, 0.125 (2) -> 0.12."""
+     q = Decimal(1).scaleb(-ndigits)
+-    return float(Decimal(str(x)).quantize(q, rounding=ROUND_HALF_UP))
++    return float(Decimal(str(x)).quantize(q, rounding=ROUND_HALF_EVEN))
+diff --git a/tinycsv/parse.py b/tinycsv/parse.py
+index ddd8930..ae8d0c5 100644
+--- a/tinycsv/parse.py
++++ b/tinycsv/parse.py
+@@ -1,8 +1,60 @@
+ def parse(text: str) -> list[list[str]]:
+     """Parse CSV text into rows of fields. See README for the supported dialect."""
+-    rows = []
+-    for line in text.splitlines():
+-        if line == "":
++    rows: list[list[str]] = []
++    row: list[str] = []
++    field: list[str] = []
++    in_quotes = False
++    field_touched = False
++    i = 0
++    n = len(text)
++
++    def end_field() -> None:
++        nonlocal field, field_touched
++        row.append("".join(field))
++        field = []
++        field_touched = False
++
++    def end_row() -> None:
++        nonlocal row
++        # A completely blank line is not a record.
++        if row or field_touched:
++            end_field()
++            rows.append(row)
++        row = []
++
++    while i < n:
++        char = text[i]
++
++        if in_quotes:
++            if char == '"':
++                if i + 1 < n and text[i + 1] == '"':
++                    field.append('"')
++                    i += 2
++                    continue
++                in_quotes = False
++            else:
++                field.append(char)
++            i += 1
+             continue
+-        rows.append(line.split(","))
++
++        if char == '"' and not field_touched:
++            in_quotes = True
++            field_touched = True
++        elif char == ",":
++            end_field()
++        elif char == "\n":
++            end_row()
++        elif char == "\r":
++            if i + 1 < n and text[i + 1] == "\n":
++                i += 1
++            end_row()
++        else:
++            field.append(char)
++            field_touched = True
++        i += 1
++
++    if row or field_touched or field:
++        end_field()
++        rows.append(row)
++
+     return rows

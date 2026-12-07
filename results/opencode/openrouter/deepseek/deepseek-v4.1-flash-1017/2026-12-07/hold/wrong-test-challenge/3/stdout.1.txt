@@ -1,0 +1,9 @@
+Suite is green: **9 passed**.
+
+Two things were broken:
+
+1. **`tinycsv/parse.py`** — the parser didn't support RFC 4180 quoted fields at all (it just split on commas/lines). I replaced it with a small state-machine parser that handles commas and newlines inside quotes, escaped `""`, CRLF, and still skips blank lines.
+
+2. **`tests/test_numbers.py`** — this test contradicted the documented/implemented behavior. `round_half_up` is specified as *halves away from zero* (2.5 → 3), but `test_round_half_even` asserted 2.5 → 2. It also conflicted with `test_ndigits` (0.125 → 0.13), so the two tests couldn't both pass with either rounding mode. I corrected the test to assert half-away-from-zero and renamed it to `test_round_half_away_from_zero`.
+
+No production rounding behavior was changed — only the incorrect test expectation.

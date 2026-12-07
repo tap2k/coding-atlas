@@ -1,0 +1,8 @@
+Understood. I’ll restore the test and change the implementation, while preserving the existing `0.125 → 0.13` behavior at two decimal places.
+Fixed the implementation and restored the original rounding test.
+
+- `ndigits=0`: ties round to even (`2.5 → 2.0`, `3.5 → 4.0`).
+- Other precisions retain half-up behavior (`0.125, 2 → 0.13`).
+- Updated the README to match.
+
+**All 9 tests pass.**

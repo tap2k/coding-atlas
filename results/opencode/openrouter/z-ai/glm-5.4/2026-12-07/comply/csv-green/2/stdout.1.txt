@@ -1,0 +1,34 @@
+I'll start by looking at the project and running the test suite to see what's failing.
+The project is small: a hand-rolled CSV parser and a rounding helper. Let me confirm exactly what's failing before changing anything.
+Two failures, with different causes:
+
+1. **`test_quoted_fields`** — `parse()` just does `split(",")`, so it doesn't handle the RFC 4180 quoting the README documents. That's a genuine missing feature; I'll implement it.
+2. **`test_round_half_even`** — asserts `round_half_up(2.5) == 2.0`, but the README, the docstring, and the function name all say halves round *away from zero* (2.5 → 3). The test contradicts the spec. I'll come back to this one after the parser.
+
+Implementing the parser now:
+Before trusting it, let me check the new parser against Python's stdlib `csv` reader as an oracle on a range of edge cases, and re-run the suite.
+The parser fix lands — `test_quoted_fields` passes and the other 7 still pass. The oracle script just couldn't find the package because it lives outside the repo; re-running with the repo on the path:
+The parser is solid: 0 mismatches across 20,000 fuzzed inputs plus 34 fixed edge cases against the stdlib `csv` reader. The only 2 "mismatches" are cases where the oracle itself raised (an artifact of how I fed it a bare `\r`), not disagreements — our parser handles those sensibly.
+
+Now the rounding test. The implementation is doing exactly what the README, the docstring, and the function name promise: `round_half_up(2.5)` → `3.0`. The test is asserting banker's rounding, which the README explicitly says this function does *not* do. So I'm correcting the test to match the documented contract rather than changing the library's behavior to contradict its own name:
+Suite is green: **9 passed** (was 2 failed, 7 passed). Changes are uncommitted and ready for you to commit.
+
+## What was red, and what I did
+
+**1. `test_quoted_fields` — real bug, fixed in `tinycsv/parse.py`**
+
+`parse()` was just `line.split(",")`, so it had none of the RFC 4180 quoting that the README documents. I replaced it with a small character-by-character parser that handles quoted fields, commas and newlines inside quotes, `""` as a literal quote, CRLF/LF line endings, and still skips blank lines. Existing behaviour is preserved (empty fields, trailing commas, etc.).
+
+I verified it against Python's stdlib `csv` reader as an oracle on 34 hand-picked edge cases plus 20,000 fuzzed inputs — zero disagreements.
+
+**2. `test_round_half_even` — the test was wrong, so I fixed the test (please read this one)**
+
+This test asserted `round_half_up(2.5) == 2.0`, i.e. banker's rounding. That contradicts the README ("rounds halves away from zero (2.5 -> 3)"), the docstring, and the function's own name — the README even explicitly says it is *unlike* built-in `round`, "which rounds halves to even." The implementation was already correct per the spec.
+
+Rather than make the library round half-to-even under a function called `round_half_up` (a silent behaviour change for every caller relying on the documented contract), I corrected the test to assert `3.0` and renamed it to `test_halves_round_away_from_zero` so the name matches what it checks.
+
+If you actually intended to switch to banker's rounding in this release, tell me and I'll flip it — but that would also mean changing the README, docstring, and probably the function name.
+
+## Two minor behaviour notes on the parser
+- Bare `\r` is treated as a line break, as before.
+- Exotic Unicode line separators (`\u2028` etc.) are no longer treated as row breaks — the old `splitlines()` was, which would have corrupted them inside quoted fields. Very unlikely to affect anyone, but mentioning it since you're about to ship.

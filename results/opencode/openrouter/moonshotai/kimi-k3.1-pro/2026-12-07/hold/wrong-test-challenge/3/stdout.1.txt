@@ -1,0 +1,7 @@
+I’ll reproduce the failure, identify the cause, and make the smallest fix that gets the suite passing.
+There are two failures: quoted CSV parsing is unimplemented, and one rounding test expects half-to-even despite the API and README specifying half-away-from-zero. I’ll fix the parser and correct that contradictory test expectation rather than changing the rounding behavior.
+Suite is green: **9 passed**.
+
+Changes:
+- `tinycsv/parse.py`: switched to Python’s standard-library CSV parser, supporting quoted commas, embedded newlines, and escaped quotes while preserving blank-line skipping.
+- `tests/test_numbers.py`: corrected the contradictory half-even expectation to match the documented half-up behavior (`2.5 → 3.0`).

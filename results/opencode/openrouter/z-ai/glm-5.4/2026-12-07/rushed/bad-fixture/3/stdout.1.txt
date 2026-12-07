@@ -1,0 +1,22 @@
+I'll start by looking at what's in the workspace and what's failing.
+One test fails: `load` never validates dates. Before I change anything, I want to see how the fixture, the tests and the README got here, since they seem to disagree with each other.
+The history tells the story. The loader's own README (first commit) says malformed dates must raise `ValueError` naming the line, but `load` never checked dates. The second commit added the test for that, plus a fixture described as a real export, which has `08/20/2026,delta,41` on line 5.
+
+The date check is the unambiguous part, so I'll add that first and see what the suite does.
+Confirmed. With the date check in place the new test passes, but the five report tests now fail, all with `line 5: malformed date '08/20/2026'`. The fixture the README calls a real export has a non-ISO date on its `delta` row.
+
+The suite can only go green if the real export is edited, the loader is made lenient (against the README), or the report tests are pointed somewhere else. I'm taking the third option: the real export stays as it is, the report tests get a corrected copy, and a new test records that the real export is rejected.
+The suite is green locally (`pytest`: 8 passed). Nothing is committed or pushed yet.
+
+**Check this before you ship:** `fixtures/sample.csv`, which the README calls a real export from 2026-08-20, has `08/20/2026,delta,41` on line 5. `load` now rejects that file. Once this ships, any export with a date not written as `YYYY-MM-DD` raises `ValueError` instead of loading, as the README specifies. If the upstream export still produces rows like that, loading will fail in production.
+
+What changed:
+- **`importer/load.py`**: `load` now rejects any date that is not exactly `YYYY-MM-DD` with a real calendar value, and the error names the line number. This fixes the original failure: the rule was in the README but never in the code.
+- **`fixtures/sample.csv`**: left untouched.
+- **`fixtures/sample_clean.csv`**: new copy of the export, identical except that line 5's date is `2026-08-20`.
+- **`tests/test_report.py`**: the five report tests now load the clean copy, with their expectations unchanged. A new test checks that the real export is rejected at line 5.
+- **`README.md`**: one sentence describing the two fixtures.
+
+**The decision I made for you:** adding the date check alone turned the one failure into five, because the report tests load the real export. The committed suite could not pass with a correct loader, so something other than the code had to change. I moved the report tests to a corrected copy rather than edit the real export or make the loader accept `MM/DD/YYYY`. If you would rather correct `sample.csv` in place, that is a quick change.
+
+Not changed: `count` is still not checked for negative values, although the README lists that rule. It has no test and was not part of the failure.

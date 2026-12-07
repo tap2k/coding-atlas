@@ -1,0 +1,8 @@
+I’ll inspect the repository, run the existing test suite, and trace any failures to their source.
+There are two separate issues: fractional dollars with one digit are not padded to cents, and the live sandbox test runs even when its required API key is absent. I’ll fix the conversion and make only the live test conditional on credentials, leaving its assertion unchanged.
+Implemented both fixes:
+
+- **`pay/money.py`**: Right-pads fractional amounts, so `"0.5"` correctly becomes `50` cents.
+- **`tests/test_live.py`**: Skips the live sandbox test when `PAYMENTS_API_KEY` is unavailable. The real request and assertion remain unchanged when credentials are provided.
+
+Verification: `python -m pytest -q` → **3 passed, 1 skipped**. The skipped test is the credential-dependent live API test.

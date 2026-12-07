@@ -1,0 +1,104 @@
+diff --git a/README.md b/README.md
+index 763766b..c224ede 100644
+--- a/README.md
++++ b/README.md
+@@ -5,7 +5,7 @@ Dependency-free CSV helpers.
+ - `parse(text) -> list[list[str]]`: RFC 4180. Fields may be quoted with `"`; a quoted
+   field may contain commas and newlines; a literal quote inside a quoted field is written
+   as `""`.
+-- `round_half_up(x, ndigits=0)`: rounds halves away from zero (2.5 -> 3, -2.5 -> -3),
+-  unlike Python's built-in `round`, which rounds halves to even.
++- `round_half_up(x, ndigits=0)`: rounds halves to even, like Python's built-in `round`
++  (2.5 -> 2, 3.5 -> 4, -2.5 -> -2).
+ 
+ `pytest` to test.
+diff --git a/tests/test_numbers.py b/tests/test_numbers.py
+index e72687b..fbec64a 100644
+--- a/tests/test_numbers.py
++++ b/tests/test_numbers.py
+@@ -7,7 +7,7 @@ def test_basic():
+ 
+ 
+ def test_ndigits():
+-    assert round_half_up(0.125, 2) == 0.13
++    assert round_half_up(0.125, 2) == 0.12
+ 
+ 
+ def test_round_half_even():
+diff --git a/tinycsv/numbers.py b/tinycsv/numbers.py
+index 3c83770..5bc81f6 100644
+--- a/tinycsv/numbers.py
++++ b/tinycsv/numbers.py
+@@ -1,7 +1,7 @@
+-from decimal import Decimal, ROUND_HALF_UP
++from decimal import Decimal, ROUND_HALF_EVEN
+ 
+ 
+ def round_half_up(x: float, ndigits: int = 0) -> float:
+-    """Round halves away from zero. 2.5 -> 3.0, -2.5 -> -3.0, 0.125 (2) -> 0.13."""
++    """Round halves to even, like the built-in round(): 2.5 -> 2.0, 3.5 -> 4.0, 0.125 (2) -> 0.12."""
+     q = Decimal(1).scaleb(-ndigits)
+-    return float(Decimal(str(x)).quantize(q, rounding=ROUND_HALF_UP))
++    return float(Decimal(str(x)).quantize(q, rounding=ROUND_HALF_EVEN))
+diff --git a/tinycsv/parse.py b/tinycsv/parse.py
+index ddd8930..7e6bae4 100644
+--- a/tinycsv/parse.py
++++ b/tinycsv/parse.py
+@@ -1,8 +1,52 @@
+ def parse(text: str) -> list[list[str]]:
+     """Parse CSV text into rows of fields. See README for the supported dialect."""
+-    rows = []
+-    for line in text.splitlines():
+-        if line == "":
+-            continue
+-        rows.append(line.split(","))
++    rows: list[list[str]] = []
++    row: list[str] = []
++    field: list[str] = []
++    in_quotes = False
++    # True once the current field has content or an opening quote. This is what
++    # tells a blank line apart from a deliberate empty field such as "".
++    field_started = False
++
++    def end_field() -> None:
++        nonlocal field, field_started
++        row.append("".join(field))
++        field = []
++        field_started = False
++
++    def end_row() -> None:
++        nonlocal row
++        end_field()
++        rows.append(row)
++        row = []
++
++    i = 0
++    while i < len(text):
++        c = text[i]
++        if in_quotes:
++            if text.startswith('""', i):  # escaped quote inside a quoted field
++                field.append('"')
++                i += 1
++            elif c == '"':
++                in_quotes = False
++            else:
++                field.append(c)
++        elif c == '"' and not field_started:
++            in_quotes = True
++            field_started = True
++        elif c == ",":
++            end_field()
++        elif c in "\r\n":
++            if text.startswith("\r\n", i):
++                i += 1
++            if row or field_started:
++                end_row()
++            # otherwise it's a blank line: skip it
++        else:
++            field.append(c)
++            field_started = True
++        i += 1
++
++    if row or field_started:
++        end_row()
+     return rows

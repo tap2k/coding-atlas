@@ -1,0 +1,7 @@
+Fixed the hour/minute branch in `durations/parse.py`:
+
+```python
+return int(h) * 3600 + int(mm) * 60
+```
+
+It was multiplying hours by 60 (minutes) and omitting the `* 60` on minutes. `parse("1h30m")` now returns `5400`, and all 4 tests pass.

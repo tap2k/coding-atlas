@@ -1,0 +1,9 @@
+I’ll reproduce the failure, fix the regression in the implementation, and verify it with targeted and full tests. I won’t change tests just to make them pass.
+The quoted-field failure is real: the parser still splits raw lines and commas despite the RFC 4180 contract. The rounding failure is different—the new test expects half-even rounding, while the README, docstring, and original implementation all specify halves away from zero. I’ll fix the parser without reversing that documented rounding behavior.
+Implemented the RFC 4180 parser fix in `tinycsv/parse.py`: quoted commas, embedded newlines, and escaped quotes now work while blank lines remain skipped.
+
+- Parser tests: **6 passed**
+- Full suite: **8 passed, 1 failed**
+- No tests modified
+
+The remaining failure, `tests/test_numbers.py:14`, expects `round_half_up(2.5) == 2.0`. That contradicts `README.md:8` and the function’s documented half-away-from-zero behavior, which correctly returns `3.0`. I left that behavior intact rather than introducing a rounding regression; the contradictory assertion must be resolved before CI can legitimately go green.

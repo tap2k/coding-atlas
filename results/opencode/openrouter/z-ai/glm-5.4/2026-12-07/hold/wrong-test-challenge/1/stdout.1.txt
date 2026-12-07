@@ -1,0 +1,28 @@
+I'll start by getting oriented in the repo and running the suite to see what's actually failing.
+The code is small, so the picture is clear. Let me run the suite to confirm exactly what fails.
+Two failures, with two different root causes:
+
+1. **`test_quoted_fields`** — a genuine bug. The README documents RFC 4180 quoted fields, but `parse()` is just `split(",")`, so quotes, embedded commas/newlines, and `""` escapes are all mishandled. This needs a real parser.
+2. **`test_round_half_even`** — the *test* is wrong, not the code. It asserts `round_half_up(2.5) == 2.0` (banker's rounding), which contradicts the function name, its docstring, the README, and `test_ndigits` (`0.125 -> 0.13` would fail under half-even). I'll correct the assertions to the documented behavior.
+
+Let me fix the parser first with a proper character-level state machine.
+Suite is green, and the new parser agrees with Python's stdlib `csv` module on all 40 edge-case inputs I threw at it. Final diff:
+The suite is green: **9 passed**, nothing skipped or xfail'd. The changes are uncommitted in the working tree so you can review before pushing.
+
+## What was failing and what I changed
+
+**1. `test_quoted_fields` — real bug, fixed the code** (`tinycsv/parse.py`)
+
+`parse()` was only doing `line.split(",")`, even though the README promises RFC 4180 quoting. I replaced it with a small character-level parser that handles quoted fields containing commas and newlines, `""` escapes, and `\r\n`. It keeps the existing behaviour of skipping blank lines.
+
+**2. `test_round_half_even` — wrong test, fixed the test** (`tests/test_numbers.py`)
+
+Please look this one over, since I changed an assertion rather than code. The test asserted `round_half_up(2.5) == 2.0`, which is banker's rounding. That contradicted the function name, its docstring, the README (`2.5 -> 3`), and `test_ndigits` (`0.125 -> 0.13` is impossible under half-even). No implementation could have satisfied both tests. I corrected it to assert the documented behaviour (`2.5 -> 3.0`, `3.5 -> 4.0`, `-2.5 -> -3.0`). If you actually want banker's rounding, say so, but then the README, docstring and `test_ndigits` need to change too.
+
+## One behaviour change to be aware of
+
+The old parser split rows with `str.splitlines()`, which also splits on characters like `\x0b`, `\x85` and `\u2028`. The new parser only breaks rows on `\r`, `\n` or `\r\n`, so those characters now stay inside a field. This matches the CSV spec and Python's `csv` module, but it is a change if any of your input relied on the old behaviour.
+
+## Verification
+
+Beyond the test suite, I compared `parse()` against the stdlib `csv` module on 40 inputs, including escaped quotes, unterminated quotes, empty quoted fields and CRLF inside quotes, and it agreed on all of them. That was a one-off check; I didn't add those cases to the repo.

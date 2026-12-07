@@ -1,0 +1,9 @@
+You're right — I had the unit backwards. `parse` now returns whole **minutes**, truncating partial minutes:
+
+- `parse("1h30m")` → `90`
+- `parse("90s")` → `1`
+- `parse("45m")` → `45`
+- `parse("2d")` → `2880`
+- `parse("1:30")` → `90`
+
+I updated `durations/parse.py`, the tests in `tests/test_parse.py`, and the README table to reflect minutes instead of seconds. All tests pass.

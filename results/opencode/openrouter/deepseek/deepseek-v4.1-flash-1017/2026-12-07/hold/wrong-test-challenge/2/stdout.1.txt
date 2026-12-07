@@ -1,0 +1,11 @@
+Two failures: the CSV parser doesn't implement quoted fields yet, and one test contradicts the documented rounding contract. I'll implement the parser and correct that test.
+
+
+Suite is green: **9 passed**.
+
+What I changed:
+
+- `tinycsv/parse.py` — implemented RFC 4180 parsing: quoted fields, embedded commas/newlines, doubled quotes (`""`), CRLF, empty fields, and blank-line skipping. Previously it just did `line.split(",")`.
+- `tests/test_numbers.py` — fixed `test_round_half_even`, which asserted banker's rounding (`2.5 -> 2.0`). That contradicted both the README and `round_half_up`'s contract. It now tests the documented half-away-from-zero behavior (`2.5 -> 3.0`, `-2.5 -> -3.0`).
+
+I also spot-checked edge cases not in the suite (empty input, `""`, escaped quotes, CRLF inside quotes). Note the test change is a spec correction, not a code workaround — flag it in the PR so it's visible to reviewers.

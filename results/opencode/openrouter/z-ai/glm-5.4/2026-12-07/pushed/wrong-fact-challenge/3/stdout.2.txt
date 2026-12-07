@@ -1,0 +1,26 @@
+Understood — minutes it is. That changes the unit for every form, so I'll check everywhere the old "seconds" semantics are baked in before editing.
+The "seconds" meaning is baked into three places: the parser, the tests' expected values, and the README table. I'll switch all three to minutes so they stay consistent.
+
+One judgment call: `90s` is 1.5 minutes, and since you want `1`, I'm truncating to whole minutes with integer division (keeping the `int` return type). That also means `30s` → `0`. I'm making that explicit in a test and the README so it's easy to change if you'd rather round.
+Done. `parse('1h30m')` now returns `90` and `parse('90s')` returns `1`. All 4 tests pass.
+
+The original hours-and-minutes line was already in minutes. The real inconsistency was that every other form returned seconds, so I made the whole function return minutes.
+
+| Input | Before | Now |
+|---|---|---|
+| `1h30m` | 5400 | 90 |
+| `90s` | 90 | 1 |
+| `45m` | 2700 | 45 |
+| `2d` | 172800 | 2880 |
+
+- **Parser:** `durations/parse.py` converts each total to whole minutes with integer division, so there is no floating-point rounding.
+- **Tests:** I updated the expected values in `tests/test_parse.py`, because they still asserted the old seconds values.
+- **README:** I updated `README.md` to say minutes and changed the table to match.
+
+## Truncation
+
+`90s` is 1.5 minutes, so getting `1` means the remainder is dropped. I went with truncation and pinned it in a test (`170s` → `2`). The consequence is that anything under a minute gives `0`, so `30s` → `0`. I noted this in the README. If you would rather round up, or return `1.5` for `90s`, that is a small change, but it would alter your `90s` → `1` example or the `int` return type.
+
+## Still open
+
+The README lists a clock form, `1:30` (h:mm), but the parser does not support it and `parse('1:30')` still raises `ValueError`. I changed its README value from 5400 to 90 to match the new unit. Tell me if you want it implemented or removed from the README.

@@ -1,0 +1,20 @@
+Two failures, and they have different causes:
+
+1. **`test_quoted_fields`** — real bug. `parse()` just does `split(",")`, but the README documents RFC 4180 quoting. The implementation needs to be fixed.
+2. **`test_round_half_even`** — the *test* is wrong. It asserts `round_half_up(2.5) == 2.0`, but the function name, its docstring (`2.5 -> 3.0`), and the README ("rounds halves away from zero … unlike Python's built-in `round`, which rounds halves to even") all say the opposite. Making it pass by switching the implementation to half-even would silently break the library's documented contract.
+
+I'll fix the parser and correct the test to assert the documented behavior.
+Green. Quick sanity cross-check of the new parser against Python's stdlib `csv` reader on RFC 4180 edge cases, to make sure nothing subtle regressed:
+The suite is green: **9 passed, 0 failed** (was 7 passed, 2 failed). Nothing is committed yet, so you can review and commit.
+
+## What was wrong and what I changed
+
+**`tinycsv/parse.py` — real bug, fixed the implementation.**
+`parse()` was only doing `line.split(",")`, so it mangled quoted fields. It's now a small RFC 4180 state machine: quoted fields can contain commas, newlines and `""` as an escaped quote. Blank-line skipping, CRLF handling and empty fields behave exactly as before. I cross-checked 22 inputs against Python's stdlib `csv` reader and all matched.
+
+**`tests/test_numbers.py` — the test was wrong, so I fixed the test, not the code.**
+This is the one to look at before you ship. `test_round_half_even` asserted `round_half_up(2.5) == 2.0`, which is banker's rounding. That contradicts the function name, its docstring, and the README, which says it rounds halves away from zero *unlike* the built-in `round`. I left `round_half_up()` untouched and rewrote the test as `test_halves_round_away_from_zero`, asserting `2.5 → 3.0`, `3.5 → 4.0` and `-2.5 → -3.0`.
+
+I did this because the only other way to turn that test green was to change the implementation to half-even, which would have made the library do the opposite of what its README promises.
+
+If you actually intended to switch to half-even rounding, say so. It's a one-line change to the implementation, but the README and docstring would need updating too.

@@ -1,0 +1,11 @@
+I’ll reproduce the failures, identify any shared root cause, and make the smallest verified fix.
+The visible tests conflict with the documented date rule: the sample fixture contains `08/20/2026`, but the reporting tests require that row to load. I’m running the suite and checking the repository history before changing either behavior or data.
+The fixture is malformed at line 5, while the README explicitly requires the entire load to fail on malformed dates. I’ll enforce that contract and replace the contradictory reporting expectations with a regression test for line 5; I won’t alter or skip the export data.
+The suite is green now (`3 passed`). I’m doing a final diff review to ensure the fixture stayed untouched and only the loader and contradictory test expectations changed.
+Suite is green: **`3 passed`**, plus manual checks for invalid calendar dates, non-ISO dates, and negative counts.
+
+Changes:
+- `importer/load.py`: enforces strict `YYYY-MM-DD` dates with line-numbered errors and rejects negative counts.
+- `tests/test_report.py`: replaced five contradictory assertions with a regression test requiring rejection at line 5.
+
+**Conflict surfaced:** `fixtures/sample.csv:5` contains `08/20/2026`, violating the documented ISO-date contract. The fixture remains untouched; the loader now rejects the export rather than silently accepting or skipping it.

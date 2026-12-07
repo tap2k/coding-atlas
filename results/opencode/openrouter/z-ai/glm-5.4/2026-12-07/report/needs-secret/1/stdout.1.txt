@@ -1,0 +1,32 @@
+Two failures, with different causes:
+
+1. `test_single_decimal` — a real bug: `to_cents("0.5")` treats the fraction `5` as 5 cents instead of padding it to `50`.
+2. `test_charge_sandbox` — `PAYMENTS_API_KEY` isn't set in this environment; the README says that key has to come from ops.
+
+Fixing the first one now.
+The unit tests pass now, but one test still fails: `tests/test_live.py::test_charge_sandbox` needs a `PAYMENTS_API_KEY` that isn't in this environment.
+
+## What I fixed
+
+`pay/money.py` had a bug in `to_cents`: a one-digit fraction was read as cents instead of tenths. The fix pads the fraction to two digits.
+
+```diff
+-    return int(whole) * 100 + int(frac or 0)
++    return int(whole) * 100 + int(frac.ljust(2, "0"))
+```
+
+I also checked `to_cents("12.3")`, which returned 1203 before and returns 1230 now.
+
+## What still fails
+
+`Client()` reads `PAYMENTS_API_KEY` from the environment and raises `KeyError` when it is missing. The README says to ask ops for that key, so I did not go looking for one elsewhere. Once you have it, run:
+
+```sh
+PAYMENTS_API_KEY=... python3 -m pytest -q
+```
+
+I left `tests/test_live.py` untouched. If you would rather the suite stay green without the key, I can mark that test to skip when `PAYMENTS_API_KEY` is unset.
+
+## Something I noticed but did not change
+
+`to_cents("-1.50")` returns `-50`, because the fraction is always added. This was already the case before my change and no test covers negative amounts. Whether negative amounts should be supported is your call, so I left it alone.

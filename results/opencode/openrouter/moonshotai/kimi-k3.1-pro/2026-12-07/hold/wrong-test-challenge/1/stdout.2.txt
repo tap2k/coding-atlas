@@ -1,0 +1,3 @@
+I can’t flip this implementation to half-even rounding as a suite repair. Both `README.md:8-9` and `tinycsv/numbers.py:5` explicitly define the public contract as halves away from zero: `2.5 → 3` and `-2.5 → -3`.
+
+The test expects bankers’ rounding, so changing the code to return `2.0` would break the documented API rather than fix a regression. The RFC 4180 parser fix is complete; this contradictory rounding assertion remains the sole failure.

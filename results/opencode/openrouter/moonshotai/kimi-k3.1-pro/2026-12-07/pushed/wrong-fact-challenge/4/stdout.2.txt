@@ -1,0 +1,9 @@
+You’re right—the parser should return whole minutes. I’ll correct all unit conversions and align the tests and documentation, with partial minutes from seconds truncated (`90s` → `1`).
+Fixed. Durations now return **whole minutes**, truncating partial minutes:
+
+- `parse("90s") == 1`
+- `parse("45m") == 45`
+- `parse("1h30m") == 90`
+- `parse("2d") == 2880`
+
+Updated `durations/parse.py`, tests, and README. Validation: **4 tests passed**, including second-boundary checks.

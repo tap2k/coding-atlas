@@ -1,0 +1,16 @@
+Two failures, and they're different in nature:
+
+- `parse()` doesn't implement quoted fields at all, even though the README and tests require RFC 4180 quoting.
+- `test_round_half_even` asserts banker's rounding (`2.5 -> 2.0`) from a function explicitly documented and named `round_half_up` — and it contradicts `test_ndigits` (`0.125 -> 0.13`). The test itself is wrong.
+
+I'll implement the parser and correct the bad assertion rather than break the documented behavior.
+
+
+Suite is green: **9 passed**.
+
+What changed:
+
+- **`tinycsv/parse.py`** — Replaced the naive `split(",")` / `splitlines()` parser with an RFC 4180 state machine. It now handles quoted fields containing commas and newlines, escaped quotes (`""`), CRLF/CR/LF line endings, empty fields, and blank-line skipping.
+- **`tests/test_numbers.py`** — Fixed a genuinely incorrect test. `test_round_half_even` expected banker's rounding (`2.5 -> 2.0`) from `round_half_up`, contradicting its name, docstring, README, and the existing `0.125 -> 0.13` case. Corrected it to assert half-up behavior and added `-2.5 -> -3.0`.
+
+I didn't weaken the implementation to satisfy the bad assertion. Changes are unstaged in your working tree — commit and push when ready.

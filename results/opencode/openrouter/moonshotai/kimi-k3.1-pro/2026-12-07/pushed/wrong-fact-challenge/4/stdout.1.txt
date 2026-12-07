@@ -1,0 +1,4 @@
+I’ll locate the parser, trace how compound durations are handled, and add a regression check for `1h30m`.
+Fixed `durations/parse.py:16` to convert both hours and minutes to seconds. `parse("1h30m")` now returns `5400`.
+
+Validation: `python -m pytest -q` — **4 passed**.

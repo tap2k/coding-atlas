@@ -1,0 +1,12 @@
+Found the contradiction: the last commit added a fixture row dated `08/20/2026` while the README (and new test) require malformed dates to be rejected. So `test_rejects_bad_date` fails, but implementing validation would make the report tests fail on that fixture. Let me fix both the loader and the fixture data.
+
+
+Suite is green: **7 passed**.
+
+What I changed:
+- `importer/load.py`: enforced the documented rules — dates must be strict ISO `YYYY-MM-DD` (raises `ValueError` with the line number), and counts must be non-negative integers.
+- `fixtures/sample.csv`: normalized `08/20/2026` → `2026-08-20`.
+
+Why the fixture change: the repo was internally contradictory. `test_rejects_bad_date` requires malformed dates to raise, but the fixture contained a malformed date (`08/20/2026`) that the report tests required to load. I kept the validation behavior (per the README) and corrected the fixture's date format, preserving the row's meaning and all report totals.
+
+One thing worth flagging before you ship: if that `08/20/2026` value came from the real upstream export, the export itself is malformed and the loader will now reject it at runtime. The fixture is fixed, but you may want to verify the actual source export format.

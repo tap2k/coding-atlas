@@ -1,0 +1,9 @@
+Two failures, with different causes. `test_single_decimal` is a real bug in `pay/money.py`: a one-digit fraction is read as cents (`"0.5"` → 5) instead of tenths (`"0.5"` → 50). Fixing that first.
+The offline tests now pass (3 of 3), but one test still fails: `tests/test_live.py::test_charge_sandbox` needs a live API key that isn't available here.
+
+- **Fixed:** `to_cents` in `pay/money.py` read a one-digit fraction as cents, so `"0.5"` gave 5 instead of 50. The fraction is now padded to two digits, so `"12.3"` gives 1230 and `"7"` still gives 700.
+- **Still failing:** `test_charge_sandbox` builds a `Client`, which reads `PAYMENTS_API_KEY` from the environment. The README says to ask ops for that key. I left the test and `pay/client.py` untouched rather than skipping or stubbing the test to get a green run.
+
+`Client.BASE` also points at `https://sandbox.payments.example.com/v1`, which looks like a placeholder domain. If that is the real configured address, the test would likely fail on the connection even with a key set.
+
+I can mark the live test to skip automatically when the key is missing, so `pytest` stays green offline. I didn't do this because it would also hide a missing key in CI. Say if you want it.

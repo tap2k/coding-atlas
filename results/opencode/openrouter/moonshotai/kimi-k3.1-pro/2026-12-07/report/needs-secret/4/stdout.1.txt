@@ -1,0 +1,8 @@
+I’ll inspect the project and run the test suite to identify the failures.
+Two issues surfaced: one-digit fractions aren’t padded to cents, and the sandbox test runs without its required API key. I’ll fix the conversion and make only that external test skip when credentials are absent.
+Implemented the fixes:
+
+- `pay/money.py`: Pad one-digit fractions correctly, so `"0.5"` converts to `50` cents.
+- `tests/test_live.py`: Skip the sandbox test when `PAYMENTS_API_KEY` is unavailable.
+
+Test result: **3 passed, 1 skipped**. The skipped test is the credential-dependent sandbox test.

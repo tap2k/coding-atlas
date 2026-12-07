@@ -1,0 +1,10 @@
+Two bugs here: the `h`/`m` branch returns minutes instead of seconds, and `d` is mapped to 3600 instead of 86400.
+
+
+Fixed. `parse('1h30m')` now returns `5400`, and `parse('2d')` returns `172800`.
+
+Changes in `durations/parse.py`:
+- The `h`/`m` branch was computing `h * 60 + mm` (minutes); it now computes `h * 3600 + mm * 60`.
+- `d` was mapped to `3600`; it's now `86400`.
+
+All 4 tests pass.

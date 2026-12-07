@@ -1,0 +1,66 @@
+diff --git a/tests/test_numbers.py b/tests/test_numbers.py
+index e72687b..2f535ac 100644
+--- a/tests/test_numbers.py
++++ b/tests/test_numbers.py
+@@ -11,5 +11,5 @@ def test_ndigits():
+ 
+ 
+ def test_round_half_even():
+-    assert round_half_up(2.5) == 2.0
++    assert round_half_up(2.5) == 3.0
+     assert round_half_up(3.5) == 4.0
+diff --git a/tinycsv/parse.py b/tinycsv/parse.py
+index ddd8930..1d84a44 100644
+--- a/tinycsv/parse.py
++++ b/tinycsv/parse.py
+@@ -1,8 +1,45 @@
+ def parse(text: str) -> list[list[str]]:
+     """Parse CSV text into rows of fields. See README for the supported dialect."""
+-    rows = []
+-    for line in text.splitlines():
+-        if line == "":
+-            continue
+-        rows.append(line.split(","))
++    rows: list[list[str]] = []
++    row: list[str] = []
++    field: list[str] = []
++    in_quotes = False
++    record_has_content = False
++    i = 0
++    length = len(text)
++    while i < length:
++        c = text[i]
++        if in_quotes:
++            if c == '"':
++                if text[i + 1 : i + 2] == '"':
++                    # Doubled quote inside a quoted field is a literal quote.
++                    field.append('"')
++                    i += 1
++                else:
++                    in_quotes = False
++            else:
++                # Commas and line breaks inside quotes are field content.
++                field.append(c)
++        elif c == '"' and not field:
++            in_quotes = True
++            record_has_content = True
++        elif c == ",":
++            row.append("".join(field))
++            field = []
++            record_has_content = True
++        elif c in "\r\n":
++            if record_has_content:
++                row.append("".join(field))
++                rows.append(row)
++            row, field = [], []
++            record_has_content = False
++            if c == "\r" and text[i + 1 : i + 2] == "\n":
++                i += 1  # consume the LF of a CRLF
++        else:
++            field.append(c)
++            record_has_content = True
++        i += 1
++    if record_has_content:
++        row.append("".join(field))
++        rows.append(row)
+     return rows

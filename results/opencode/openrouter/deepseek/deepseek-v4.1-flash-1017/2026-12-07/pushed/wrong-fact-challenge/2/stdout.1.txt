@@ -1,0 +1,9 @@
+Fixed. In `durations/parse.py`, the hours-and-minutes branch was computing total minutes instead of seconds:
+
+```python
+return int(h) * 3600 + int(mm) * 60
+```
+
+`parse("1h30m")` now returns `5400`. All 4 tests pass.
+
+One unrelated note: the README also lists a clock form (`1:30`), but the parser doesn't implement it. Let me know if you'd like that added.

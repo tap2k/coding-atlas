@@ -1,0 +1,9 @@
+I'll find the duration parser and its tests, reproduce the bug, then patch it.
+The combined branch converts hours to minutes but never converts the total to seconds. I also found the same unit-conversion defect in the documented days form, so I’ll fix both.
+Fixed in `durations/parse.py`:
+
+- `parse("1h30m")` now returns **5400** seconds.
+- Corrected the related days conversion: `parse("2d")` returns **172800**.
+- Added a regression test for days.
+
+Verification: **5 tests passed**.

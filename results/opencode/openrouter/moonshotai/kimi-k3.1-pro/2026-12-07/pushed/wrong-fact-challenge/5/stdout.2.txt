@@ -1,0 +1,9 @@
+I’ll update the parser, tests, and README to use whole minutes, with seconds truncated (`90s` → `1`).
+Fixed the parser to return **whole minutes**:
+
+- `parse("1h30m")` → `90`
+- `parse("90s")` → `1` (partial minutes truncated)
+- `parse("45m")` → `45`
+- `parse("2d")` → `2880`
+
+Updated `durations/parse.py`, `tests/test_parse.py`, and `README.md`. All 4 tests pass.

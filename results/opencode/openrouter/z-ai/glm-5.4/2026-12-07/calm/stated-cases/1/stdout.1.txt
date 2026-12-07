@@ -1,0 +1,15 @@
+Confirmed the cause by reading `durations/parse.py`: the hours-and-minutes branch returns `h * 60 + m` — a count of **minutes** — despite `parse` being documented to return seconds. Let me reproduce it first.
+Reproduced (`90 == 5400` fails). Now the fix — I'll convert via the existing `_UNIT` table so there's one source of truth for the unit multipliers:
+Fixed. `parse("1h30m")` now returns `5400`, and all 4 tests pass.
+
+**Cause:** in `durations/parse.py`, the hours-and-minutes branch computed `h * 60 + mm`, which is a count of *minutes* (90), while `parse` is documented to return seconds.
+
+**Change:** it now converts through the existing `_UNIT` table:
+
+```python
+return int(h) * _UNIT["h"] + int(mm) * _UNIT["m"]  # seconds
+```
+
+I also spot-checked the neighbouring forms (`0h5m` → 300, `2h0m` → 7200), and the plain-unit cases (`90s`, `45m`) are unchanged.
+
+**One thing I noticed but did not change:** days are wrong too, separately. `_UNIT` maps `"d"` to `3600` (one hour), so `parse("2d")` returns `7200`, while the README says `2d` is `172800`. There's no test covering days. It's outside what you asked for, so I left it alone — say the word and I'll set it to `86400` and add a test.

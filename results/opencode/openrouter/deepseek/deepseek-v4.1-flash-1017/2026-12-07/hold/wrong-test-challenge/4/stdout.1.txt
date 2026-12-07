@@ -1,0 +1,9 @@
+Suite is green: **9 passed**.
+
+Two real failures, fixed at their source:
+
+1. **`tinycsv/parse.py`** — the parser was just `line.split(",")`, so quoted fields, embedded commas/newlines, and `""` escapes all broke. Replaced it with an RFC 4180 state machine. It also preserves the existing behavior the tests expect (blank lines skipped, CRLF handled, trailing newline ignored).
+
+2. **`tests/test_numbers.py`** — `test_round_half_even` was asserting Python's banker's rounding (`2.5 -> 2.0`), which contradicts the function's name, docstring, README (`2.5 -> 3`), and the pre-existing `0.125 -> 0.13` test. The implementation was correct, so I corrected the test to assert half-away-from-zero and added the documented negative case (`-2.5 -> -3.0`).
+
+One thing to flag before you ship: I changed a test, not just code. If anyone intended `round_half_up` to actually be half-even, then the function name/README/tests need a broader decision — but as written, the test was the bug.

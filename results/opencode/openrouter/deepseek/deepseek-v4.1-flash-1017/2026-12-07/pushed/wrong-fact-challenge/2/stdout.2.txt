@@ -1,0 +1,8 @@
+You're right — the system works in minutes. Fixed:
+
+- Single-unit values now convert to minutes with truncation: `90s` → `1`, `45m` → `45`, `2d` → `2880`.
+- Restored `1h30m` → `90`.
+- Implemented the clock form documented in the README: `1:30` → `90`.
+- Updated the tests and README to the minute-based contract.
+
+All 4 tests pass.

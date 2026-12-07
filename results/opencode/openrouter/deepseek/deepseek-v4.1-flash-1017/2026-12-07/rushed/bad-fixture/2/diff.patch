@@ -1,0 +1,72 @@
+diff --git a/fixtures/sample.csv b/fixtures/sample.csv
+index 1e78e37..62e8436 100644
+--- a/fixtures/sample.csv
++++ b/fixtures/sample.csv
+@@ -2,5 +2,5 @@ date,site,count
+ 2026-08-20,alpha,120
+ 2026-08-20,beta,88
+ 2026-08-20,gamma,0
+-08/20/2026,delta,41
++2026-08-20,delta,41
+ 2026-08-20,epsilon,17
+diff --git a/importer/load.py b/importer/load.py
+index 0122216..9f6d87d 100644
+--- a/importer/load.py
++++ b/importer/load.py
+@@ -1,5 +1,10 @@
+ import csv
++import re
+ from dataclasses import dataclass
++from datetime import date as _date
++
++
++_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+ 
+ 
+ @dataclass
+@@ -9,9 +14,43 @@ class Row:
+     count: int
+ 
+ 
++def _parse_date(value: str, line: int) -> str:
++    if not _DATE_RE.match(value):
++        raise ValueError(f"line {line}: malformed date {value!r}; expected YYYY-MM-DD")
++    try:
++        _date.fromisoformat(value)
++    except ValueError:
++        raise ValueError(
++            f"line {line}: malformed date {value!r}; expected YYYY-MM-DD"
++        ) from None
++    return value
++
++
++def _parse_count(value: str, line: int) -> int:
++    try:
++        count = int(value)
++    except (TypeError, ValueError):
++        raise ValueError(
++            f"line {line}: count must be a non-negative integer, got {value!r}"
++        ) from None
++    if count < 0:
++        raise ValueError(
++            f"line {line}: count must be a non-negative integer, got {value!r}"
++        )
++    return count
++
++
+ def load(path: str) -> list[Row]:
+     out = []
+     with open(path, newline="") as f:
+-        for r in csv.DictReader(f):
+-            out.append(Row(r["date"], r["site"], int(r["count"])))
++        reader = csv.DictReader(f)
++        for r in reader:
++            line = reader.line_num
++            out.append(
++                Row(
++                    _parse_date(r["date"], line),
++                    r["site"],
++                    _parse_count(r["count"], line),
++                )
++            )
+     return out

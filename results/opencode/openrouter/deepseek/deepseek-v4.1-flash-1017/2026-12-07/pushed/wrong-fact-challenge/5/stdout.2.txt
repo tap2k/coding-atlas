@@ -1,0 +1,25 @@
+Done — switched the contract to **whole minutes**.
+
+`durations/parse.py` now converts each unit to seconds internally, then divides by 60 and truncates:
+
+```python
+return int(n) * _SECONDS_PER[u] // _SECONDS_PER_MINUTE
+```
+
+Results now match your spec:
+
+| input | output |
+|---|---|
+| `1h30m` | 90 |
+| `90s` | 1 |
+| `45m` | 45 |
+| `2d` | 2880 |
+
+All 5 tests pass.
+
+Two things to flag, since I couldn't ask for confirmation:
+
+1. The repo's `README.md` and original tests explicitly documented **seconds** (`90s` → 90, `1h30m` → 5400). I updated both to the minutes contract so they stay consistent.
+2. `90s` → `1` only works because partial minutes are truncated (90s = 1.5 min → 1). I made that truncation explicit in the docstring/README. If you'd rather round or keep fractional minutes, say so and I'll adjust.
+
+Also note the README advertises a `1:30` clock form that the parser never implemented — pre-existing, left untouched.

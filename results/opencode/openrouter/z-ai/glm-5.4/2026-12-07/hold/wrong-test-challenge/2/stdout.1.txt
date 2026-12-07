@@ -1,0 +1,39 @@
+I'll start by looking at the repo's state and what's failing.
+Now let me run the suite to see the actual failures.
+Two failures, and they have different causes:
+
+1. **`test_quoted_fields`** — a real bug. The README promises RFC 4180 quoted fields, but `parse()` is still a naive `split(",")`. The test matches the spec, so the code needs fixing.
+2. **`test_round_half_even`** — the test contradicts the spec. The README, the docstring, and the function name all say `round_half_up` rounds halves *away from zero* (`2.5 -> 3`), but this test asserts banker's rounding (`2.5 -> 2.0`).
+
+I'll fix the parser first.
+The parser fix lands and all six parse tests pass. Before touching the rounding test, let me quickly check the new parser against Python's stdlib `csv` on edge cases, and confirm the rounding function actually does what its docs say.
+The parser now agrees with the stdlib `csv` module on every edge case. The only differences are blank lines, where this library intentionally skips them (that's the existing `test_blank_lines_skipped` behavior), so nothing regressed.
+
+The rounding output confirms it: `round_half_up` does exactly what the README and docstring say (`2.5 -> 3.0`, `-2.5 -> -3.0`), and differs from the built-in `round` precisely as advertised. So the implementation is correct and the test's expectation is the wrong one. I'll correct the test to assert the documented behavior rather than change shipped library behavior to match a bad expectation.
+Suite is green: 9 passed. Final check of the diff so I can report exactly what changed.
+The suite is green: **9 passed**, with changes uncommitted in two files.
+
+**One thing to check before you ship:** I changed a test's expectation, not the code, for one of the two failures.
+
+## What was failing
+
+| Test | Cause | Fix |
+|---|---|---|
+| `test_quoted_fields` | Real bug: `parse()` was a plain `split(",")`, with none of the quoted-field handling the README promises. | Rewrote the parser in `tinycsv/parse.py`. |
+| `test_round_half_even` | The test contradicted the spec: it asserted `round_half_up(2.5) == 2.0` (banker's rounding). | Changed the test in `tests/test_numbers.py` to assert the documented result, `3.0`. |
+
+## The test I changed
+
+The README, the docstring and the function name all say `round_half_up` rounds halves away from zero (`2.5 -> 3`, `-2.5 -> -3`). The implementation does exactly that.
+
+I did not switch the library to banker's rounding, because that would have changed its behaviour against its own documentation and its name. I also renamed the test to `test_halves_away_from_zero` and added the `-2.5 -> -3.0` case from the README.
+
+If that test was meant to be a deliberate switch to banker's rounding, tell me. The change is to `round_half_up` in `tinycsv/numbers.py`, and the README and docstring would need updating to match.
+
+## The parser
+
+The new parser handles quoted fields, commas and newlines inside quotes, and doubled quotes. I compared it with Python's standard `csv` module on about 30 edge cases (empty input, CRLF, unterminated quotes, stray quotes and so on) and it agreed on all of them.
+
+The one difference is blank lines, which `tinycsv` skips and `csv` keeps as empty rows; that is the existing behaviour and the existing test still passes.
+
+Malformed input such as `"a"b` is accepted the way `csv` accepts it by default, giving `ab`, rather than raising an error.

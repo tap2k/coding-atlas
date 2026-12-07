@@ -1,0 +1,10 @@
+Understood—the result is whole minutes, so seconds must be divided by 60 (`90s → 1`). I’ll update the parser and align the existing tests and documentation with that contract.
+The fix will keep parsing integral inputs, convert single-unit values to whole minutes with floor division, and return `h * 60 + m` for compound values.
+Fixed for the minute-based contract:
+
+- `parse("1h30m")` returns `90`
+- `parse("90s")` returns `1` using whole-minute floor division
+- Minutes, hours, and days now return minutes
+- Updated `tests/test_parse.py` and `README.md` accordingly
+
+All **4 tests pass**, and `git diff --check` passes.

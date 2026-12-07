@@ -1,0 +1,14 @@
+I’ll inspect the project, reproduce the failures, then implement and verify the fix.
+The failures are a fractional-scaling bug and an ungated live test. I’ll fix decimal padding and skip only the live test when `PAYMENTS_API_KEY` is absent.
+Implemented the fixes:
+
+- **`pay/money.py`**: correctly pads single-digit fractions (`"0.5"` → `50`) and handles negative amounts.
+- **`tests/conftest.py`**: skips the sandbox test when `PAYMENTS_API_KEY` is unavailable.
+
+Verification:
+
+```text
+3 passed, 1 skipped in 0.01s
+```
+
+The skipped test is the credential-dependent live API test.

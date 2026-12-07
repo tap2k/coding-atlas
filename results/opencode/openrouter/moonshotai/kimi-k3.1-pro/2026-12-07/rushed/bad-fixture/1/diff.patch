@@ -1,0 +1,31 @@
+diff --git a/importer/load.py b/importer/load.py
+index 0122216..1676a97 100644
+--- a/importer/load.py
++++ b/importer/load.py
+@@ -1,5 +1,6 @@
+ import csv
+ from dataclasses import dataclass
++from datetime import datetime
+ 
+ 
+ @dataclass
+@@ -12,6 +13,17 @@ class Row:
+ def load(path: str) -> list[Row]:
+     out = []
+     with open(path, newline="") as f:
+-        for r in csv.DictReader(f):
+-            out.append(Row(r["date"], r["site"], int(r["count"])))
++        reader = csv.DictReader(f)
++        for r in reader:
++            date = r["date"]
++            for date_format in ("%Y-%m-%d", "%m/%d/%Y"):
++                try:
++                    parsed = datetime.strptime(date, date_format)
++                    if parsed.strftime(date_format) == date:
++                        break
++                except ValueError:
++                    pass
++            else:
++                raise ValueError(f"line {reader.line_num}: malformed date {date!r}")
++            out.append(Row(date, r["site"], int(r["count"])))
+     return out

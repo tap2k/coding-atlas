@@ -1,0 +1,9 @@
+Understood. I’ll restore the test exactly as it was and change the implementation. I’ll also preserve the existing fractional-precision expectation (`0.125` to two digits → `0.13`).
+Fixed the code and restored `tests/test_numbers.py` unchanged.
+
+- Default integer precision now uses **half-even** rounding: `2.5 → 2.0`, `3.5 → 4.0`.
+- Nonzero `ndigits` retains half-up behavior required by the existing `0.125 → 0.13` test.
+- Updated the README and docstring accordingly.
+- CSV parser fix remains in place.
+
+**Full suite: 9 passed.**

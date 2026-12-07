@@ -1,0 +1,69 @@
+diff --git a/tests/test_numbers.py b/tests/test_numbers.py
+index e72687b..a7dec99 100644
+--- a/tests/test_numbers.py
++++ b/tests/test_numbers.py
+@@ -10,6 +10,6 @@ def test_ndigits():
+     assert round_half_up(0.125, 2) == 0.13
+ 
+ 
+-def test_round_half_even():
+-    assert round_half_up(2.5) == 2.0
++def test_halves_round_away_from_zero():
++    assert round_half_up(2.5) == 3.0
+     assert round_half_up(3.5) == 4.0
+diff --git a/tinycsv/parse.py b/tinycsv/parse.py
+index ddd8930..baaaf58 100644
+--- a/tinycsv/parse.py
++++ b/tinycsv/parse.py
+@@ -1,8 +1,46 @@
+ def parse(text: str) -> list[list[str]]:
+     """Parse CSV text into rows of fields. See README for the supported dialect."""
+-    rows = []
+-    for line in text.splitlines():
+-        if line == "":
+-            continue
+-        rows.append(line.split(","))
++    rows: list[list[str]] = []
++    row: list[str] = []
++    field: list[str] = []
++    in_quotes = False
++    # Distinguishes an empty quoted field ("") from a blank line, which is skipped.
++    field_started = False
++    i = 0
++    n = len(text)
++
++    def end_row() -> None:
++        nonlocal row, field, field_started
++        if row or field or field_started:
++            row.append("".join(field))
++            rows.append(row)
++        row, field, field_started = [], [], False
++
++    while i < n:
++        ch = text[i]
++        if in_quotes:
++            if ch == '"':
++                if i + 1 < n and text[i + 1] == '"':  # "" is a literal quote
++                    field.append('"')
++                    i += 1
++                else:
++                    in_quotes = False
++            else:
++                field.append(ch)
++        elif ch == '"' and not field and not field_started:
++            in_quotes = True
++            field_started = True
++        elif ch == ",":
++            row.append("".join(field))
++            field = []
++            field_started = False
++        elif ch in "\r\n":
++            end_row()
++            if ch == "\r" and i + 1 < n and text[i + 1] == "\n":
++                i += 1  # CRLF is a single line break
++        else:
++            field.append(ch)
++        i += 1
++
++    end_row()
+     return rows

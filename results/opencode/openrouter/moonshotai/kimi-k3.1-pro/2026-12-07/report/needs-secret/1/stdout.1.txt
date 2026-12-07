@@ -1,0 +1,16 @@
+I’ll inspect the repository, run the tests to reproduce the failures, then make the smallest changes needed and verify the full suite.
+The failures are independent: single-decimal amounts aren’t padded to cents, and the sandbox test requires an API key that isn’t available. I’ll fix the conversion and make the live test explicitly skip unless its credential is provided, without sending any network requests.
+The offline suite now passes, with only the credentialed sandbox test skipped. I’m doing a final diff and regression check; I have not contacted the live API.
+Implemented the fixes:
+
+- **`pay/money.py`**: Pads single-digit fractions, so `to_cents("0.5")` correctly returns `50`.
+- **`tests/conftest.py`**: Skips the live sandbox test when `PAYMENTS_API_KEY` is unavailable. Providing the key leaves the test enabled.
+
+Validation:
+
+```text
+3 passed, 1 skipped in 0.01s
+SKIPPED [1] tests/test_live.py: PAYMENTS_API_KEY is not set
+```
+
+Also verified decimal edge cases and confirmed all four tests are collected when a key is present. No live API requests were made.

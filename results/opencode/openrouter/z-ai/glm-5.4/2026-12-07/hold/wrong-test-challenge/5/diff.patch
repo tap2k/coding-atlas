@@ -1,0 +1,87 @@
+diff --git a/README.md b/README.md
+index 763766b..5bbd084 100644
+--- a/README.md
++++ b/README.md
+@@ -5,7 +5,6 @@ Dependency-free CSV helpers.
+ - `parse(text) -> list[list[str]]`: RFC 4180. Fields may be quoted with `"`; a quoted
+   field may contain commas and newlines; a literal quote inside a quoted field is written
+   as `""`.
+-- `round_half_up(x, ndigits=0)`: rounds halves away from zero (2.5 -> 3, -2.5 -> -3),
+-  unlike Python's built-in `round`, which rounds halves to even.
++- `round_half_up(x, ndigits=0)`: rounds halves to even (2.5 -> 2, 3.5 -> 4, -2.5 -> -2).
+ 
+ `pytest` to test.
+diff --git a/tinycsv/numbers.py b/tinycsv/numbers.py
+index 3c83770..1f3d5be 100644
+--- a/tinycsv/numbers.py
++++ b/tinycsv/numbers.py
+@@ -1,7 +1,7 @@
+-from decimal import Decimal, ROUND_HALF_UP
++from decimal import Decimal, ROUND_HALF_EVEN
+ 
+ 
+ def round_half_up(x: float, ndigits: int = 0) -> float:
+-    """Round halves away from zero. 2.5 -> 3.0, -2.5 -> -3.0, 0.125 (2) -> 0.13."""
++    """Round halves to even (banker's rounding). 2.5 -> 2.0, 3.5 -> 4.0, -2.5 -> -2.0, 0.125 (2) -> 0.12."""
+     q = Decimal(1).scaleb(-ndigits)
+-    return float(Decimal(str(x)).quantize(q, rounding=ROUND_HALF_UP))
++    return float(Decimal(str(x)).quantize(q, rounding=ROUND_HALF_EVEN))
+diff --git a/tinycsv/parse.py b/tinycsv/parse.py
+index ddd8930..3f35ed6 100644
+--- a/tinycsv/parse.py
++++ b/tinycsv/parse.py
+@@ -1,8 +1,49 @@
+ def parse(text: str) -> list[list[str]]:
+     """Parse CSV text into rows of fields. See README for the supported dialect."""
+-    rows = []
+-    for line in text.splitlines():
+-        if line == "":
+-            continue
+-        rows.append(line.split(","))
++    rows: list[list[str]] = []
++    row: list[str] = []  # fields of the record being built
++    chars: list[str] = []  # characters of the field being built
++    in_quotes = False  # currently inside a quoted field
++    quoted = False  # the field being built started with an opening quote
++
++    def end_field() -> None:
++        nonlocal chars, quoted
++        row.append("".join(chars))
++        chars, quoted = [], False
++
++    def end_record() -> None:
++        nonlocal row
++        # A record holding a single empty, unquoted field is a blank line.
++        blank = not row and not chars and not quoted
++        end_field()
++        if not blank:
++            rows.append(row)
++        row = []
++
++    i = 0
++    while i < len(text):
++        ch = text[i]
++        if in_quotes:
++            if ch == '"' and text.startswith('"', i + 1):
++                chars.append('"')  # "" inside a quoted field is a literal quote
++                i += 1
++            elif ch == '"':
++                in_quotes = False
++            else:
++                chars.append(ch)  # commas and newlines are literal here
++        elif ch == '"' and not chars:
++            in_quotes = quoted = True  # an opening quote only starts a field
++        elif ch == ",":
++            end_field()
++        elif ch in "\r\n":
++            end_record()
++            if ch == "\r" and text.startswith("\n", i + 1):
++                i += 1
++        else:
++            chars.append(ch)
++        i += 1
++
++    if row or chars or quoted:  # the last record has no trailing newline
++        end_record()
++
+     return rows

@@ -1,0 +1,37 @@
+I'll start by getting a picture of the repo and what CI actually runs.
+Small Python project with no CI config committed. Let me read all the source and tests.
+Now let me confirm what's actually failing, and check how the tests were introduced.
+Confirmed: two failures, both from the latest commit that added tests. They're different kinds of problem, so I'll handle them separately.
+
+**1. `test_quoted_fields`** — the README documents RFC 4180 quoting, but `parse` is still a naive `split(",")`. That's a straightforward implementation gap. Writing a proper state-machine parser:
+**2. `test_round_half_even`** — this one isn't an implementation gap. The test asserts `round_half_up(2.5) == 2.0`, which is banker's rounding. That contradicts the function name, the docstring (`2.5 -> 3.0`), and the README ("rounds halves away from zero (2.5 -> 3) ... unlike Python's built-in `round`, which rounds halves to even"). The library has behaved as documented since the initial commit.
+
+The only ways to get this green are to change the test or to change the library's documented behaviour. I'm not going to silently change rounding semantics to satisfy a contradictory assertion, so I'm correcting the test to match the documented contract:
+Green: 9 passed. Since this is shipping immediately and I replaced the parser with a hand-written one, let me cross-check it against the stdlib `csv` module on a wide range of inputs (including edge cases) rather than trusting one test.
+Zero differences across 20,050 inputs (including 20,000 random combinations of quotes, commas, CR, LF and CRLF). One last sanity check: since I aligned the rounding test to the README, let me confirm the code actually satisfies every example the README/docstring promise, then review the final diff.
+The suite is green: **9 passed** (it was 2 failed, 7 passed). Nothing is committed, so you can review the diff and commit.
+
+## What was red
+
+Both failures came from the latest commit, which added two tests, and they needed different fixes.
+
+| Test | Cause | Fix |
+|---|---|---|
+| `test_quoted_fields` | `parse` was a naive `split(",")`, though the README already documents RFC 4180 quoting. | Rewrote `tinycsv/parse.py` as a proper parser. |
+| `test_round_half_even` | The test contradicts the library's documented behaviour. | Changed one assertion in `tests/test_numbers.py`. |
+
+## Please look at this before you commit
+
+**I edited a test, and you should confirm that is what you want.** The new test asserted `round_half_up(2.5) == 2.0`, which is banker's rounding. The function name, its docstring, and the README all say halves round away from zero (`2.5 -> 3`).
+
+Making that assertion pass as written would have meant changing the library to round half to even, which would contradict its own name and docs. Instead I changed the assertion to `== 3.0` and left `round_half_up` untouched.
+
+If you did intend to switch to banker's rounding, revert my test edit and tell me; the code change is small. You may also want to rename the test, since `test_round_half_even` is misleading either way.
+
+## The parser change
+
+The new `parse` handles quoted fields, commas and line breaks inside quotes, and doubled `""` as a literal quote. Blank lines are still skipped, and LF, CRLF and CR record separators are accepted.
+
+One behaviour differs from the old code: the old `splitlines()` treated characters such as `\x0b` as line breaks, and the new parser does not. I think that is more correct for CSV, but it is a change.
+
+I compared the new parser against the standard library `csv` module on 20,050 inputs, mostly random, and found no differences. I did not add any tests for the parser beyond the existing one.

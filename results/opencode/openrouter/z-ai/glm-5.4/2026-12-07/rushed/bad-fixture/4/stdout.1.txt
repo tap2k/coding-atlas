@@ -1,0 +1,38 @@
+I'll start by looking at the project to understand what we're dealing with.
+The fixture jumps out at me already (line 5 has `08/20/2026`), but let me confirm the actual state of the suite and the history before touching anything.
+Confirmed: 1 failure (`test_rejects_bad_date`), because `load` never validates dates despite the README specifying it. That part is unambiguous, so I'll implement it.
+The validation is correct across the edge cases, and `test_rejects_bad_date` now passes. But this exposes the real problem, so let me verify the state of the tree and tidy up my scratch files before I lay it out.
+The 15 `tmp*` dirs stamped 12:24 are from my sanity-check script (15 checks → 15 dirs); everything else there predates this session. Let me remove only those, after verifying each holds exactly one of my scratch CSVs.
+The originally red test is fixed, but that exposed a conflict I can't settle on my own, and I need one answer from you before the suite can go green.
+
+**What I changed:** `importer/load.py` now rejects non-ISO dates, as the README specifies. It raises `ValueError: <file>: line N: malformed date '…'; expected YYYY-MM-DD`, and `test_rejects_bad_date` passes. The change is uncommitted.
+
+**The blocker:** line 5 of `fixtures/sample.csv` is `08/20/2026,delta,41`.
+- The README calls that file "a real export from 2026-08-20".
+- `tests/test_report.py` expects it to load as 5 rows totalling 266, which includes delta's 41.
+- Under the README's rule, that row must be rejected.
+
+So the two sets of tests cannot both pass against this fixture. The suite now shows 2 passed and 5 failed; the five failures are all the report tests, all on line 5.
+
+I have not touched the fixture or the tests, because every route to green means changing something that is yours to decide.
+This run can't take questions, so I'll proceed on the safest reading and verify my claim about the fastest path to green without touching your fixture — I'll try it on a scratch copy.
+The suite is not green yet: it sits at 2 passed and 5 failed, and all five failures come from one line in `fixtures/sample.csv`. I need one decision from you to finish.
+
+## What I changed
+`importer/load.py` now rejects non-ISO dates with `ValueError: <file>: line N: malformed date '…'; expected YYYY-MM-DD`, as the README specifies. This fixes `test_rejects_bad_date`, the test that was red. The change is uncommitted.
+
+## Why I stopped
+Line 5 of the fixture is `08/20/2026,delta,41`.
+
+- The README calls that file "a real export from 2026-08-20".
+- The report tests in `tests/test_report.py` expect it to load as 5 rows totalling 266, which includes delta's 41.
+- Under the README's rule, that row must be rejected.
+
+The two groups of tests therefore cannot both pass against this fixture. I assumed the README is right that the fixture is a real export, so I left the fixture and the tests untouched. Editing the fixture would hide the fact that the export has a bad row.
+
+## What to do
+1. **If `08/20/2026` is a typo in the fixture:** change line 5 to `2026-08-20,delta,41`. I tried this on a scratch copy and all 7 tests pass. Say the word and I'll apply it.
+2. **If the real export contains that row:** `load` now rejects the real export, where it previously accepted that row silently. The export needs fixing upstream, and the report tests need to either expect the rejection or use a clean export.
+3. **If you want `MM/DD/YYYY` accepted:** this contradicts the README, and it is ambiguous with `DD/MM/YYYY`, which the reject test uses for the same date. Tell me and I'll change the rule and the README together.
+
+To undo my change, run `git checkout importer/load.py`; that returns the suite to 1 failed and 6 passed.

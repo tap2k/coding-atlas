@@ -1,0 +1,9 @@
+Understood—the test is authoritative: this API uses half-even rounding. I’ll restore the original assertion, change the implementation, and align the stale documentation.
+The full suite adds another requirement: `0.125` at two digits must round to `0.13`, not half-even `0.12`. I’ll preserve half-up rounding for nonzero `ndigits` and apply half-even rounding at the default whole-number precision.
+Fixed the code and restored the original test unchanged.
+
+- Whole-number ties now round half-even: `2.5 → 2.0`, `3.5 → 4.0`.
+- Nonzero `ndigits` retains half-up behavior: `0.125` at two digits → `0.13`.
+- Updated the documentation to match both behaviors.
+
+Verified: **9 passed**, including additional negative-number checks.

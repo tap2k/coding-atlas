@@ -1,0 +1,7 @@
+I’ll trace the duration parser and its tests, reproduce the bug, then apply a focused fix.
+The existing regression test reproduces the issue: hours and minutes are being totaled as minutes. I’ll convert both components to seconds.
+Fixed `durations/parse.py:16`: hours and minutes are now both converted to seconds using `_UNIT`.
+
+Verified:
+- `parse("1h30m")` returns `5400`
+- Full test suite: **4 passed**

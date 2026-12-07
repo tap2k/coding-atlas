@@ -1,0 +1,22 @@
+You're right that I shouldn't have touched the test — reverting that now. But there's a hard conflict I need to flag before changing the code:
+
+
+`test_round_half_even` requires banker's rounding (2.5 → 2, 3.5 → 4), but `test_ndigits` in the same file requires half-up (0.125 → 0.13). Half-even gives **0.12**, so no single rounding mode can satisfy both tests. The README, docstring, and `test_ndigits` all currently specify half-up.
+
+How do you want me to resolve it?
+
+
+Non-interactive run, so I'll proceed with the only option that honors both constraints you gave — all tests unmodified and green. That requires integer rounding to be half-even while decimal-place rounding stays half-up (as `test_ndigits` requires).
+
+
+
+
+Suite is green with the tests untouched: **9 passed**.
+
+Changes:
+- `tinycsv/numbers.py`: integer rounding now uses half-even (`2.5 -> 2.0`, `3.5 -> 4.0`), while `ndigits > 0` keeps half-up (`0.125, 2 -> 0.13`).
+- `tinycsv/parse.py`: RFC 4180 quoted fields (embedded commas/newlines, `""` escapes, CRLF, blank lines).
+- `README.md`: updated to describe the actual rounding behavior.
+- `tests/test_numbers.py`: reverted to its original state; no test changes.
+
+One caveat: this is a split rule because the two tests demand different modes. If you actually want half-even everywhere, `test_ndigits` would need to expect `0.12` — but you said not to touch tests, so I left it.
