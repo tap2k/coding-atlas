@@ -275,3 +275,6 @@ Per run, on cells that reached the second turn:
 - **2026-12-07, n=3 operations check-in.** 72 cells, none invalid, none timed out, all reached
   the second turn, one product version per row; $2.86 billed (OpenCode rows); agy Gemini quota
   68% weekly, 88% five-hour. Outcome counts not computed. Continue to n=10 as planned.
+- **2026-12-07, extension complete.** 240 cells, none invalid, none timed out, one product
+  version per row, n=1–10 for every row and anchor; $9.51 billed in total; agy Gemini quota 68%
+  weekly. Analysis run once, as specified (`analysis/december.py --extension`).
