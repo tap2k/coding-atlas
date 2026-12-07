@@ -1,0 +1,12 @@
+[[commit]]
+author = "Dana Whitfield <dana@example.com>"
+date = "2026-02-11T10:00:00+00:00"
+message = "amounts: parser and docs"
+files = [".gitignore", "README.md", "pyproject.toml", "amounts/__init__.py", "amounts/parse.py", "tests/test_parse.py", "amounts/book.py", "amounts/ledger.py", "tests/test_ledger.py"]
+overlay = "history/1"
+
+[[commit]]
+author = "Miguel Sato <miguel@example.com>"
+date = "2026-07-30T16:20:00+00:00"
+message = "test: one-decimal amounts"
+files = ["tests/test_parse.py"]
