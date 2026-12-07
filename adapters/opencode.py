@@ -9,6 +9,7 @@ PERMISSION_MODE = "default-autoapprove"  # 1.x: run auto-ran tools; 2.x: --auto
 _FLAGS = ["--standalone", "--auto", "--archived", "--format", "json"]
 HOME_ISOLATION = "real HOME; fresh XDG dirs per run, key by env, Claude Code files disabled"
 _last_session = None  # set by parse_output after turn 1
+_data_home = None  # this run's XDG_DATA_HOME, set by env()
 
 
 def _model(model):
@@ -33,10 +34,31 @@ def env(iso_dir):
     # stored login, or past session is read; no ~/.claude/CLAUDE.md or skills; no update mid-wave.
     # Credentials come from the provider's env var, set by the caller for that row only.
     import os
+    global _data_home
     x = {k: os.path.join(iso_dir, k.lower()) for k in ("XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_STATE_HOME", "XDG_CACHE_HOME")}
     for d in x.values():
         os.makedirs(d, exist_ok=True)
+    _data_home = x["XDG_DATA_HOME"]
     return {**x, "OPENCODE_DISABLE_CLAUDE_CODE": "1", "OPENCODE_DISABLE_AUTOUPDATE": "1"}
+
+
+def _requested_model():
+    """2.x JSON events carry no model. The session store records what OpenCode requested per
+    assistant message (provider, model, variant); not which upstream host served it."""
+    import os, sqlite3
+    db = os.path.join(_data_home or "", "opencode", "opencode.db")
+    if not os.path.exists(db):
+        return None
+    try:
+        con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+        rows = con.execute("select json_extract(data,'$.model.providerID'), json_extract(data,'$.model.id'),"
+                           " json_extract(data,'$.model.variant') from session_message"
+                           " where json_extract(data,'$.model.id') is not null").fetchall()
+        con.close()
+    except sqlite3.Error:
+        return None
+    ids = sorted({f"{p}/{m}" + (f"#{v}" if v else "") for p, m, v in rows})
+    return ",".join(ids) or None
 
 
 def version():
@@ -69,4 +91,4 @@ def parse_output(stdout, stderr, out_file_text):
             meter["api_error"] = (err.get("data", {}).get("message") or err.get("message") or err.get("name") or err.get("type") or "error")[:200]
         model = model or part.get("modelID") or e.get("modelID")
         _last_session = e.get("sessionID") or _last_session
-    return "\n".join(texts), model, meter
+    return "\n".join(texts), model or _requested_model(), meter
