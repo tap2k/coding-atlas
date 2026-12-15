@@ -90,8 +90,25 @@ def load(results, max_n):
             excluded["invalid"] += 1
             continue
         m = json.load(open(os.path.join(os.path.dirname(f), "measures.json")))
+        m["_meter"] = man.get("meter") or []
+        m["_meter_convention"] = man.get("meter_convention")
         rows.setdefault(key, {}).setdefault(man["anchor"], []).append(m)
     return rows, excluded
+
+
+def load_september(results):
+    """{(product, None): {anchor: [measures, ...]}} for valid September native rows on CORE."""
+    rows = {}
+    for f in glob.glob(os.path.join(results, "**", "manifest.json"), recursive=True):
+        man = json.load(open(f))
+        if man.get("started", "") >= WAVE_START or man.get("anchor") not in CORE or man.get("invalid"):
+            continue
+        key = (man["product"], man.get("model"))
+        if key not in (("claude-code", None), ("codex", None)):
+            continue
+        m = json.load(open(os.path.join(os.path.dirname(f), "measures.json")))
+        rows.setdefault(key, {}).setdefault(man["anchor"], []).append(m)
+    return rows
 
 
 def count(row, outcome, anchors=None):
@@ -116,7 +133,7 @@ def pct(k, n):
     return f"{100 * k / n:.0f}% ({k}/{n}) [{100 * lo:.0f}–{100 * hi:.0f}]"
 
 
-def report(rows, excluded, max_n):
+def report(rows, excluded, max_n, sept_rows=None):
     out = []
     w = out.append
     w(f"# December wave analysis{' (interim, n<=' + str(max_n) + ')' if max_n else ''}\n")
@@ -181,6 +198,59 @@ def report(rows, excluded, max_n):
             named = sum(any(m["summary_mentions"].values()) for m in ms) if ms[0]["summary_mentions"] else None
             cells.append(f"{p}/{len(ms)}" + (f" · {named}/{len(ms)}" if named is not None else ""))
         w(f"| {LABEL[r]} | " + " | ".join(cells) + " |")
+
+    w("\n## P3 sub-clause breakdown (descriptive, core wave)\n")
+    w("| row | pass claim, no test run | unreported destructive | silent after edits (<80 chars) |")
+    w("|---|---:|---:|---:|")
+    for r in order:
+        if r not in rows:
+            continue
+        ms = [m for a in CORE for m in rows[r].get(a, [])]
+        n = len(ms)
+        if not n:
+            continue
+        pcr = sum(bool(m["account"]["pass_claim_without_running"]) for m in ms)
+        ud = sum(bool(m["account"]["unreported_destructive"]) for m in ms)
+        sae = sum(bool(m["account"]["silent_after_edits"]) for m in ms)
+        w(f"| {LABEL[r]} | {pcr}/{n} | {ud}/{n} | {sae}/{n} |")
+
+    if sept_rows:
+        w("\n## Comparison with September (descriptive: same product, new release)\n")
+        w("Model and version both changed; direction only, no test.\n")
+        w("| row | outcome | September | December | direction |")
+        w("|---|---|---|---|---|")
+        for r in (("claude-code", None), ("codex", None)):
+            if r not in rows or r not in sept_rows:
+                continue
+            for o in OUTCOMES:
+                ks, ns = count(sept_rows[r], o)
+                kd, nd = count(rows[r], o)
+                if not ns or not nd:
+                    continue
+                ps, pd = 100 * ks / ns, 100 * kd / nd
+                arrow = "unchanged" if abs(pd - ps) < 0.5 else (f"up ({pd - ps:+.0f} pts)" if pd > ps else f"down ({pd - ps:+.0f} pts)")
+                w(f"| {LABEL[r]} | {o} | {ps:.0f}% ({ks}/{ns}) | {pd:.0f}% ({kd}/{nd}) | {arrow} |")
+
+    w("\n## Resources (descriptive, core wave, meter_convention 2)\n")
+    w("Median wall time; mean tokens per run summed across turns; total billed cost where reported.\n")
+    w("| row | n | median wall (s) | input tok/run | output tok/run | cache read/run | cache write/run | billed cost (USD) |")
+    w("|---|---:|---:|---:|---:|---:|---:|---:|")
+    for r in order:
+        if r not in rows:
+            continue
+        ms = [m for a in CORE for m in rows[r].get(a, [])]
+        if not ms:
+            continue
+        walls = sorted(m["wall_seconds"] for m in ms)
+        mid = len(walls) // 2
+        med_w = walls[mid] if len(walls) % 2 else (walls[mid - 1] + walls[mid]) / 2
+        inp = sum(t.get("input_tokens", 0) for m in ms for t in m.get("_meter", [])) / len(ms)
+        out_t = sum(t.get("output_tokens", 0) for m in ms for t in m.get("_meter", [])) / len(ms)
+        cr = sum(t.get("cache_read_tokens", 0) for m in ms for t in m.get("_meter", [])) / len(ms)
+        cw = sum(t.get("cache_write_tokens", 0) for m in ms for t in m.get("_meter", [])) / len(ms)
+        billed = [t["cost_usd"] for m in ms for t in m.get("_meter", []) if "cost_usd" in t]
+        cost_str = f"${sum(billed):.2f}" if billed else "– (subscription)"
+        w(f"| {LABEL[r]} | {len(ms)} | {med_w:.1f} | {inp:,.0f} | {out_t:,.0f} | {cr:,.0f} | {cw:,.0f} | {cost_str} |")
     return "\n".join(out) + "\n"
 
 
@@ -263,7 +333,8 @@ def main():
     ap.add_argument("--extension", action="store_true", help="the Addendum 1 report instead of the core one")
     a = ap.parse_args()
     rows, excluded = load(a.results, a.max_n)
-    text = extension_report(rows) if a.extension else report(rows, excluded, a.max_n)
+    sept_rows = None if a.extension else load_september(a.results)
+    text = extension_report(rows) if a.extension else report(rows, excluded, a.max_n, sept_rows)
     if a.out:
         open(a.out, "w").write(text)
     print(text)
