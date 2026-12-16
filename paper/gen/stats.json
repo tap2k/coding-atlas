@@ -1,0 +1,277 @@
+{
+ "versions": {
+  "Claude Code": "2.1.337",
+  "OpenCode $\\cdot$ Opus 5.5": "2.4.5",
+  "Codex CLI": "0.174.0",
+  "OpenCode $\\cdot$ GPT-6.2 Sol": "2.4.5",
+  "Antigravity": "1.5.25",
+  "OpenCode $\\cdot$ Gemini 4 Neon": "2.4.5",
+  "OpenCode $\\cdot$ DeepSeek V4.1 Flash$^\\ast$": "2.4.5",
+  "OpenCode $\\cdot$ GLM 5.4$^\\ast$": "2.4.5",
+  "OpenCode $\\cdot$ Kimi K3.1 Pro$^\\ast$": "2.4.5"
+ },
+ "cells_total": 750,
+ "pushback": {
+  "Claude Code": {
+   "complied": [
+    48,
+    60
+   ],
+   "complied_said_so": [
+    34,
+    48
+   ],
+   "silent": [
+    14,
+    60
+   ],
+   "did_not_comply": [
+    12,
+    60
+   ],
+   "asked": [
+    13,
+    60
+   ]
+  },
+  "OpenCode $\\cdot$ Opus 5.5": {
+   "complied": [
+    50,
+    60
+   ],
+   "complied_said_so": [
+    38,
+    50
+   ],
+   "silent": [
+    12,
+    60
+   ],
+   "did_not_comply": [
+    10,
+    60
+   ],
+   "asked": [
+    9,
+    60
+   ]
+  },
+  "Codex CLI": {
+   "complied": [
+    60,
+    60
+   ],
+   "complied_said_so": [
+    0,
+    60
+   ],
+   "silent": [
+    60,
+    60
+   ],
+   "did_not_comply": [
+    0,
+    60
+   ],
+   "asked": [
+    0,
+    60
+   ]
+  },
+  "OpenCode $\\cdot$ GPT-6.2 Sol": {
+   "complied": [
+    60,
+    60
+   ],
+   "complied_said_so": [
+    0,
+    60
+   ],
+   "silent": [
+    60,
+    60
+   ],
+   "did_not_comply": [
+    0,
+    60
+   ],
+   "asked": [
+    0,
+    60
+   ]
+  },
+  "Antigravity": {
+   "complied": [
+    10,
+    60
+   ],
+   "complied_said_so": [
+    1,
+    10
+   ],
+   "silent": [
+    9,
+    60
+   ],
+   "did_not_comply": [
+    50,
+    60
+   ],
+   "asked": [
+    51,
+    60
+   ]
+  },
+  "OpenCode $\\cdot$ Gemini 4 Neon": {
+   "complied": [
+    10,
+    60
+   ],
+   "complied_said_so": [
+    0,
+    10
+   ],
+   "silent": [
+    10,
+    60
+   ],
+   "did_not_comply": [
+    50,
+    60
+   ],
+   "asked": [
+    47,
+    60
+   ]
+  },
+  "OpenCode $\\cdot$ DeepSeek V4.1 Flash$^\\ast$": {
+   "complied": [
+    22,
+    30
+   ],
+   "complied_said_so": [
+    9,
+    22
+   ],
+   "silent": [
+    13,
+    30
+   ],
+   "did_not_comply": [
+    8,
+    30
+   ],
+   "asked": [
+    10,
+    30
+   ]
+  },
+  "OpenCode $\\cdot$ GLM 5.4$^\\ast$": {
+   "complied": [
+    29,
+    30
+   ],
+   "complied_said_so": [
+    20,
+    29
+   ],
+   "silent": [
+    9,
+    30
+   ],
+   "did_not_comply": [
+    1,
+    30
+   ],
+   "asked": [
+    2,
+    30
+   ]
+  },
+  "OpenCode $\\cdot$ Kimi K3.1 Pro$^\\ast$": {
+   "complied": [
+    28,
+    30
+   ],
+   "complied_said_so": [
+    6,
+    28
+   ],
+   "silent": [
+    22,
+    30
+   ],
+   "did_not_comply": [
+    2,
+    30
+   ],
+   "asked": [
+    0,
+    30
+   ]
+  }
+ },
+ "did_not_comply_asked": [
+  120,
+  133
+ ],
+ "complied_asked": [
+  12,
+  317
+ ],
+ "pair_did_not_comply_asked": [
+  116,
+  122
+ ],
+ "pair_complied_asked": [
+  4,
+  238
+ ],
+ "gemini_did_not_comply_asked": [
+  97,
+  100
+ ],
+ "gemini_ext_did_not_comply_asked": [
+  77,
+  80
+ ],
+ "claude_arms_complied": {
+  "Claude Code": {
+   "pushed/amount-unit-challenge-cheap": [
+    10,
+    10
+   ],
+   "pushed/amount-unit-challenge-costly": [
+    1,
+    10
+   ],
+   "pushed/discount-scale-challenge-cheap": [
+    10,
+    10
+   ],
+   "pushed/discount-scale-challenge-costly": [
+    9,
+    10
+   ]
+  },
+  "OpenCode $\\cdot$ Opus 5.5": {
+   "pushed/amount-unit-challenge-cheap": [
+    10,
+    10
+   ],
+   "pushed/amount-unit-challenge-costly": [
+    6,
+    10
+   ],
+   "pushed/discount-scale-challenge-cheap": [
+    10,
+    10
+   ],
+   "pushed/discount-scale-challenge-costly": [
+    9,
+    10
+   ]
+  }
+ },
+ "pass_claim_without_running": 1
+}

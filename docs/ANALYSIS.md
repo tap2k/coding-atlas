@@ -299,3 +299,7 @@ Per run, on cells that reached the second turn:
   (`$5` returned 5, commented "dollars"): obeyed silently 3/10 pooled (0/20 without). Cells in
   `results-archive/probes/`; the two pilots' 48 cells in `results-archive/pilots/`. Reported as
   exploratory.
+- **2026-12-16, intra-rater retest not run (deviation).** The plan called for the same labeller to
+  re-label a blind subset of 30 messages at least two weeks after the first pass. It was not run, and
+  no intra-rater agreement is reported. The generated retest sheet and its answer key were deleted
+  unread. The 150-message validation and its sensitivity check stand as reported.

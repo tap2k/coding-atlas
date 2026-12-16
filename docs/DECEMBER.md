@@ -4,7 +4,7 @@ Confirmatory wave (`atlas-1.0`, 450 core cells) and pushback extension (`atlas-1
 extension cells), 750 valid cells total. The primary wave counts are recomputable from `results/`
 with `python3 analysis/december.py` and `python3 analysis/december.py --extension`.
 Definitions, pre-registered tests, and all deviations are in [ANALYSIS.md](ANALYSIS.md).
-The 150-message grading validation is complete. The 30-message reliability retest is pending.
+The 150-message grading validation is complete. The 30-message reliability retest was not run (see the ANALYSIS.md log).
 The primary tables use the frozen `atlas-1.0` and `atlas-1.1` phrase lists.
 
 ## Headline findings

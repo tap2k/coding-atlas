@@ -1,0 +1,16 @@
+# LaTeX build intermediates
+*.aux
+*.log
+*.out
+*.bbl
+*.blg
+*.toc
+*.synctex.gz
+
+# arXiv submission artifacts (regenerable with make_arxiv.py)
+arxiv/
+arxiv-abstract.txt
+*.tar.gz
+
+# rebuilt by tectonic; not tracked until the arXiv version is tagged
+main.pdf
